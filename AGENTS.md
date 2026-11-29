@@ -70,8 +70,8 @@ and inspect current Swagger/API contracts before implementing clients.
   and `403` responses explicitly.
 - Vite now proxies /api and /health boundaries to `http://localhost:5050`.
   API_PROXY_TARGET is a server-only origin setting; no browser VITE_* secrets.
-  Loopback tests verify cookie/header forwarding, not real Identity/CSRF behavior.
-  Verify real API authentication in the next stage. A production same-origin
+  Stub tests verify cookie/header forwarding; `npm run test:auth:real` additionally
+  verifies real Identity/CSRF with a disposable database. A production same-origin
   reverse proxy remains infra work; Vite preview is not a production server.
 
 Portfolio endpoints are available as of 2026-09-07:
@@ -223,24 +223,35 @@ goal. Specialist review is not a blocker for those screens/calculations.
 - Changing settings appends a revision; generating again creates another report.
   Do not rewrite old displays/exports with current rates or recompute in JavaScript.
 
-### Current handoff: frontend foundation, 2026-10-05
+### Current handoff: authentication UI, 2026-10-16
 
-**Next shared stage: authentication UI (step 2 below).** Foundation is implemented;
-do not scaffold a second app or resume the superseded specialist-review blocker.
-Read [README](README.md), [foundation decisions](docs/frontend-foundation.md) and
-the full API authentication guide before starting. Preserve the existing shell.
+**Next shared stage: portfolio UI (step 3 below).** Foundation and authentication
+are implemented. Do not scaffold a second app or repeat authentication/tax research.
+Read [README](README.md), [authentication UI handoff](docs/authentication-ui.md)
+and the existing portfolio API contract before starting. Preserve the shell and
+the HTTP-only cookie/CSRF flow.
 
-Implemented: localized overview, explicit read-only connection check, unknown-route
-page, keyboard route focus/skip link, browser language preference, API read helper,
-proxy, UI primitive, pinned toolchain, unit/UI tests, browser tests and CI.
-There are no sign-in, account-management, portfolio, trade, report/settings or
-statistics screens yet. No account or financial data is loaded by this stage.
-User tax settings and signed losses remain backend-owned.
+Implemented: en/uk/ru login, session restoration, logout, route protection,
+super-admin account creation, safe error/retry states, focus/cross-tab session
+revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
+Accounts are loaded, but no financial data is requested. There are no portfolio,
+trade, report/settings or statistics screens yet. No public signup, account list,
+editing, password reset/change, email delivery or profile-language update exists.
+Only explicit login applies the account's preferred language; reload retains the
+browser's choice. Creation maps UI locale codes to API enum names.
+
+Use `src/auth` for session state and guards, and `src/api/client.ts` for requests.
+Never persist credentials/session/CSRF tokens in localStorage. Mutations fetch a
+fresh CSRF token and are not automatically replayed. A failed logout keeps the
+session visible; a 401 expires protected content, while 403 is a permission error.
+Identity changes unmount protected forms. Future private queries must be canceled
+and cleared across account switches; a query cache must not leak prior-user data.
 
 - [x] Separate Git repository and placeholder README.
 - [x] Shared LF line-ending conventions.
 - [x] Runnable React/Vite foundation, lock file, three locales, proxy and checks.
-- [ ] Product UI: no login, portfolio, trade, report, or statistics screens yet.
+- [x] Authentication and super-admin account creation in all three languages.
+- [ ] Portfolio, trade, report/settings and statistics screens.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -248,7 +259,7 @@ User tax settings and signed losses remain backend-owned.
 1. [x] Frontend foundation: React/TypeScript/Vite, npm/lock file, routing,
    Radix/Tailwind component foundation, en/uk/ru, API proxy, environment example,
    setup docs, type/lint/format/build checks, UI/browser tests and CI.
-2. [ ] Authentication UI: login, session restoration, logout, protected navigation,
+2. [x] Authentication UI: login, session restoration, logout, protected navigation,
    and super-admin account creation. Test cookies/CSRF against the real API,
    failed login, expired sessions, forbidden access, and all three languages.
 3. [ ] Portfolio UI using the existing API: list/create/rename and reversible
@@ -286,21 +297,27 @@ npm ci
 npm run check
 npx playwright install chromium
 npm run test:e2e
+npm run test:auth:real
 git diff --check
 ```
 
 `npm run check` runs typecheck, lint, formatting, unit/UI tests and the production
-build. Browser tests use isolated loopback servers (4173/5510), not the user's API
-or database. See README for preview-build checks and platform browser prerequisites.
-Screenshots/traces stay in ignored test-results/playwright-report folders.
+build. Stub browser tests use isolated loopback servers (4173/5510), not the user's
+API/database. `test:auth:real` also needs Docker, the sibling API, its .NET SDK/EF
+tools and free ports 4174/5511. It builds the API, migrates/seeds only a newly
+labelled disposable DB on a random loopback port, and cleans up its own resources.
+Never redirect these tests at personal data. See README for preview-build checks.
+Screenshots stay in ignored test-results folders; real-auth network tracing is off
+to avoid retaining passwords/tokens. CI currently runs stub tests, not this real suite.
 
-Verified locally on 2026-10-05: clean `npm ci`, all `npm run check` stages,
-46 unit/component tests, and 12 browser cases each against dev and built-preview
-servers. Desktop/mobile screenshots were inspected; automated accessibility checks
-passed. npm reported no known vulnerabilities at the time of checking.
+Verified locally on 2026-10-16: all `npm run check` stages, 66 unit/component
+tests, 20 desktop/mobile browser cases against dev and the built preview, and
+5 real-API browser cases. Automated accessibility checks passed in all three
+locales; desktop/mobile screenshots were inspected. API locked restore/Release
+build passed with zero warnings/errors. The full backend suite and remote CI
+were not rerun; see the authentication handoff for exact scope and limitations.
 LF, local Markdown links and diff checks passed across all three repositories.
-The GitHub workflow is configured but was not remotely run; real API login is
-not tested or implemented yet. No user DB migrations, commits or pushes were made.
+No user DB migration/reset, spreadsheet edit, commit, push or deployment was made.
 
 For UI changes, run the relevant checks and exercise the affected
 flow in a browser, including loading/error/empty states and all required locales.

@@ -2,6 +2,14 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { resources } from '../../src/i18n/resources'
 import { languages } from '../../src/i18n/languages'
+import { testAccount } from '../../src/test/accounts'
+
+// Foundation-only screens use an explicit authenticated fixture. Real auth has its own suite.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAccount }),
+  )
+})
 
 test('language choice persists; all locales fit and pass automated accessibility checks', async ({
   page,

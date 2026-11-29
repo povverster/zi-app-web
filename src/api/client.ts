@@ -8,14 +8,23 @@ export class ApiError extends Error {
   }
 }
 
-export async function getApiJson<T>(
+const unauthorizedListeners = new Set<() => void>()
+export function onUnauthorized(listener: () => void) {
+  unauthorizedListeners.add(listener)
+  return () => {
+    unauthorizedListeners.delete(listener)
+  }
+}
+
+type Options = { signal?: AbortSignal; anonymous?: boolean }
+async function request<T>(
   path: string,
-  signal?: AbortSignal,
+  init: RequestInit,
+  options: Options,
 ): Promise<T> {
-  // Keep future authenticated reads same-origin. Mutations/CSRF belong to the auth stage.
   if (
     !path.startsWith('/api/') ||
-    /[\\#]/.test(path) ||
+    /[\\#\r\n\t]/.test(path) ||
     path
       .split('?')[0]!
       .split('/')
@@ -26,17 +35,23 @@ export async function getApiJson<T>(
           return true
         }
       })
-  ) {
+  )
     throw new Error('Use a same-origin /api/ path.')
-  }
+  const signal = AbortSignal.any([
+    AbortSignal.timeout(15_000),
+    ...(options.signal ? [options.signal] : []),
+  ])
   const response = await fetch(path, {
+    ...init,
     credentials: 'same-origin',
     cache: 'no-store',
     redirect: 'error',
-    headers: { Accept: 'application/json' },
     signal,
+    headers: { Accept: 'application/json', ...init.headers },
   })
   if (!response.ok) {
+    if (response.status === 401 && !options.anonymous && !signal.aborted)
+      unauthorizedListeners.forEach((listener) => listener())
     const problem: unknown = await response.json().catch(() => null)
     const code =
       problem &&
@@ -45,7 +60,52 @@ export async function getApiJson<T>(
       typeof problem.code === 'string'
         ? problem.code
         : undefined
-    throw new ApiError(response.status, code)
+    // Map only the known antiforgery contract, never render raw server diagnostics.
+    const csrf =
+      problem &&
+      typeof problem === 'object' &&
+      'title' in problem &&
+      problem.title === 'The security token is invalid.'
+    throw new ApiError(response.status, csrf ? 'InvalidCsrfToken' : code)
   }
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
+}
+
+export function getApiJson<T>(
+  path: string,
+  signal?: AbortSignal,
+  anonymous = false,
+) {
+  return request<T>(path, {}, { signal, anonymous })
+}
+
+export async function freshCsrf(signal?: AbortSignal) {
+  const result = await getApiJson<{ token: string }>(
+    '/api/auth/csrf',
+    signal,
+    true,
+  )
+  if (typeof result.token !== 'string' || !result.token)
+    throw new Error('Invalid security response.')
+  return result.token
+}
+
+export async function postApiJson<T>(
+  path: string,
+  body?: unknown,
+  options: Options = {},
+): Promise<T> {
+  // Fetch for every mutation: no stale identity-bound tokens or persistent token storage.
+  const token = await freshCsrf(options.signal)
+  return request<T>(
+    path,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    },
+    options,
+  )
+  // Never automatically replay a POST: a lost response may already have committed.
 }
