@@ -1,3 +1,4 @@
+import { authResources } from './auth-resources'
 const en = {
   'brand.subtitle': 'Investment workspace',
   'nav.label': 'Main navigation',
@@ -65,7 +66,7 @@ const en = {
   'system.healthy': 'Available',
   'system.unavailable': 'Unavailable',
   'system.ok':
-    'Both checks passed. Sign-in and account access will be verified in the next stage.',
+    'Both checks passed. These checks do not verify your session or migration history.',
   'system.offline':
     'The API could not be reached or did not return a healthy response. Start the backend and try again.',
   'system.dbOffline':
@@ -154,7 +155,7 @@ const uk: Translation = {
   'system.healthy': 'Доступно',
   'system.unavailable': 'Недоступно',
   'system.ok':
-    'Обидві перевірки пройдено. Вхід і доступ до облікового запису перевіримо на наступному етапі.',
+    'Обидві перевірки пройдено. Вони не перевіряють сеанс або історію міграцій.',
   'system.offline':
     'API недоступний або не повернув успішну відповідь. Запустіть сервер і повторіть перевірку.',
   'system.dbOffline':
@@ -241,7 +242,7 @@ const ru: Translation = {
   'system.healthy': 'Доступно',
   'system.unavailable': 'Недоступно',
   'system.ok':
-    'Обе проверки пройдены. Вход и доступ к учётной записи проверим на следующем этапе.',
+    'Обе проверки пройдены. Они не проверяют сеанс или историю миграций.',
   'system.offline':
     'API недоступен или не вернул успешный ответ. Запустите сервер и повторите проверку.',
   'system.dbOffline':
@@ -263,7 +264,7 @@ const ru: Translation = {
   'error.reload': 'Обновить страницу',
 }
 export const resources = {
-  en: { translation: en },
-  uk: { translation: uk },
-  ru: { translation: ru },
+  en: { translation: { ...en, ...authResources.en } },
+  uk: { translation: { ...uk, ...authResources.uk } },
+  ru: { translation: { ...ru, ...authResources.ru } },
 }

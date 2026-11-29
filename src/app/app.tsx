@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
   ArrowUpRight,
@@ -7,23 +7,44 @@ import {
   LayoutDashboard,
   LockKeyhole,
   Wallet,
+  UserPlus,
 } from 'lucide-react'
-import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import {
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
 import { OverviewPage } from '../pages/overview'
 import { ConnectionPage } from '../pages/connection'
 import { NotFoundPage } from '../pages/not-found'
+import { LoginPage } from '../pages/login'
+import { AccountsPage } from '../pages/accounts'
+import { RequireSession } from '../auth/access'
+import { useAuth } from '../auth/context'
+import { authErrorKey } from '../auth/errors'
+import { Button } from '../components/ui/button'
 function Layout() {
   const { t } = useTranslation()
+  const { account, busy, store } = useAuth()
+  const [logoutError, setLogoutError] = useState('')
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const previousPath = useRef(pathname)
   const pageKey =
     pathname === '/'
       ? 'nav.overview'
       : pathname === '/connection'
         ? 'nav.system'
-        : 'notFound.title'
+        : pathname === '/login'
+          ? 'auth.signIn'
+          : pathname === '/admin/accounts'
+            ? 'accounts.nav'
+            : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -59,6 +80,12 @@ function Layout() {
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
           </NavLink>
+          {account?.role === 'SuperAdmin' && (
+            <NavLink to="/admin/accounts" className="nav-item">
+              <UserPlus size={19} aria-hidden="true" />
+              {t('accounts.nav')}
+            </NavLink>
+          )}
         </nav>
         <div className="up-next">
           <p className="nav-caption">{t('nav.upNext')}</p>
@@ -90,8 +117,53 @@ function Layout() {
           <span className="breadcrumb">
             {t('brand.subtitle')} <span>/</span> <strong>{t(pageKey)}</strong>
           </span>
-          <LanguagePicker />
+          <div className="header-actions">
+            <LanguagePicker />
+            {account ? (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  setLogoutError('')
+                  void store
+                    .logout()
+                    .then((signedOut) => {
+                      if (signedOut)
+                        navigate('/login', { replace: true, state: null })
+                    })
+                    .catch((error: unknown) =>
+                      setLogoutError(authErrorKey(error)),
+                    )
+                }}
+              >
+                {t(busy ? 'auth.signingOut' : 'auth.signOut')}
+              </Button>
+            ) : (
+              <NavLink to="/login" className="sign-in-link">
+                {t('auth.signIn')}
+              </NavLink>
+            )}
+          </div>
         </header>
+        {account && (
+          <div className="session-strip">
+            <span>
+              {t('auth.signedIn')} <strong>{account.displayName}</strong>
+            </span>
+            <span>
+              {t(
+                account.role === 'SuperAdmin'
+                  ? 'accounts.admin'
+                  : 'accounts.user',
+              )}
+            </span>
+          </div>
+        )}
+        {logoutError && account && (
+          <p className="form-error logout-error" role="alert">
+            {t(logoutError)}
+          </p>
+        )}
         <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
@@ -108,7 +180,13 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<OverviewPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route element={<RequireSession />}>
+          <Route index element={<OverviewPage />} />
+        </Route>
+        <Route element={<RequireSession admin />}>
+          <Route path="admin/accounts" element={<AccountsPage />} />
+        </Route>
         <Route path="connection" element={<ConnectionPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

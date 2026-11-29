@@ -7,12 +7,24 @@ import { App } from './app'
 import { createAppI18n } from '../i18n'
 import { languages, type Language } from '../i18n/languages'
 import { resources } from '../i18n/resources'
+import { AuthContext } from '../auth/context'
+import { createAuthStore, type Session } from '../auth/store'
+import { testAccount } from '../test/accounts'
 
 function renderApp(path = '/', language: Language = 'en') {
+  const session: Session = {
+    status: 'authenticated',
+    account: testAccount,
+    busy: false,
+    expired: false,
+  }
+  const store = { ...createAuthStore(), getSnapshot: () => session }
   return render(
     <I18nextProvider i18n={createAppI18n(language)}>
       <MemoryRouter initialEntries={[path]}>
-        <App />
+        <AuthContext.Provider value={store}>
+          <App />
+        </AuthContext.Provider>
       </MemoryRouter>
     </I18nextProvider>,
   )

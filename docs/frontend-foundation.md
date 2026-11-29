@@ -1,5 +1,9 @@
 # Frontend foundation and continuation
 
+Historical stage record. Authentication UI was completed on 2026-10-16;
+read [the current authentication handoff](authentication-ui.md) for verification
+and the next portfolio stage. The original stage's scope/results below are retained.
+
 Implemented 2026-10-05. This is a bounded frontend stage, not completed product UI.
 Backend configured-report work already present in the working tree was preserved.
 No database migration, sample-workbook edit, commit or deployment is part of this stage.
@@ -74,7 +78,7 @@ No live API, DB, NBU service, personal data or spreadsheet is required by these
 tests. No API code changed for this stage; its previous 348-test result belongs
 to the configured-report stage and is not a fresh backend run.
 
-## Exact next stage: authentication UI
+## Original next stage: authentication UI (now completed)
 
 1. Read all three AGENTS guides, inspect dirty work and read the complete
    [authentication contract](../../zi-app-api/docs/security/authentication.md).

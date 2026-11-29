@@ -1,0 +1,112 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { resources } from '../../src/i18n/resources'
+import { languages } from '../../src/i18n/languages'
+import { testAdmin, testAccount } from '../../src/test/accounts'
+
+test('login has all languages, accessible states and no 320px overflow', async ({
+  page,
+}, info) => {
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+  await page.goto('/')
+  await expect(page).toHaveURL('/login')
+  for (const language of languages) {
+    await page.getByRole('combobox').selectOption(language.code)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      resources[language.code].translation['auth.title'],
+    )
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
+    await page.screenshot({
+      path: info.outputPath('login-' + language.code + '.png'),
+      fullPage: true,
+    })
+  }
+  await page.setViewportSize({ width: 320, height: 850 })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+})
+
+test('account creation screens are translated, accessible and preserve admin privilege choice', async ({
+  page,
+}, info) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAdmin }),
+  )
+  await page.goto('/admin/accounts')
+  for (const language of languages) {
+    await page.locator('#language').selectOption(language.code)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      resources[language.code].translation['accounts.title'],
+    )
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
+    await page.screenshot({
+      path: info.outputPath('accounts-' + language.code + '.png'),
+      fullPage: true,
+    })
+  }
+  await page.locator('#account-role').selectOption('SuperAdmin')
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await page.setViewportSize({ width: 320, height: 850 })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+})
+
+test('non-admin cannot reach the create-account form', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAccount }),
+  )
+  await page.goto('/admin/accounts')
+  await expect(
+    page.getByRole('heading', { name: 'Access restricted' }),
+  ).toBeVisible()
+  await expect(page.getByRole('form')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Create account' })).toHaveCount(
+    0,
+  )
+})
+
+test('expired write clears the protected form and rejected logout does not pretend success', async ({
+  page,
+}) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAdmin }),
+  )
+  await page.route('**/api/auth/csrf', (route) =>
+    route.fulfill({ json: { token: 'test-only' } }),
+  )
+  await page.route('**/api/auth/logout', (route) =>
+    route.fulfill({ status: 503 }),
+  )
+  await page.route('**/api/admin/accounts', (route) =>
+    route.fulfill({ status: 401 }),
+  )
+  await page.goto('/admin/accounts')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('alert')).toContainText('could not be confirmed')
+  await expect(page.getByText(testAdmin.displayName)).toBeVisible()
+  await page.getByLabel('Display name').fill('Private Draft')
+  await page.getByLabel('Email address').fill('private@example.test')
+  await page.getByLabel('Password').fill('Investor!Password123')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByRole('status')).toContainText('session has ended')
+  await expect(page.locator('#account-name')).toHaveCount(0)
+})

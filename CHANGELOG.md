@@ -11,16 +11,28 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- English/Ukrainian/Russian login, cookie-session restoration, logout, protected
+  routes and super-admin account creation with explicit elevated-role confirmation.
+- Loading/retry, failed-login, session-expiry and forbidden states; language mapping,
+  password clearing, duplicate-submit protection and focus/cross-tab revalidation.
+- Same-origin CSRF-protected writes with fresh tokens and no automatic replay.
+  Failed logout preserves the visible session; private forms clear on identity change.
+- Unit/UI, responsive/accessibility and isolated real-API browser authentication
+  tests, including role enforcement, cookie flags, CSRF, account creation, duplicate
+  email, wrong credentials, lockout/inactive accounts and multi-tab logout.
+- Authentication continuation guide and runnable disposable-DB acceptance harness.
+  No new dependencies, API code, schema migration or investment-data screens.
+
 - Runnable React/TypeScript/Vite foundation with pinned npm tooling, routing,
   responsive overview, read-only connection checks and an explicit preview state.
 - English/Ukrainian/Russian translations, persistent browser language choice,
   API language mapping, keyboard navigation, reduced motion and accessible UI primitives.
 - Same-origin API/health proxy to port 5050, validated environment example and
-  decimal-preserving read helper. No authentication or investment-data screens yet.
+  decimal-preserving read helper. Authentication was added in the later stage above.
 - Type/lint/format/build checks, unit/component and desktop/mobile browser tests,
   isolated proxy test API, automated accessibility checks and GitHub Actions CI.
 - Setup and continuation documentation identifying authentication UI as the next
-  bounded stage, with real API cookie/CSRF verification still required.
+  bounded stage at foundation handoff; the completed authentication stage is above.
 
 - Separate frontend repository with a placeholder README.
 - An `AGENTS.md` guide documenting the planned React/TypeScript/Vite stack,
@@ -28,6 +40,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
   development milestones, and changelog maintenance rules.
 
 ### Changed
+
+- Updated all three repository handoffs: portfolio management UI is the next
+  bounded stage. Existing configured-tax rules, sample files and database are unchanged.
 
 - Added the year-specific configured tax/settings API handoff, preserved negative
   loss display with zero taxes, immutable rate/report history and explicit deferred

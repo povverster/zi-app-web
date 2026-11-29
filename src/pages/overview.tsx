@@ -25,8 +25,8 @@ export function OverviewPage() {
             <Check size={14} aria-hidden="true" />
             {t('home.badge')}
           </span>
-          <h2 id="welcome-title">{t('home.cardTitle')}</h2>
-          <p>{t('home.cardBody')}</p>
+          <h2 id="welcome-title">{t('home.sessionTitle')}</h2>
+          <p>{t('home.sessionBody')}</p>
           <Button asChild>
             <Link to="/connection">
               {t('home.action')}
@@ -79,25 +79,25 @@ export function OverviewPage() {
             <p>{t('home.roadmapNote')}</p>
           </div>
           <span className="stage-count">
-            01 <span>/ 04</span>
+            02 <span>/ 04</span>
           </span>
         </div>
         <ol className="steps">
           {([1, 2, 3, 4] as const).map((step) => (
             <li key={step}>
               <span
-                className={'step-number ' + (step === 1 ? 'completed' : '')}
+                className={'step-number ' + (step <= 2 ? 'completed' : '')}
                 aria-hidden="true"
               >
-                {step === 1 ? <Check size={16} /> : '0' + step}
+                {step <= 2 ? <Check size={16} /> : '0' + step}
               </span>
               <div>
                 <h3>{t('home.step' + step)}</h3>
                 <p>{t('home.step' + step + 'Body')}</p>
               </div>
-              {step < 3 && (
-                <span className={'step-label ' + (step === 1 ? 'ready' : '')}>
-                  {t(step === 1 ? 'home.ready' : 'home.next')}
+              {step < 4 && (
+                <span className={'step-label ' + (step <= 2 ? 'ready' : '')}>
+                  {t(step <= 2 ? 'home.ready' : 'home.next')}
                 </span>
               )}
             </li>
