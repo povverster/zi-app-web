@@ -10,7 +10,9 @@ The detail page shows currency, creation date and status. Rename, archive and
 restore are available there. Select **Include archived portfolios** to find an
 archived portfolio. Its records and name are preserved.
 
-**Next stage: instrument selection and manual trade entry.**
+Open **Trade history** on a portfolio to record a buy or sell, correct a trade, or resolve its USD/UAH exchange rate. See the [trading guide](docs/trading-ui.md).
+
+**Next stage: holdings and stock/ETF splits.**
 
 ## Start locally
 
@@ -133,7 +135,7 @@ test accounts **only there**. It starts a temporary API on **5511** and Vite on
 There are no source-workbook dependencies. The first run may download the test image.
 
 The suite includes a two-account portfolio lifecycle test for persistence, name
-conflicts, reversible archive and super-admin owner isolation. The previous
+conflicts, reversible archive and super-admin owner isolation. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
 `npm run test:auth:real` command remains an alias. Five authentication cases cover real login/logout/reload, cookie flags, missing/invalid
 CSRF, wrong credentials, inactive/locked accounts, regular-user denial, super-admin
 provisioning, duplicate email, language mapping, simulated cookie expiry and

@@ -223,19 +223,20 @@ goal. Specialist review is not a blocker for those screens/calculations.
 - Changing settings appends a revision; generating again creates another report.
   Do not rewrite old displays/exports with current rates or recompute in JavaScript.
 
-### Current handoff: portfolio management, 2026-11-29
+### Current handoff: manual trading, 2026-11-30
 
-**Next shared stage: instruments and manual trades (step 4 below).** Start from
-the portfolio detail route and the [portfolio UI handoff](docs/portfolio-ui.md).
-Read the [trade contract](../zi-app-api/docs/trading/manual-trade-entry.md)
-and [NBU contract](../zi-app-api/docs/exchange-rates/nbu-exchange-rates.md).
+**Next shared stage: holdings and splits (step 5 below).** Start with the
+[trading UI handoff](docs/trading-ui.md) and the
+[holdings and splits contract](../zi-app-api/docs/holdings/splits-and-holdings.md).
+Trade history, catalog selection, buy/sell entry, correction audit and per-trade
+NBU rate details/resolution are available in English, Ukrainian and Russian.
 Preserve the existing shell, owner scope and HTTP-only cookie/CSRF flow.
 
 Implemented: en/uk/ru login, session restoration, logout, route protection,
 super-admin account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
 The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
-and support rename, archive and restore. Trade, report/settings and statistics
+and support rename, archive and restore. Holdings, splits, report/settings and statistics
 screens remain on the roadmap. No public signup, account list,
 editing, password reset/change, email delivery or profile-language update exists.
 Only explicit login applies the account's preferred language; reload retains the
@@ -253,7 +254,8 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Runnable React/Vite foundation, lock file, three locales, proxy and checks.
 - [x] Authentication and super-admin account creation in all three languages.
 - [x] Owner-scoped portfolio list, detail, create, rename and archive/restore.
-- [ ] Trade, report/settings and statistics screens.
+- [x] Manual trades, instrument catalog, correction history and rate resolution.
+- [ ] Holdings, splits, report/settings and statistics screens.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -267,7 +269,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 3. [x] Portfolio UI using the existing API: list/create/rename and reversible
    archive/restore. Include loading, empty, validation, and error states;
    verify persistence after reload and isolation with two accounts.
-4. [ ] Instrument and trade workflows: manual buys/sells, fees, broker timestamps,
+4. [x] Instrument and trade workflows: manual buys/sells, fees, broker timestamps,
    rate provenance, transaction history, and audited corrections. Test decimal
    entry, localized display, duplicates, and API validation errors.
 5. [ ] Holdings and splits: show positions and realized results, add the permitted
@@ -311,13 +313,20 @@ labelled disposable DB on a random loopback port, and cleans up its own resource
 Never redirect these tests at personal data. See README for preview-build checks.
 Screenshots stay in ignored test-results folders; real-auth network tracing is off
 to avoid retaining passwords/tokens. CI currently runs stub tests, not this real suite.
-The real suite now includes the portfolio lifecycle and owner isolation. Its
-former command, `npm run test:auth:real`, remains an alias.
+The real suite includes portfolio and trade lifecycles, correction history,
+archive restrictions and two-account isolation. Its former command,
+`npm run test:auth:real`, remains an alias.
+
+Manual trading verified on 2026-11-30. All 72 unit/component tests passed,
+the production build passed, and all 36 desktop/mobile browser cases passed
+against both dev and built preview. All seven real-API browser cases passed.
+Trade entry and detail passed automated accessibility checks in en/uk/ru.
+See the [trading handoff](docs/trading-ui.md) for setup and the next stage.
 
 Portfolio stage verified locally on 2026-11-29: 66 unit/component tests, 28
 desktop/mobile Chromium cases on each of dev and built preview, and six
 actual-API cases including persistence and two-account isolation. See the
-[portfolio handoff](docs/portfolio-ui.md) for the next stage.
+[portfolio handoff](docs/portfolio-ui.md) for that stage. The current handoff is [manual trading](docs/trading-ui.md).
 
 Previously verified locally on 2026-10-16: all `npm run check` stages, 66 unit/component
 tests, 20 desktop/mobile browser cases against dev and the built preview, and

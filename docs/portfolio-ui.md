@@ -49,14 +49,6 @@ The Ukrainian desktop list and mobile detail screenshots were inspected.
 All six actual-API cases passed using a disposable PostgreSQL database, and
 the runner removed its test container and volumes. The API Release build passed.
 
-## Next stage
+## Following stage
 
-Start **instrument selection and manual trades** from the portfolio detail page.
-Read the [manual trade contract](../../zi-app-api/docs/trading/manual-trade-entry.md)
-and [NBU contract](../../zi-app-api/docs/exchange-rates/nbu-exchange-rates.md).
-Use the searchable catalog and existing owner-scoped trade endpoints. Cover
-buy/sell entry, fees, trade history, correction reason/audit and rate status.
-Allow reading archived portfolios and require restoration before trade changes.
-Keep quantity, price and fee as exact decimal strings. Preserve the broker's
-original timestamp, offset and calendar date. Test duplicate broker IDs,
-archived writes and two-account isolation against the disposable API.
+[Manual trading](trading-ui.md) extends the portfolio detail page with trade history, entry, corrections and exchange rates. Its handoff describes the next holdings and splits stage.

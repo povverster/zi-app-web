@@ -78,24 +78,30 @@ export function OverviewPage() {
             <p>{t('home.roadmapNote')}</p>
           </div>
           <span className="stage-count">
-            03 <span>/ 04</span>
+            04 <span>/ 05</span>
           </span>
         </div>
         <ol className="steps">
-          {([1, 2, 3, 4] as const).map((step) => (
+          {([1, 2, 3, 4, 5] as const).map((step) => (
             <li key={step}>
               <span
-                className={'step-number ' + (step <= 3 ? 'completed' : '')}
+                className={'step-number ' + (step <= 4 ? 'completed' : '')}
                 aria-hidden="true"
               >
-                {step <= 3 ? <Check size={16} /> : '0' + step}
+                {step <= 4 ? <Check size={16} /> : '0' + step}
               </span>
               <div>
-                <h3>{t('home.step' + step)}</h3>
-                <p>{t('home.step' + step + 'Body')}</p>
+                <h3>{t(step === 5 ? 'tr.holdings' : 'home.step' + step)}</h3>
+                <p>
+                  {t(
+                    step === 5
+                      ? 'tr.holdingsBody'
+                      : 'home.step' + step + 'Body',
+                  )}
+                </p>
               </div>
-              <span className={'step-label ' + (step < 4 ? 'ready' : '')}>
-                {t(step < 4 ? 'home.ready' : 'home.next')}
+              <span className={'step-label ' + (step < 5 ? 'ready' : '')}>
+                {t(step < 5 ? 'home.ready' : 'home.next')}
               </span>
             </li>
           ))}
