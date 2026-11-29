@@ -24,6 +24,11 @@ import { ConnectionPage } from '../pages/connection'
 import { NotFoundPage } from '../pages/not-found'
 import { LoginPage } from '../pages/login'
 import { AccountsPage } from '../pages/accounts'
+import {
+  PortfoliosPage,
+  PortfolioDetailPage,
+  PortfolioCreatePage,
+} from '../pages/portfolios'
 import { RequireSession } from '../auth/access'
 import { useAuth } from '../auth/context'
 import { authErrorKey } from '../auth/errors'
@@ -44,7 +49,9 @@ function Layout() {
           ? 'auth.signIn'
           : pathname === '/admin/accounts'
             ? 'accounts.nav'
-            : 'notFound.title'
+            : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
+              ? 'nav.portfolios'
+              : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -76,6 +83,12 @@ function Layout() {
             <LayoutDashboard size={19} aria-hidden="true" />
             {t('nav.overview')}
           </NavLink>
+          {account && (
+            <NavLink to="/portfolios" className="nav-item">
+              <Wallet size={19} aria-hidden="true" />
+              {t('nav.portfolios')}
+            </NavLink>
+          )}
           <NavLink to="/connection" className="nav-item">
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
@@ -91,7 +104,6 @@ function Layout() {
           <p className="nav-caption">{t('nav.upNext')}</p>
           {(
             [
-              [Wallet, 'nav.portfolios'],
               [ChartNoAxesCombined, 'nav.trades'],
               [FileText, 'nav.reports'],
             ] as const
@@ -183,6 +195,9 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<OverviewPage />} />
+          <Route path="portfolios" element={<PortfoliosPage />} />
+          <Route path="portfolios/new" element={<PortfolioCreatePage />} />
+          <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
         </Route>
         <Route element={<RequireSession admin />}>
           <Route path="admin/accounts" element={<AccountsPage />} />

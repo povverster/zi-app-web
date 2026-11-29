@@ -223,19 +223,20 @@ goal. Specialist review is not a blocker for those screens/calculations.
 - Changing settings appends a revision; generating again creates another report.
   Do not rewrite old displays/exports with current rates or recompute in JavaScript.
 
-### Current handoff: authentication UI, 2026-10-16
+### Current handoff: portfolio management, 2026-11-29
 
-**Next shared stage: portfolio UI (step 3 below).** Foundation and authentication
-are implemented. Do not scaffold a second app or repeat authentication/tax research.
-Read [README](README.md), [authentication UI handoff](docs/authentication-ui.md)
-and the existing portfolio API contract before starting. Preserve the shell and
-the HTTP-only cookie/CSRF flow.
+**Next shared stage: instruments and manual trades (step 4 below).** Start from
+the portfolio detail route and the [portfolio UI handoff](docs/portfolio-ui.md).
+Read the [trade contract](../zi-app-api/docs/trading/manual-trade-entry.md)
+and [NBU contract](../zi-app-api/docs/exchange-rates/nbu-exchange-rates.md).
+Preserve the existing shell, owner scope and HTTP-only cookie/CSRF flow.
 
 Implemented: en/uk/ru login, session restoration, logout, route protection,
 super-admin account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
-Accounts are loaded, but no financial data is requested. There are no portfolio,
-trade, report/settings or statistics screens yet. No public signup, account list,
+The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
+and support rename, archive and restore. Trade, report/settings and statistics
+screens remain on the roadmap. No public signup, account list,
 editing, password reset/change, email delivery or profile-language update exists.
 Only explicit login applies the account's preferred language; reload retains the
 browser's choice. Creation maps UI locale codes to API enum names.
@@ -251,7 +252,8 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Shared LF line-ending conventions.
 - [x] Runnable React/Vite foundation, lock file, three locales, proxy and checks.
 - [x] Authentication and super-admin account creation in all three languages.
-- [ ] Portfolio, trade, report/settings and statistics screens.
+- [x] Owner-scoped portfolio list, detail, create, rename and archive/restore.
+- [ ] Trade, report/settings and statistics screens.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -262,7 +264,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 2. [x] Authentication UI: login, session restoration, logout, protected navigation,
    and super-admin account creation. Test cookies/CSRF against the real API,
    failed login, expired sessions, forbidden access, and all three languages.
-3. [ ] Portfolio UI using the existing API: list/create/rename and reversible
+3. [x] Portfolio UI using the existing API: list/create/rename and reversible
    archive/restore. Include loading, empty, validation, and error states;
    verify persistence after reload and isolation with two accounts.
 4. [ ] Instrument and trade workflows: manual buys/sells, fees, broker timestamps,
@@ -297,7 +299,7 @@ npm ci
 npm run check
 npx playwright install chromium
 npm run test:e2e
-npm run test:auth:real
+npm run test:api:real
 git diff --check
 ```
 
@@ -309,8 +311,15 @@ labelled disposable DB on a random loopback port, and cleans up its own resource
 Never redirect these tests at personal data. See README for preview-build checks.
 Screenshots stay in ignored test-results folders; real-auth network tracing is off
 to avoid retaining passwords/tokens. CI currently runs stub tests, not this real suite.
+The real suite now includes the portfolio lifecycle and owner isolation. Its
+former command, `npm run test:auth:real`, remains an alias.
 
-Verified locally on 2026-10-16: all `npm run check` stages, 66 unit/component
+Portfolio stage verified locally on 2026-11-29: 66 unit/component tests, 28
+desktop/mobile Chromium cases on each of dev and built preview, and six
+actual-API cases including persistence and two-account isolation. See the
+[portfolio handoff](docs/portfolio-ui.md) for the next stage.
+
+Previously verified locally on 2026-10-16: all `npm run check` stages, 66 unit/component
 tests, 20 desktop/mobile browser cases against dev and the built preview, and
 5 real-API browser cases. Automated accessibility checks passed in all three
 locales; desktop/mobile screenshots were inspected. API locked restore/Release

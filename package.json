@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:auth:real": "node tests/real-api/run.mjs",
+    "test:api:real": "node tests/real-api/run.mjs",
+    "test:auth:real": "npm run test:api:real",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
