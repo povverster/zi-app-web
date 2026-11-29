@@ -11,6 +11,13 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Private USD portfolio management in English, Ukrainian and Russian. Users can
+  create multiple portfolios, page through their list, rename a portfolio and
+  archive or restore it with confirmation. The URL retains the page and archive filter.
+- Desktop/mobile tests for portfolio access, validation, errors and accessibility,
+  plus an actual API lifecycle and privacy test using two disposable accounts.
+  The shared write helper now supports CSRF-protected PUT for renames.
+
 - English/Ukrainian/Russian login, cookie-session restoration, logout, protected
   routes and super-admin account creation with explicit elevated-role confirmation.
 - Loading/retry, failed-login, session-expiry and forbidden states; language mapping,

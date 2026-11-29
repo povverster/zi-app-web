@@ -26,10 +26,10 @@ export function OverviewPage() {
             {t('home.badge')}
           </span>
           <h2 id="welcome-title">{t('home.sessionTitle')}</h2>
-          <p>{t('home.sessionBody')}</p>
+          <p>{t('pf.intro')}</p>
           <Button asChild>
-            <Link to="/connection">
-              {t('home.action')}
+            <Link to="/portfolios">
+              {t('pf.open')}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </Button>
@@ -45,8 +45,7 @@ export function OverviewPage() {
               <span />
             </div>
           </div>
-          <strong>{t('home.empty')}</strong>
-          <p>{t('home.emptyNote')}</p>
+          <strong>{t('nav.portfolios')}</strong>
         </div>
       </section>
       <section className="feature-section" aria-labelledby="features-title">
@@ -79,27 +78,25 @@ export function OverviewPage() {
             <p>{t('home.roadmapNote')}</p>
           </div>
           <span className="stage-count">
-            02 <span>/ 04</span>
+            03 <span>/ 04</span>
           </span>
         </div>
         <ol className="steps">
           {([1, 2, 3, 4] as const).map((step) => (
             <li key={step}>
               <span
-                className={'step-number ' + (step <= 2 ? 'completed' : '')}
+                className={'step-number ' + (step <= 3 ? 'completed' : '')}
                 aria-hidden="true"
               >
-                {step <= 2 ? <Check size={16} /> : '0' + step}
+                {step <= 3 ? <Check size={16} /> : '0' + step}
               </span>
               <div>
                 <h3>{t('home.step' + step)}</h3>
                 <p>{t('home.step' + step + 'Body')}</p>
               </div>
-              {step < 4 && (
-                <span className={'step-label ' + (step <= 2 ? 'ready' : '')}>
-                  {t(step <= 2 ? 'home.ready' : 'home.next')}
-                </span>
-              )}
+              <span className={'step-label ' + (step < 4 ? 'ready' : '')}>
+                {t(step < 4 ? 'home.ready' : 'home.next')}
+              </span>
             </li>
           ))}
         </ol>

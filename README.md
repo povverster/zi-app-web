@@ -5,9 +5,12 @@ includes a responsive overview, English/Ukrainian/Russian selection, login,
 session restoration, logout, super-admin account creation and a read-only
 API/database connection check.
 
-**Next stage: portfolio list/create/rename/archive/restore screens.**
-There is no investment-data UI yet. Planned portfolios, trades and reports
-are clearly labeled; no invented balances or returns are displayed.
+After signing in, open **Portfolios → Create portfolio**, enter a name and save.
+The detail page shows currency, creation date and status. Rename, archive and
+restore are available there. Select **Include archived portfolios** to find an
+archived portfolio. Its records and name are preserved.
+
+**Next stage: instrument selection and manual trade entry.**
 
 ## Start locally
 
@@ -70,19 +73,19 @@ the session ended. See [authentication decisions](docs/authentication-ui.md).
 
 ## Commands and verification
 
-| Command                                   | Purpose                                       |
-| ----------------------------------------- | --------------------------------------------- |
-| `npm ci`                                  | Reproduce dependencies from package-lock.json |
-| `npm run dev`                             | Local Vite development server, port 5173      |
-| `npm run typecheck`                       | Strict TypeScript checks                      |
-| `npm run lint`                            | ESLint, React hooks and refresh rules         |
-| `npm run format` / `npm run format:check` | Apply/check Prettier formatting               |
-| `npm test` / `npm run test:watch`         | Vitest unit and component tests               |
-| `npm run build`                           | Typecheck and build static assets in dist     |
-| `npm run check`                           | Typecheck, lint, formatting, tests and build  |
-| `npm run preview`                         | Locally serve the built assets on port 4173   |
-| `npm run test:e2e`                        | Desktop/mobile Chromium browser tests         |
-| `npm run test:auth:real`                  | Actual API login/CSRF with a disposable DB    |
+| Command                                   | Purpose                                                     |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| `npm ci`                                  | Reproduce dependencies from package-lock.json               |
+| `npm run dev`                             | Local Vite development server, port 5173                    |
+| `npm run typecheck`                       | Strict TypeScript checks                                    |
+| `npm run lint`                            | ESLint, React hooks and refresh rules                       |
+| `npm run format` / `npm run format:check` | Apply/check Prettier formatting                             |
+| `npm test` / `npm run test:watch`         | Vitest unit and component tests                             |
+| `npm run build`                           | Typecheck and build static assets in dist                   |
+| `npm run check`                           | Typecheck, lint, formatting, tests and build                |
+| `npm run preview`                         | Locally serve the built assets on port 4173                 |
+| `npm run test:e2e`                        | Desktop/mobile Chromium browser tests                       |
+| `npm run test:api:real`                   | Real API authentication and portfolios with a disposable DB |
 
 Install the test browser once, then run checks:
 
@@ -113,13 +116,13 @@ These tests alone do not prove the real API's Identity/CSRF flow.
 Screenshots/traces are ignored under `test-results` and `playwright-report`.
 CI runs checks and browser tests; no deployment or database migration occurs.
 
-### Actual API authentication acceptance
+### Actual API authentication and portfolio acceptance
 
 With Docker Desktop running, the sibling `zi-app-api` checkout and its pinned
 .NET SDK available, run:
 
 ```powershell
-npm run test:auth:real
+npm run test:api:real
 ```
 
 The runner restores/builds the API, creates a uniquely labelled PostgreSQL
@@ -129,7 +132,9 @@ test accounts **only there**. It starts a temporary API on **5511** and Vite on
 5050 is reused. It removes its own test container and anonymous volumes afterward.
 There are no source-workbook dependencies. The first run may download the test image.
 
-Five Chromium cases cover real login/logout/reload, cookie flags, missing/invalid
+The suite includes a two-account portfolio lifecycle test for persistence, name
+conflicts, reversible archive and super-admin owner isolation. The previous
+`npm run test:auth:real` command remains an alias. Five authentication cases cover real login/logout/reload, cookie flags, missing/invalid
 CSRF, wrong credentials, inactive/locked accounts, regular-user denial, super-admin
 provisioning, duplicate email, language mapping, simulated cookie expiry and
 cross-tab sign-out. Test credentials are generated at runtime; no saved auth state
@@ -139,7 +144,7 @@ This opt-in suite is not yet part of remote CI.
 ## Structure and dependencies
 
 - `src/app`: routes, shell and error boundary.
-- `src/pages`: login, account creation, overview, connection and unknown routes.
+- `src/pages`: login, account creation, overview, portfolios, connection and unknown routes.
 - `src/auth`: session store/provider, response validation, route guards and errors.
 - `src/components/ui`: local reusable UI primitives.
 - `src/i18n`: translation resources, language persistence and explicit API mapping.
@@ -163,8 +168,8 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 ## Handoff
 
 Read [AGENTS.md](AGENTS.md) for the ordered roadmap and backend contract links, and
-[authentication-ui.md](docs/authentication-ui.md) for current decisions, acceptance
-evidence and the exact portfolio-stage brief. [Foundation decisions](docs/frontend-foundation.md)
+[portfolio-ui.md](docs/portfolio-ui.md) for the implemented workflow, verification
+and the manual-trade handoff. [Authentication decisions](docs/authentication-ui.md) and [foundation decisions](docs/frontend-foundation.md)
 remain historical context. Current reporting APIs support explicit yearly tax settings and signed
 losses with zero taxes; [their contract](../zi-app-api/docs/reports/configured-tax-reports.md)
 must be preserved when report screens are added. The older official-filing review

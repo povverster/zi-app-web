@@ -1,8 +1,8 @@
 # Frontend foundation and continuation
 
 Historical stage record. Authentication UI was completed on 2026-10-16;
-read [the current authentication handoff](authentication-ui.md) for verification
-and the next portfolio stage. The original stage's scope/results below are retained.
+its verification is in the [authentication handoff](authentication-ui.md).
+The [portfolio handoff](portfolio-ui.md) covers the subsequent stage and trade-entry brief.
 
 Implemented 2026-10-05. This is a bounded frontend stage, not completed product UI.
 Backend configured-report work already present in the working tree was preserved.

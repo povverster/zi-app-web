@@ -7,6 +7,7 @@ import { SessionStatus } from '../auth/access'
 import { authErrorKey } from '../auth/errors'
 import { fromApiLanguage } from '../i18n/languages'
 import { Button } from '../components/ui/button'
+import { isPortfolioId } from '../api/portfolios'
 
 export function LoginPage() {
   const { status, account, expired, busy, store } = useAuth()
@@ -19,7 +20,12 @@ export function LoginPage() {
   // Explicit route allowlist prevents protocol-relative/open redirects.
   const destination =
     (from === '/admin/accounts' && account?.role === 'SuperAdmin') ||
-    from === '/connection'
+    from === '/connection' ||
+    from === '/portfolios' ||
+    from === '/portfolios/new' ||
+    (typeof from === 'string' &&
+      from.startsWith('/portfolios/') &&
+      isPortfolioId(from.slice('/portfolios/'.length)))
       ? from
       : '/'
   async function submit(event: FormEvent<HTMLFormElement>) {

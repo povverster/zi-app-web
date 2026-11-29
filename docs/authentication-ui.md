@@ -107,7 +107,10 @@ Primary references used when implementing:
 The repository's [API authentication contract](../../zi-app-api/docs/security/authentication.md)
 and actual controllers remain authoritative for this application.
 
-## Exact next stage: portfolio UI
+## Portfolio UI brief at authentication handoff
+
+Completed 2026-11-29. Read the [portfolio UI handoff](portfolio-ui.md) for
+implementation and the next instrument/trade stage.
 
 1. Read all three AGENTS files and inspect Git status; preserve uncommitted work.
    Read the full [portfolio API contract](../../zi-app-api/docs/portfolios/portfolio-management.md)

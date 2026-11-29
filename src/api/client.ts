@@ -91,7 +91,16 @@ export async function freshCsrf(signal?: AbortSignal) {
   return result.token
 }
 
-export async function postApiJson<T>(
+export function postApiJson<T>(
+  path: string,
+  body?: unknown,
+  options: Options = {},
+) {
+  return writeApiJson<T>('POST', path, body, options)
+}
+
+export async function writeApiJson<T>(
+  method: 'POST' | 'PUT',
   path: string,
   body?: unknown,
   options: Options = {},
@@ -101,11 +110,10 @@ export async function postApiJson<T>(
   return request<T>(
     path,
     {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     },
     options,
   )
-  // Never automatically replay a POST: a lost response may already have committed.
 }
