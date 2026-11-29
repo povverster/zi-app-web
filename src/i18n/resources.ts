@@ -1,3 +1,4 @@
+import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
 import { portfolioResources } from './portfolio-resources'
 const en = {
@@ -17,7 +18,7 @@ const en = {
   'common.language': 'Language',
   'common.skip': 'Skip to content',
   'common.preview': 'Development preview',
-  'common.footer': 'Trade entry and reporting screens are in development.',
+  'common.footer': 'Reporting screens are in development.',
   'common.back': 'Back to overview',
   'home.eyebrow': 'YOUR INVESTMENT WORKSPACE',
   'home.title': 'Clarity for every investment.',
@@ -106,7 +107,7 @@ const uk: Translation = {
   'common.language': 'Мова',
   'common.skip': 'Перейти до вмісту',
   'common.preview': 'Версія в розробці',
-  'common.footer': 'Введення операцій та екрани звітів у розробці.',
+  'common.footer': 'Екрани звітів у розробці.',
   'common.back': 'Повернутися до огляду',
   'home.eyebrow': 'ВАШ ІНВЕСТИЦІЙНИЙ ПРОСТІР',
   'home.title': 'Ясність у кожній інвестиції.',
@@ -194,7 +195,7 @@ const ru: Translation = {
   'common.language': 'Язык',
   'common.skip': 'Перейти к содержимому',
   'common.preview': 'Версия в разработке',
-  'common.footer': 'Ввод операций и экраны отчётов в разработке.',
+  'common.footer': 'Экраны отчётов в разработке.',
   'common.back': 'Вернуться к обзору',
   'home.eyebrow': 'ВАШЕ ИНВЕСТИЦИОННОЕ ПРОСТРАНСТВО',
   'home.title': 'Ясность в каждой инвестиции.',
@@ -267,7 +268,28 @@ const ru: Translation = {
   'error.reload': 'Обновить страницу',
 }
 export const resources = {
-  en: { translation: { ...en, ...authResources.en, ...portfolioResources.en } },
-  uk: { translation: { ...uk, ...authResources.uk, ...portfolioResources.uk } },
-  ru: { translation: { ...ru, ...authResources.ru, ...portfolioResources.ru } },
+  en: {
+    translation: {
+      ...en,
+      ...authResources.en,
+      ...portfolioResources.en,
+      ...tradingResources.en,
+    },
+  },
+  uk: {
+    translation: {
+      ...uk,
+      ...authResources.uk,
+      ...portfolioResources.uk,
+      ...tradingResources.uk,
+    },
+  },
+  ru: {
+    translation: {
+      ...ru,
+      ...authResources.ru,
+      ...portfolioResources.ru,
+      ...tradingResources.ru,
+    },
+  },
 }

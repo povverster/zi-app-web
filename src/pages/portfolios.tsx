@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { ApiRead as PortfolioRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
-import { getApiJson, writeApiJson } from '../api/client'
+import { writeApiJson } from '../api/client'
 import {
   isPortfolioId,
   pageSize,
@@ -22,53 +23,6 @@ function AllPortfolios() {
       {t('pf.back')}
     </Link>
   )
-}
-
-// The caller keys this component by request URL. Session changes also unmount it
-// through RequireSession, so a previous account or page cannot supply this view.
-function PortfolioRead<T>({
-  path,
-  parse,
-  children,
-}: {
-  path: string
-  parse: (raw: unknown) => T
-  children: (data: T) => ReactNode
-}) {
-  const { t } = useTranslation()
-  const [result, setResult] = useState<{ data: T } | { error: string } | null>(
-    null,
-  )
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const request = new AbortController()
-    void getApiJson<unknown>(path, request.signal)
-      .then(parse)
-      .then((data) => {
-        if (!request.signal.aborted) setResult({ data })
-      })
-      .catch((error: unknown) => {
-        if (!request.signal.aborted) setResult({ error: portfolioError(error) })
-      })
-    return () => request.abort()
-  }, [path, parse, attempt])
-  if (!result) return <p role="status">{t('pf.loading')}</p>
-  if ('error' in result)
-    return (
-      <div>
-        <p role="alert">{t(result.error)}</p>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setResult(null)
-            setAttempt((n) => n + 1)
-          }}
-        >
-          {t('auth.retry')}
-        </Button>
-      </div>
-    )
-  return children(result.data)
 }
 
 function usePortfolioWrite() {
@@ -361,7 +315,14 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
         {saved && <p role="status">{t('pf.saved')}</p>}
         {mode === 'view' && (
           <div className="portfolio-actions">
-            <Button onClick={() => edit('rename')}>{t('pf.rename')}</Button>
+            <Button asChild>
+              <Link to={'/portfolios/' + portfolio.id + '/trades'}>
+                {t('nav.trades')}
+              </Link>
+            </Button>
+            <Button variant="secondary" onClick={() => edit('rename')}>
+              {t('pf.rename')}
+            </Button>
             <Button variant="secondary" onClick={() => edit('confirm')}>
               {t(action)}
             </Button>

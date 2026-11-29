@@ -9,6 +9,19 @@ import { fromApiLanguage } from '../i18n/languages'
 import { Button } from '../components/ui/button'
 import { isPortfolioId } from '../api/portfolios'
 
+function safePortfolioPath(path: string) {
+  const parts = path.split('/')
+  if (!isPortfolioId(parts[2] ?? '')) return false
+  if (parts.length === 3) return true
+  if (parts[3] !== 'trades') return false
+  if (parts.length === 4) return true
+  if (parts.length === 5)
+    return ['new', 'audit'].includes(parts[4]!) || isPortfolioId(parts[4]!)
+  return (
+    parts.length === 6 && isPortfolioId(parts[4]!) && parts[5] === 'correct'
+  )
+}
+
 export function LoginPage() {
   const { status, account, expired, busy, store } = useAuth()
   const { t, i18n } = useTranslation()
@@ -25,7 +38,7 @@ export function LoginPage() {
     from === '/portfolios/new' ||
     (typeof from === 'string' &&
       from.startsWith('/portfolios/') &&
-      isPortfolioId(from.slice('/portfolios/'.length)))
+      safePortfolioPath(from))
       ? from
       : '/'
   async function submit(event: FormEvent<HTMLFormElement>) {

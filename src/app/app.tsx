@@ -19,6 +19,7 @@ import {
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
+import { TradesPage } from '../pages/trading/workspace'
 import { OverviewPage } from '../pages/overview'
 import { ConnectionPage } from '../pages/connection'
 import { NotFoundPage } from '../pages/not-found'
@@ -51,7 +52,9 @@ function Layout() {
             ? 'accounts.nav'
             : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
               ? 'nav.portfolios'
-              : 'notFound.title'
+              : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
+                ? 'nav.trades'
+                : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -104,7 +107,7 @@ function Layout() {
           <p className="nav-caption">{t('nav.upNext')}</p>
           {(
             [
-              [ChartNoAxesCombined, 'nav.trades'],
+              [ChartNoAxesCombined, 'tr.holdings'],
               [FileText, 'nav.reports'],
             ] as const
           ).map(([Icon, key]) => (
@@ -198,6 +201,7 @@ export function App() {
           <Route path="portfolios" element={<PortfoliosPage />} />
           <Route path="portfolios/new" element={<PortfolioCreatePage />} />
           <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
+          <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
         </Route>
         <Route element={<RequireSession admin />}>
           <Route path="admin/accounts" element={<AccountsPage />} />

@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Super admins can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
+
 - Private USD portfolio management in English, Ukrainian and Russian. Users can
   create multiple portfolios, page through their list, rename a portfolio and
   archive or restore it with confirmation. The URL retains the page and archive filter.

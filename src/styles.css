@@ -963,6 +963,79 @@ footer {
     line-height: 1.7;
   }
 }
+.trade-workspace fieldset {
+  min-inline-size: 0;
+}
+.trade-workspace .portfolio-actions,
+.trade-workspace .trade-search {
+  margin-block: 14px;
+}
+.trade-workspace legend,
+.trade-workspace h2 {
+  font-size: 1.2rem;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.trade-workspace a:not(.inline-flex):not(.portfolio-back) {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trade-form {
+  max-width: 42rem;
+}
+.trade-form legend {
+  padding-top: 16px;
+}
+.trade-form .field,
+.trade-search .field {
+  margin: 12px 0;
+  font-weight: 600;
+}
+.trade-workspace input,
+.trade-workspace select,
+.trade-workspace textarea {
+  font-weight: 400;
+}
+.trade-workspace textarea {
+  width: 100%;
+  min-height: 88px;
+  border: 1px solid #94a699;
+  border-radius: 8px;
+  padding: 10px;
+}
+.trade-options,
+.trade-list,
+.trade-facts {
+  display: grid;
+  gap: 10px;
+  margin-block: 16px;
+}
+.trade-options button {
+  white-space: normal;
+  text-align: start;
+  max-width: 100%;
+}
+.trade-list li {
+  border-top: 1px solid var(--color-line);
+  padding-block: 12px;
+  display: grid;
+  gap: 4px;
+}
+.trade-list a span {
+  display: block;
+}
+.trade-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.trade-facts dt {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+.trade-facts dd {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
