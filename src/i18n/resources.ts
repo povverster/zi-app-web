@@ -1,3 +1,5 @@
+import { holdingsResources } from './holdings-resources'
+import { reportResources } from './report-resources'
 import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
 import { portfolioResources } from './portfolio-resources'
@@ -18,7 +20,7 @@ const en = {
   'common.language': 'Language',
   'common.skip': 'Skip to content',
   'common.preview': 'Development preview',
-  'common.footer': 'Reporting screens are in development.',
+
   'common.back': 'Back to overview',
   'home.eyebrow': 'YOUR INVESTMENT WORKSPACE',
   'home.title': 'Clarity for every investment.',
@@ -107,7 +109,7 @@ const uk: Translation = {
   'common.language': 'Мова',
   'common.skip': 'Перейти до вмісту',
   'common.preview': 'Версія в розробці',
-  'common.footer': 'Екрани звітів у розробці.',
+
   'common.back': 'Повернутися до огляду',
   'home.eyebrow': 'ВАШ ІНВЕСТИЦІЙНИЙ ПРОСТІР',
   'home.title': 'Ясність у кожній інвестиції.',
@@ -195,7 +197,7 @@ const ru: Translation = {
   'common.language': 'Язык',
   'common.skip': 'Перейти к содержимому',
   'common.preview': 'Версия в разработке',
-  'common.footer': 'Экраны отчётов в разработке.',
+
   'common.back': 'Вернуться к обзору',
   'home.eyebrow': 'ВАШЕ ИНВЕСТИЦИОННОЕ ПРОСТРАНСТВО',
   'home.title': 'Ясность в каждой инвестиции.',
@@ -274,6 +276,8 @@ export const resources = {
       ...authResources.en,
       ...portfolioResources.en,
       ...tradingResources.en,
+      ...holdingsResources.en,
+      ...reportResources.en,
     },
   },
   uk: {
@@ -282,6 +286,8 @@ export const resources = {
       ...authResources.uk,
       ...portfolioResources.uk,
       ...tradingResources.uk,
+      ...holdingsResources.uk,
+      ...reportResources.uk,
     },
   },
   ru: {
@@ -290,6 +296,8 @@ export const resources = {
       ...authResources.ru,
       ...portfolioResources.ru,
       ...tradingResources.ru,
+      ...holdingsResources.ru,
+      ...reportResources.ru,
     },
   },
 }

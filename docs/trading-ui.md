@@ -19,7 +19,9 @@ See the [trade contract](../../zi-app-api/docs/trading/manual-trade-entry.md) an
 
 On 2026-11-30, 72 unit/component tests, 36 desktop/mobile browser cases on each of dev and built preview, and seven real-API browser cases passed. The API Release build and 79 existing trade, NBU client and exchange-rate integration tests passed. Ukrainian desktop entry and mobile detail screenshots were visually inspected, and the automated accessibility checks passed in all three languages.
 
-## Next stage — holdings and splits
+## Following stage — holdings and splits
+
+Holdings and splits are covered in the [holdings handoff](holdings-ui.md). Continue from the [annual report handoff](annual-report-ui.md).
 
 1. Start at portfolio detail and trade history. Use the existing [split and holdings API](../../zi-app-api/docs/holdings/splits-and-holdings.md) for owner-scoped positions, open FIFO lots, realized matches and an optional as-of cutoff with explicit offset. Include archived portfolios.
 2. Display the calculation version and exact decimal strings, preserve source trade and rate references, and keep incomplete totals visibly pending. The API performs the FIFO calculations.

@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code?: string,
+    readonly rateBlockers?: unknown,
   ) {
     super('The API request failed.')
     this.name = 'ApiError'
@@ -17,11 +18,11 @@ export function onUnauthorized(listener: () => void) {
 }
 
 type Options = { signal?: AbortSignal; anonymous?: boolean }
-async function request<T>(
+async function requestResponse(
   path: string,
   init: RequestInit,
   options: Options,
-): Promise<T> {
+): Promise<Response> {
   if (
     !path.startsWith('/api/') ||
     /[\\#\r\n\t]/.test(path) ||
@@ -66,8 +67,43 @@ async function request<T>(
       typeof problem === 'object' &&
       'title' in problem &&
       problem.title === 'The security token is invalid.'
-    throw new ApiError(response.status, csrf ? 'InvalidCsrfToken' : code)
+    const blockers =
+      code === 'UnresolvedRates' &&
+      problem &&
+      typeof problem === 'object' &&
+      'rateBlockers' in problem
+        ? problem.rateBlockers
+        : undefined
+    throw new ApiError(
+      response.status,
+      csrf ? 'InvalidCsrfToken' : code,
+      blockers,
+    )
   }
+  return response
+}
+
+export async function getApiDownload(
+  path: string,
+  mediaType: string,
+  signal: AbortSignal,
+) {
+  const response = await requestResponse(
+    path,
+    { headers: { Accept: mediaType } },
+    { signal },
+  )
+  if (response.headers.get('content-type')?.split(';')[0] !== mediaType)
+    throw new Error('Unexpected download type')
+  return response.blob()
+}
+
+async function request<T>(
+  path: string,
+  init: RequestInit,
+  options: Options,
+): Promise<T> {
+  const response = await requestResponse(path, init, options)
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

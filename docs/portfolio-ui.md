@@ -51,4 +51,4 @@ the runner removed its test container and volumes. The API Release build passed.
 
 ## Following stage
 
-[Manual trading](trading-ui.md) extends the portfolio detail page with trade history, entry, corrections and exchange rates. Its handoff describes the next holdings and splits stage.
+Portfolio detail now links to [manual trading](trading-ui.md), [holdings and splits](holdings-ui.md) and [annual portfolio reports](annual-report-ui.md).

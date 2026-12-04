@@ -41,7 +41,9 @@ describe('app foundation', () => {
         resources[language.code].translation['home.title'],
       )
       expect(
-        screen.getByText(resources[language.code].translation['common.footer']),
+        screen.getByText(
+          resources[language.code].translation['common.preview'],
+        ),
       ).toBeVisible()
       expect(fetcher).not.toHaveBeenCalled()
     },

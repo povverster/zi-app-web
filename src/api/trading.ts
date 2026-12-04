@@ -157,7 +157,7 @@ export function readRate(raw: unknown): TradeRate {
     invalid()
   return r
 }
-function pageOf<T>(parse: (raw: unknown) => T) {
+export function pageOf<T>(parse: (raw: unknown) => T) {
   return (raw: unknown): Page<T> => {
     const r = raw as Page<unknown> | null
     if (

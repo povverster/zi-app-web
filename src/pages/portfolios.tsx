@@ -315,9 +315,19 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
         {saved && <p role="status">{t('pf.saved')}</p>}
         {mode === 'view' && (
           <div className="portfolio-actions">
+            <Button variant="secondary" asChild>
+              <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
+                {t('hs.holdings')}
+              </Link>
+            </Button>
             <Button asChild>
               <Link to={'/portfolios/' + portfolio.id + '/trades'}>
                 {t('nav.trades')}
+              </Link>
+            </Button>
+            <Button variant="secondary" asChild>
+              <Link to={'/portfolios/' + portfolio.id + '/tax-reports'}>
+                {t('rp.title')}
               </Link>
             </Button>
             <Button variant="secondary" onClick={() => edit('rename')}>
