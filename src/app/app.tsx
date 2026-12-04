@@ -19,6 +19,9 @@ import {
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
+import { HoldingsPage } from '../pages/holdings'
+import { ReportsPage } from '../pages/reports'
+import { SplitsPage, SplitCatalogPage } from '../pages/splits'
 import { TradesPage } from '../pages/trading/workspace'
 import { OverviewPage } from '../pages/overview'
 import { ConnectionPage } from '../pages/connection'
@@ -54,7 +57,13 @@ function Layout() {
               ? 'nav.portfolios'
               : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
                 ? 'nav.trades'
-                : 'notFound.title'
+                : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
+                  ? 'hs.holdings'
+                  : /^\/instruments(?:\/|$)/.test(pathname)
+                    ? 'hs.splits'
+                    : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(pathname)
+                      ? 'rp.title'
+                      : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -92,6 +101,12 @@ function Layout() {
               {t('nav.portfolios')}
             </NavLink>
           )}
+          {account && (
+            <NavLink to="/instruments" className="nav-item">
+              <ChartNoAxesCombined size={19} aria-hidden="true" />
+              {t('hs.splits')}
+            </NavLink>
+          )}
           <NavLink to="/connection" className="nav-item">
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
@@ -105,18 +120,11 @@ function Layout() {
         </nav>
         <div className="up-next">
           <p className="nav-caption">{t('nav.upNext')}</p>
-          {(
-            [
-              [ChartNoAxesCombined, 'tr.holdings'],
-              [FileText, 'nav.reports'],
-            ] as const
-          ).map(([Icon, key]) => (
-            <div className="future-item" key={key}>
-              <Icon size={18} aria-hidden="true" />
-              <span>{t(key)}</span>
-              <small>{t('nav.soon')}</small>
-            </div>
-          ))}
+          <div className="future-item">
+            <FileText size={18} aria-hidden="true" />
+            <span>{t('rp.settings')}</span>
+            <small>{t('nav.soon')}</small>
+          </div>
         </div>
         <div className="sidebar-note">
           <LockKeyhole size={20} aria-hidden="true" />
@@ -185,7 +193,6 @@ function Layout() {
         <footer>
           <span className="preview-dot" aria-hidden="true" />
           {t('common.preview')}
-          <span className="footer-note">{t('common.footer')}</span>
         </footer>
       </div>
     </div>
@@ -202,6 +209,16 @@ export function App() {
           <Route path="portfolios/new" element={<PortfolioCreatePage />} />
           <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
           <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
+          <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
+          <Route
+            path="portfolios/:id/tax-reports/:reportId?"
+            element={<ReportsPage />}
+          />
+          <Route path="instruments" element={<SplitCatalogPage />} />
+          <Route
+            path="instruments/:instrumentId/splits/*"
+            element={<SplitsPage />}
+          />
         </Route>
         <Route element={<RequireSession admin />}>
           <Route path="admin/accounts" element={<AccountsPage />} />

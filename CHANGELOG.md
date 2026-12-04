@@ -11,6 +11,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Added annual portfolio report screens in English, Ukrainian and Russian. Owners can save a yearly FIFO draft, inspect signed USD/UAH results and source records, compare later changes and download the original CSV and JSON, including for archived portfolios.
+
+- Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Super admins can review and record splits and corrections for an instrument across portfolios.
+
 - Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Super admins can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
 
 - Private USD portfolio management in English, Ukrainian and Russian. Users can

@@ -78,33 +78,38 @@ export function OverviewPage() {
             <p>{t('home.roadmapNote')}</p>
           </div>
           <span className="stage-count">
-            04 <span>/ 05</span>
+            06 <span>/ 07</span>
           </span>
         </div>
         <ol className="steps">
-          {([1, 2, 3, 4, 5] as const).map((step) => (
-            <li key={step}>
-              <span
-                className={'step-number ' + (step <= 4 ? 'completed' : '')}
-                aria-hidden="true"
-              >
-                {step <= 4 ? <Check size={16} /> : '0' + step}
-              </span>
-              <div>
-                <h3>{t(step === 5 ? 'tr.holdings' : 'home.step' + step)}</h3>
-                <p>
-                  {t(
-                    step === 5
-                      ? 'tr.holdingsBody'
-                      : 'home.step' + step + 'Body',
-                  )}
-                </p>
-              </div>
-              <span className={'step-label ' + (step < 5 ? 'ready' : '')}>
-                {t(step < 5 ? 'home.ready' : 'home.next')}
-              </span>
-            </li>
-          ))}
+          {[
+            ['home.step1', 'home.step1Body'],
+            ['home.step2', 'home.step2Body'],
+            ['home.step3', 'home.step3Body'],
+            ['home.step4', 'home.step4Body'],
+            ['tr.holdings', 'tr.holdingsBody'],
+            ['rp.title', 'hs.nextReport'],
+            ['rp.next', 'home.reportsBody'],
+          ].map(([title, description], index) => {
+            const ready = index < 6
+            return (
+              <li key={title}>
+                <span
+                  className={'step-number ' + (ready ? 'completed' : '')}
+                  aria-hidden="true"
+                >
+                  {ready ? <Check size={16} /> : '07'}
+                </span>
+                <div>
+                  <h3>{t(title!)}</h3>
+                  <p>{t(description!)}</p>
+                </div>
+                <span className={'step-label ' + (ready ? 'ready' : '')}>
+                  {t(ready ? 'home.ready' : 'home.next')}
+                </span>
+              </li>
+            )
+          })}
         </ol>
       </section>
     </div>

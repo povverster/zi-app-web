@@ -13,12 +13,33 @@ function safePortfolioPath(path: string) {
   const parts = path.split('/')
   if (!isPortfolioId(parts[2] ?? '')) return false
   if (parts.length === 3) return true
+  if (parts[3] === 'holdings') return parts.length === 4
+  if (parts[3] === 'tax-reports')
+    return (
+      parts.length === 4 || (parts.length === 5 && isPortfolioId(parts[4]!))
+    )
   if (parts[3] !== 'trades') return false
   if (parts.length === 4) return true
   if (parts.length === 5)
     return ['new', 'audit'].includes(parts[4]!) || isPortfolioId(parts[4]!)
   return (
     parts.length === 6 && isPortfolioId(parts[4]!) && parts[5] === 'correct'
+  )
+}
+
+function safeInstrumentPath(path: string) {
+  const parts = path.split('/')
+  if (
+    parts[0] !== '' ||
+    parts[1] !== 'instruments' ||
+    !isPortfolioId(parts[2] ?? '') ||
+    parts[3] !== 'splits'
+  )
+    return false
+  return (
+    parts.length === 4 ||
+    (parts.length === 5 && (parts[4] === 'new' || isPortfolioId(parts[4]!))) ||
+    (parts.length === 6 && isPortfolioId(parts[4]!) && parts[5] === 'correct')
   )
 }
 
@@ -34,6 +55,8 @@ export function LoginPage() {
   const destination =
     (from === '/admin/accounts' && account?.role === 'SuperAdmin') ||
     from === '/connection' ||
+    from === '/instruments' ||
+    (typeof from === 'string' && safeInstrumentPath(from)) ||
     from === '/portfolios' ||
     from === '/portfolios/new' ||
     (typeof from === 'string' &&

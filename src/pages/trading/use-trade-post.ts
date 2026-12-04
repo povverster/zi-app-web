@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { postApiJson } from '../../api/client'
 import { tradingError } from '../../api/trading'
 
-export function useTradePost() {
+export function useTradePost(
+  errorKey: (error: unknown) => string = tradingError,
+) {
   const pending = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -12,6 +14,7 @@ export function useTradePost() {
     body: unknown,
     parse: (raw: unknown) => T,
     done: (value: T) => void,
+    failed?: (error: unknown) => void,
   ) {
     if (pending.current) return
     const request = new AbortController()
@@ -24,7 +27,10 @@ export function useTradePost() {
       )
       if (!request.signal.aborted) done(value)
     } catch (err) {
-      if (!request.signal.aborted) setError(tradingError(err))
+      if (!request.signal.aborted) {
+        setError(errorKey(err))
+        failed?.(err)
+      }
     } finally {
       pending.current = null
       if (!request.signal.aborted) setBusy(false)

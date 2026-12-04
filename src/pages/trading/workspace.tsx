@@ -37,6 +37,11 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
     <>
       <h1>{t('nav.trades')}</h1>
       <div className="portfolio-actions">
+        <Button asChild variant="secondary">
+          <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
+            {t('hs.holdings')}
+          </Link>
+        </Button>
         {!portfolio.isArchived && (
           <Button asChild>
             <Link to={base + '/new'}>{t('tr.new')}</Link>
@@ -190,6 +195,9 @@ function Details({
           )}
         </dl>
         <div className="portfolio-actions">
+          <Link to={'/instruments/' + row.instrumentId + '/splits'}>
+            {t('hs.splits')}
+          </Link>
           {!archived && !row.isSuperseded && (
             <Button asChild variant="secondary">
               <Link to={base + '/' + row.id + '/correct'}>

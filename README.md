@@ -12,7 +12,9 @@ archived portfolio. Its records and name are preserved.
 
 Open **Trade history** on a portfolio to record a buy or sell, correct a trade, or resolve its USD/UAH exchange rate. See the [trading guide](docs/trading-ui.md).
 
-**Next stage: holdings and stock/ETF splits.**
+Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in the sidebar for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
+
+Open **Annual portfolio reports** on a portfolio to save a draft for a year, review its FIFO results, compare current inputs and download CSV or JSON. See the [report guide](docs/annual-report-ui.md). The next stage adds year-specific settings and configured tax amounts.
 
 ## Start locally
 
@@ -132,7 +134,7 @@ container on a random loopback port, applies migrations and provisions generated
 test accounts **only there**. It starts a temporary API on **5511** and Vite on
 **4174**, refusing occupied ports. Neither the personal DB on 5432 nor the API on
 5050 is reused. It removes its own test container and anonymous volumes afterward.
-There are no source-workbook dependencies. The first run may download the test image.
+The runner seeds two synthetic USD/UAH rate dates in that disposable container for the holdings and splits browser test. There are no source-workbook dependencies. The first run may download the test image.
 
 The suite includes a two-account portfolio lifecycle test for persistence, name
 conflicts, reversible archive and super-admin owner isolation. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
@@ -169,10 +171,4 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the ordered roadmap and backend contract links, and
-[portfolio-ui.md](docs/portfolio-ui.md) for the implemented workflow, verification
-and the manual-trade handoff. [Authentication decisions](docs/authentication-ui.md) and [foundation decisions](docs/frontend-foundation.md)
-remain historical context. Current reporting APIs support explicit yearly tax settings and signed
-losses with zero taxes; [their contract](../zi-app-api/docs/reports/configured-tax-reports.md)
-must be preserved when report screens are added. The older official-filing review
-does not block user-configured reporting. Dividends remain deferred.
+Read [AGENTS.md](AGENTS.md) for the ordered roadmap and the [annual report guide](docs/annual-report-ui.md) for the current workflow, checks and next stage. Year-specific tax settings and configured reports use the [existing API](../zi-app-api/docs/reports/configured-tax-reports.md). The subsequent taxpayer-year preparation screen uses its own contract.

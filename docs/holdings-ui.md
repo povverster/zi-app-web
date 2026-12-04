@@ -1,0 +1,28 @@
+# Holdings and stock splits
+
+Open **Portfolios → a portfolio → Holdings**, or open **Holdings** from its trade history. Archived portfolios use the same read-only projection. A signed-in user can also open **Stock and ETF splits** from the sidebar or from an instrument in a position or trade.
+
+## Reading a portfolio
+
+The default view shows all sales through the current instant. To inspect an earlier position, enter an ISO timestamp with seconds and an explicit UTC offset or Z and select **Show holdings**. The URL retains the inclusive cutoff, including its original offset. Selecting **Show current holdings** clears it. Historical views use the latest trade and split revisions. A correction recorded today can therefore change an earlier view.
+
+Expand a position's **Open FIFO lots** or **Realized FIFO matches** to inspect quantities, purchase costs, proceeds, fees and gains in USD and UAH. Source trade links, rate IDs, split records and the calculation version allow reconciliation with the backend. Cost and fee columns are separate. The UI displays the API's decimal strings at full precision.
+
+A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. An empty portfolio shows zero realized totals. These figures are cumulative through the cutoff. A tax-year report is generated separately.
+
+## Recording a shared split
+
+Choose the instrument and exchange, then select **Record a split**. For a two-for-one split enter **2 new units for 1 old unit**. For a one-for-three reverse split enter **1 for 3**. Enter the source notice's effective timestamp with its offset and a source reference. Super admins review the instrument, ratio and effective time before confirming. The change applies to every affected portfolio, including archived portfolios and those owned by other users.
+
+To correct a current split, open it, choose **Correct split**, enter a reason, and review the replacement. **Include superseded split revisions** shows both records. The replacement links back to its predecessor. Legacy records show which provenance fields were unrecorded. Source references display as text. The API checks for duplicate effective times and rejects changes that would invalidate later sales.
+
+## Implementation and checks
+
+- `src/pages/holdings.tsx` reads `/api/portfolios/{id}/holdings`. `src/pages/splits.tsx` reads the shared catalog and uses the existing CSRF-protected split endpoints. `src/api/holdings.ts` validates the response, including precision and null financials. The [API contract](../../zi-app-api/docs/holdings/splits-and-holdings.md) documents the calculations and visibility rules.
+- Use `npm run check`, `npm run test:e2e`, the built-preview check in the [README](../README.md), and `npm run test:api:real`. The real suite seeds two synthetic USD/UAH rates inside its own newly created PostgreSQL container. It verifies the backend's 3-unit purchase and 1-unit sale example, partial lot costs, revised ratios, historical cutoffs, archive behavior and owner/role enforcement. It requires Docker, Node 22.23.2 and a .NET 10 SDK compatible with the API's `global.json`.
+- Verified with 76 frontend unit/component tests, 42 desktop/mobile browser cases each on the development server and built preview, eight browser cases against the real API, and 48 targeted backend tests (12 unit and 36 PostgreSQL integration). The production frontend and Release API builds passed. The real browser fixture buys three units, sells one and initially shows two remaining. Applying a two-for-one split between those trades gives five remaining. Correcting the split to three-for-one gives eight. A historical cutoff before the split still shows three.
+- Keep personal workbooks in sibling `zi-samples` as local references. Both the browser fixtures and the backend FIFO regression cases are repeatable on another PC.
+
+## Annual reporting
+
+The [saved annual report guide](annual-report-ui.md) covers the portfolio/year workflow, snapshot comparisons, exports and the next configured-tax stage.
