@@ -16,6 +16,6 @@ Missing or unverified trade rates block generation. Open each linked trade and f
 
 On 2026-12-04, 79 frontend unit/component tests, 48 desktop/mobile browser cases on each of development and built preview, and nine browser cases against PostgreSQL passed. The backend Release build and 35 report/export/migration tests passed, including the multi-lot loss regression. Accessibility checks covered history and detail in all three languages; Ukrainian views were inspected on desktop and mobile.
 
-## Next stage
+## Calculate tax from a draft
 
-Implement year-specific tax settings and configured tax report screens using the [configured report contract](../../zi-app-api/docs/reports/configured-tax-reports.md). Start from an explicitly selected saved portfolio draft, use rates saved by that account for the same year and display the backend's signed loss and payable taxes. Exercise a loss with zero tax, a gain with nonzero tax, two different years, and reopening an existing run after settings change. Keep the dividend rate available for future payments. Follow this with the [separate taxpayer-year preparation](../../zi-app-api/docs/reports/annual-preparation-drafts.md) screen.
+Open **Calculate tax from this draft** and select the saved rates for the same year. The [configured tax guide](configured-tax-ui.md) explains how to save a report, verify its inputs and view taxes payable or a signed loss. It also describes the next stage for the separate 2025 preparation summary.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   Activity,
   ArrowUpRight,
@@ -20,7 +20,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
 import { HoldingsPage } from '../pages/holdings'
-import { ReportsPage } from '../pages/reports'
+
 import { SplitsPage, SplitCatalogPage } from '../pages/splits'
 import { TradesPage } from '../pages/trading/workspace'
 import { OverviewPage } from '../pages/overview'
@@ -37,6 +37,18 @@ import { RequireSession } from '../auth/access'
 import { useAuth } from '../auth/context'
 import { authErrorKey } from '../auth/errors'
 import { Button } from '../components/ui/button'
+const ReportsPage = lazy(() =>
+  import('../pages/reports').then((m) => ({ default: m.ReportsPage })),
+)
+const TaxSettingsPage = lazy(() =>
+  import('../pages/tax-settings').then((m) => ({ default: m.TaxSettingsPage })),
+)
+const ConfiguredReportsPage = lazy(() =>
+  import('../pages/configured-reports').then((m) => ({
+    default: m.ConfiguredReportsPage,
+  })),
+)
+
 function Layout() {
   const { t } = useTranslation()
   const { account, busy, store } = useAuth()
@@ -63,7 +75,13 @@ function Layout() {
                     ? 'hs.splits'
                     : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(pathname)
                       ? 'rp.title'
-                      : 'notFound.title'
+                      : /^\/tax-settings(?:\/|$)/.test(pathname)
+                        ? 'rp.settings'
+                        : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
+                              pathname,
+                            )
+                          ? 'tx.title'
+                          : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -107,6 +125,12 @@ function Layout() {
               {t('hs.splits')}
             </NavLink>
           )}
+          {account && (
+            <NavLink to="/tax-settings" className="nav-item">
+              <FileText size={19} aria-hidden="true" />
+              {t('rp.settings')}
+            </NavLink>
+          )}
           <NavLink to="/connection" className="nav-item">
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
@@ -122,7 +146,7 @@ function Layout() {
           <p className="nav-caption">{t('nav.upNext')}</p>
           <div className="future-item">
             <FileText size={18} aria-hidden="true" />
-            <span>{t('rp.settings')}</span>
+            <span>{t('tx.annual')}</span>
             <small>{t('nav.soon')}</small>
           </div>
         </div>
@@ -188,7 +212,9 @@ function Layout() {
           </p>
         )}
         <main id="main-content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<p role="status">{t('tr.loading')}</p>}>
+            <Outlet />
+          </Suspense>
         </main>
         <footer>
           <span className="preview-dot" aria-hidden="true" />
@@ -213,6 +239,11 @@ export function App() {
           <Route
             path="portfolios/:id/tax-reports/:reportId?"
             element={<ReportsPage />}
+          />
+          <Route path="tax-settings/:year?" element={<TaxSettingsPage />} />
+          <Route
+            path="portfolios/:id/configured-tax-reports/:reportId?"
+            element={<ConfiguredReportsPage />}
           />
           <Route path="instruments" element={<SplitCatalogPage />} />
           <Route

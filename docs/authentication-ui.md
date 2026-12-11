@@ -110,7 +110,7 @@ and actual controllers remain authoritative for this application.
 ## Portfolio UI brief at authentication handoff
 
 Completed 2026-11-29. Read the [portfolio UI handoff](portfolio-ui.md) for
-implementation. The [annual report handoff](annual-report-ui.md) covers the current stage.
+implementation. The [configured tax guide](configured-tax-ui.md) covers the current reporting workflow and next stage.
 
 1. Read all three AGENTS files and inspect Git status; preserve uncommitted work.
    Read the full [portfolio API contract](../../zi-app-api/docs/portfolios/portfolio-management.md)

@@ -1085,6 +1085,12 @@ footer {
     width: 48%;
   }
 }
+.tax-amounts th:first-child {
+  width: 64%;
+}
+.tax-amounts tbody tr:last-child {
+  background: var(--color-surface, #f5f7f1);
+}
 .ledger-money tbody th {
   font-weight: normal;
 }

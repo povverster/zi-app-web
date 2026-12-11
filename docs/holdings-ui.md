@@ -25,4 +25,4 @@ To correct a current split, open it, choose **Correct split**, enter a reason, a
 
 ## Annual reporting
 
-The [saved annual report guide](annual-report-ui.md) covers the portfolio/year workflow, snapshot comparisons, exports and the next configured-tax stage.
+Follow the [saved annual report guide](annual-report-ui.md) to create a FIFO draft and the [configured tax guide](configured-tax-ui.md) to calculate taxes from it.

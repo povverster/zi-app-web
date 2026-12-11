@@ -1,5 +1,6 @@
 import { holdingsResources } from './holdings-resources'
 import { reportResources } from './report-resources'
+import { taxResources } from './tax-resources'
 import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
 import { portfolioResources } from './portfolio-resources'
@@ -278,6 +279,7 @@ export const resources = {
       ...tradingResources.en,
       ...holdingsResources.en,
       ...reportResources.en,
+      ...taxResources.en,
     },
   },
   uk: {
@@ -288,6 +290,7 @@ export const resources = {
       ...tradingResources.uk,
       ...holdingsResources.uk,
       ...reportResources.uk,
+      ...taxResources.uk,
     },
   },
   ru: {
@@ -298,6 +301,7 @@ export const resources = {
       ...tradingResources.ru,
       ...holdingsResources.ru,
       ...reportResources.ru,
+      ...taxResources.ru,
     },
   },
 }

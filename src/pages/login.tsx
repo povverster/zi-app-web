@@ -14,7 +14,7 @@ function safePortfolioPath(path: string) {
   if (!isPortfolioId(parts[2] ?? '')) return false
   if (parts.length === 3) return true
   if (parts[3] === 'holdings') return parts.length === 4
-  if (parts[3] === 'tax-reports')
+  if (parts[3] === 'tax-reports' || parts[3] === 'configured-tax-reports')
     return (
       parts.length === 4 || (parts.length === 5 && isPortfolioId(parts[4]!))
     )
@@ -55,6 +55,7 @@ export function LoginPage() {
   const destination =
     (from === '/admin/accounts' && account?.role === 'SuperAdmin') ||
     from === '/connection' ||
+    (typeof from === 'string' && /^\/tax-settings(?:\/\d{4})?$/.test(from)) ||
     from === '/instruments' ||
     (typeof from === 'string' && safeInstrumentPath(from)) ||
     from === '/portfolios' ||

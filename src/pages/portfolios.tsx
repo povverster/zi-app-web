@@ -330,6 +330,13 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
                 {t('rp.title')}
               </Link>
             </Button>
+            <Button variant="secondary" asChild>
+              <Link
+                to={'/portfolios/' + portfolio.id + '/configured-tax-reports'}
+              >
+                {t('tx.title')}
+              </Link>
+            </Button>
             <Button variant="secondary" onClick={() => edit('rename')}>
               {t('pf.rename')}
             </Button>
