@@ -223,13 +223,15 @@ goal. Specialist review is not a blocker for those screens/calculations.
 - Changing settings appends a revision; generating again creates another report.
   Do not rewrite old displays/exports with current rates or recompute in JavaScript.
 
-### Current handoff for year-specific tax reports, 2026-12-10
+### Current handoff for 2025 annual preparation, 2026-12-11
 
 Portfolio detail now opens annual reports for one portfolio and year. History, generation, saved FIFO inputs and matches, loss/gain totals, current-status comparison and CSV/JSON downloads work for active and archived portfolios in all three languages. Use the [annual report handoff](docs/annual-report-ui.md) for the implementation, fixtures, verification and acceptance criteria.
 
 Year-specific settings and saved tax reports are available in all three languages. Start with the [configured tax UI guide](docs/configured-tax-ui.md) for routes, amount examples and checks.
 
-**Next shared stage** is the separate 2025 taxpayer-year preparation screen. Use the [annual preparation API](../zi-app-api/docs/reports/annual-preparation-drafts.md), explicit portfolio draft selections, coverage gaps, external amounts and unverified prior-loss claims.
+The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
+
+**Next shared stage** is portfolio performance and S&P 500 comparison. Start with the cash-flow, dividend, valuation, currency and benchmark methodology and historical data requirements in the [next-stage brief](docs/annual-preparation-ui.md#next-stage).
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
@@ -242,7 +244,7 @@ Implemented: en/uk/ru login, session restoration, logout, route protection,
 super-admin account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
 The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
-and support rename, archive and restore. Taxpayer-year preparation and statistics
+and support rename, archive and restore. Performance and benchmark
 screens remain on the roadmap. No public signup, account list,
 editing, password reset/change, email delivery or profile-language update exists.
 Only explicit login applies the account's preferred language; reload retains the
@@ -264,7 +266,8 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Current/historical holdings, FIFO matches, shared split history and super-admin corrections.
 - [x] Saved annual portfolio reports, input comparison and CSV/JSON exports.
 - [x] Year-specific settings, immutable configured tax reports, change comparisons and exports.
-- [ ] Taxpayer-year preparation and statistics.
+- [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
+- [ ] Portfolio performance and S&P 500 comparison.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -286,7 +289,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 6. Annual reporting screens
    - [x] Saved portfolio/year drafts, history, lot matches, source rates, signed results, changed-input status and CSV/JSON exports.
    - [x] Year-specific settings and configured tax reports with explicit revisions, signed losses, zero payable tax on a loss and deferred dividends.
-   - [ ] Next, implement the separate annual preparation summary for 2025, including coverage gaps and unverified loss claims. See the [stage brief](docs/configured-tax-ui.md#next-stage-for-another-developer).
+   - [x] Separate 2025 preparation summary with explicit coverage, unverified loss claims, status checks and saved JSON. See the [annual preparation guide](docs/annual-preparation-ui.md).
 7. [ ] Statistics and S&P 500 comparison: charts and tables based on the agreed
    valuation/return methodology, including dates, currency, and dividend treatment.
 8. [ ] Release preparation: accessibility and responsive review, browser tests for
@@ -298,7 +301,7 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
-On 2026-12-10, all 82 unit/component tests, 54 desktop/mobile cases on each of development and production preview, ten real-API browser cases and the full 348-test API suite passed. See the [configured tax UI guide](docs/configured-tax-ui.md) for fixtures and next-stage acceptance.
+On 2026-12-11, all 86 web unit/component tests, 58 browser cases on each of development and production preview, and 11 real-API browser cases passed. The API Release build and 53 annual-summary unit, integration and migration tests passed, including the workbook-based loss regression. See the [2025 summary guide](docs/annual-preparation-ui.md) for fixtures and the next stage.
 
 Run from this repository root:
 
@@ -319,8 +322,7 @@ labelled disposable DB on a random loopback port, and cleans up its own resource
 Never redirect these tests at personal data. See README for preview-build checks.
 Screenshots stay in ignored test-results folders; real-auth network tracing is off
 to avoid retaining passwords/tokens. CI currently runs stub tests, not this real suite.
-The real suite includes portfolio and trade lifecycles, correction history,
-archive restrictions and two-account isolation. Its former command,
+The real suite includes portfolio and trade lifecycles, corrections, archive restrictions, account isolation and all three reporting workflows. Its former command,
 `npm run test:auth:real`, remains an alias.
 
 Manual trading verified on 2026-11-30. All 72 unit/component tests passed,

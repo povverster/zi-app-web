@@ -49,6 +49,8 @@ const ConfiguredReportsPage = lazy(() =>
   })),
 )
 
+const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
+
 function Layout() {
   const { t } = useTranslation()
   const { account, busy, store } = useAuth()
@@ -81,7 +83,9 @@ function Layout() {
                               pathname,
                             )
                           ? 'tx.title'
-                          : 'notFound.title'
+                          : /^\/annual-summaries(?:\/|$)/.test(pathname)
+                            ? 'tx.annual'
+                            : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -131,6 +135,12 @@ function Layout() {
               {t('rp.settings')}
             </NavLink>
           )}
+          {account && (
+            <NavLink to="/annual-summaries" className="nav-item">
+              <FileText size={19} aria-hidden="true" />
+              {t('tx.annual')}
+            </NavLink>
+          )}
           <NavLink to="/connection" className="nav-item">
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
@@ -142,14 +152,6 @@ function Layout() {
             </NavLink>
           )}
         </nav>
-        <div className="up-next">
-          <p className="nav-caption">{t('nav.upNext')}</p>
-          <div className="future-item">
-            <FileText size={18} aria-hidden="true" />
-            <span>{t('tx.annual')}</span>
-            <small>{t('nav.soon')}</small>
-          </div>
-        </div>
         <div className="sidebar-note">
           <LockKeyhole size={20} aria-hidden="true" />
           <strong>{t('nav.note')}</strong>
@@ -241,6 +243,10 @@ export function App() {
             element={<ReportsPage />}
           />
           <Route path="tax-settings/:year?" element={<TaxSettingsPage />} />
+          <Route
+            path="annual-summaries/:summaryId?"
+            element={<AnnualSummaries />}
+          />
           <Route
             path="portfolios/:id/configured-tax-reports/:reportId?"
             element={<ConfiguredReportsPage />}

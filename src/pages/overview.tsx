@@ -78,7 +78,7 @@ export function OverviewPage() {
             <p>{t('home.roadmapNote')}</p>
           </div>
           <span className="stage-count">
-            07 <span>/ 08</span>
+            08 <span>/ 09</span>
           </span>
         </div>
         <ol className="steps">
@@ -91,15 +91,16 @@ export function OverviewPage() {
             ['rp.title', 'hs.nextReport'],
             ['rp.next', 'home.reportsBody'],
             ['tx.annual', 'tx.annualHelp'],
+            ['an.statistics', 'an.statsHelp'],
           ].map(([title, description], index) => {
-            const ready = index < 7
+            const ready = index < 8
             return (
               <li key={title}>
                 <span
                   className={'step-number ' + (ready ? 'completed' : '')}
                   aria-hidden="true"
                 >
-                  {ready ? <Check size={16} /> : '08'}
+                  {ready ? <Check size={16} /> : '09'}
                 </span>
                 <div>
                   <h3>{t(title!)}</h3>

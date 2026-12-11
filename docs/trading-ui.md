@@ -21,7 +21,7 @@ On 2026-11-30, 72 unit/component tests, 36 desktop/mobile browser cases on each 
 
 ## Following stage — holdings and splits
 
-The [holdings guide](holdings-ui.md) covers splits and positions. The [configured tax guide](configured-tax-ui.md) links the reporting workflow and current stage brief.
+The [holdings guide](holdings-ui.md) covers splits and positions. The [annual preparation guide](annual-preparation-ui.md) links the reporting workflow and current stage brief.
 
 1. Start at portfolio detail and trade history. Use the existing [split and holdings API](../../zi-app-api/docs/holdings/splits-and-holdings.md) for owner-scoped positions, open FIFO lots, realized matches and an optional as-of cutoff with explicit offset. Include archived portfolios.
 2. Display the calculation version and exact decimal strings, preserve source trade and rate references, and keep incomplete totals visibly pending. The API performs the FIFO calculations.
