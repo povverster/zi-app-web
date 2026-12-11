@@ -208,7 +208,7 @@ goal. Specialist review is not a blocker for those screens/calculations.
   older years. Percentages are decimal strings in [0, 100], up to four places.
 - The user's example is investment income 18%, military 5%, dividend income 9%.
   No settings are implicitly seeded. The dividend rate is stored but not applied:
-  the user explicitly deferred dividend recording/calculation.
+  dividend tax calculation remains deferred. Performance cash statements can record net credits.
 - `POST /api/portfolios/{id}/configured-tax-reports` selects `sourceReportId`
   and `settingsId`. GET history/details, JSON/CSV export and current-status.
   Existing portfolio drafts and the separate 2025 annual preparation API remain.
@@ -231,7 +231,7 @@ Year-specific settings and saved tax reports are available in all three language
 
 The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
-**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The next backend stage is to confirm the return basis and record opening USD cash, external flows and dividend coverage. The UI will consume owner-scoped valuations after the data and cash contracts are in place.
+**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The backend now accepts owner-scoped versioned opening USD cash, deposits, withdrawals and net dividends. See the [cash statement contract](../zi-app-api/docs/performance/portfolio-performance.md#portfolio-cash-statements). A future editor must read the current revision, preserve both coverage fields, and reconcile HTTP 409 before resubmitting. Next backend stage: daily valuations and coverage states. Cash entry and comparison screens are pending.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
