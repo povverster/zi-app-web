@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Documented the portfolio comparison inputs and display expectations, including common dates, USD returns, percentage-point differences and missing data.
+
 - Added the 2025 annual preparation summary in English, Ukrainian and Russian. Owners can combine selected portfolio drafts, review omissions, record outside activity and prior losses separately, compare source changes and download the saved JSON.
 
 - Year-specific tax settings and portfolio tax reports in English, Ukrainian and Russian. Owners can apply a saved rate revision to an annual draft, review signed losses and taxes payable, compare later changes and download the saved CSV or JSON. The dividend rate is recorded for future use.

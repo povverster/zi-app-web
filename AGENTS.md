@@ -229,7 +229,7 @@ Year-specific settings and saved tax reports are available in all three language
 
 The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
-**Next shared stage** is portfolio performance and S&P 500 comparison. Start with the cash-flow, dividend, valuation, currency and benchmark methodology and historical data requirements in the [next-stage brief](docs/annual-preparation-ui.md#next-stage).
+**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. Next implement the backend close-data store and synthetic acceptance cases. The UI will consume owner-scoped valuations after the data and cash contracts are in place.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
@@ -288,8 +288,9 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Saved portfolio/year drafts, history, lot matches, source rates, signed results, changed-input status and CSV/JSON exports.
    - [x] Year-specific settings and configured tax reports with explicit revisions, signed losses, zero payable tax on a loss and deferred dividends.
    - [x] Separate 2025 preparation summary with explicit coverage, unverified loss claims, status checks and saved JSON. See the [annual preparation guide](docs/annual-preparation-ui.md).
-7. [ ] Statistics and S&P 500 comparison: charts and tables based on the agreed
-   valuation/return methodology, including dates, currency, and dividend treatment.
+7. [ ] Portfolio statistics and S&P 500 comparison.
+   - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
+   - [ ] After the API can supply valuations, show daily USD values, cumulative portfolio and benchmark percentages over a common period, spread in percentage points and explicit coverage gaps. Use all three locales and test the synthetic 11.1% versus 7.1% example if the worked return basis is adopted.
 8. [ ] Release preparation: accessibility and responsive review, browser tests for
    the full account-to-report flow, production Dockerfile, and integration with
    infra's TLS/proxy/deployment setup.

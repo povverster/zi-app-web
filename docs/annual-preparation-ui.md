@@ -23,4 +23,4 @@ Verified on 2026-12-11. All 86 web unit/component tests, 58 desktop/mobile cases
 
 ## Next stage
 
-Start portfolio performance and the S&P 500 comparison. Agree on how to handle cash flows, dividends, valuation dates, currency, and price return versus total return. Identify which historical prices and index data the app can use and redistribute. Document the calculation contract with a small reproducible portfolio and benchmark example before adding charts. Existing trade and tax reports continue to use their own FIFO and reporting rules.
+The [performance methodology](../../zi-app-api/docs/performance/portfolio-performance.md) contains the worked return example and market-data assessment. The next implementation slice is backend storage for daily closes and benchmark levels.
