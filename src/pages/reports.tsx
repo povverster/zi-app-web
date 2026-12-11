@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { ReportDetail } from './report-detail'
+import { ReportYear } from '../components/report-year'
 import {
   isPortfolioId,
   pageSize,
@@ -107,20 +108,7 @@ function History({ portfolio, base }: { portfolio: Portfolio; base: string }) {
     <>
       <h1>{t('rp.title')}</h1>
       <section className="portfolio-panel ledger-filter">
-        <label className="field">
-          <span>{t('rp.year')}</span>
-          <select
-            value={validYear ? year : ''}
-            onChange={(e) => select(Number(e.target.value), all, 1)}
-          >
-            {!validYear && <option value="">—</option>}
-            {Array.from({ length: now - 1999 }, (_, i) => (
-              <option key={now - i} value={now - i}>
-                {now - i}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ReportYear year={year} onChange={(y) => select(y, all, 1)} />
         <p>{t('rp.scope')}</p>
         {validYear ? (
           <Generate

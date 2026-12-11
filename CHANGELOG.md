@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Year-specific tax settings and portfolio tax reports in English, Ukrainian and Russian. Owners can apply a saved rate revision to an annual draft, review signed losses and taxes payable, compare later changes and download the saved CSV or JSON. The dividend rate is recorded for future use.
+
 - Added annual portfolio report screens in English, Ukrainian and Russian. Owners can save a yearly FIFO draft, inspect signed USD/UAH results and source records, compare later changes and download the original CSV and JSON, including for archived portfolios.
 
 - Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Super admins can review and record splits and corrections for an instrument across portfolios.

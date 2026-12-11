@@ -14,7 +14,7 @@ Open **Trade history** on a portfolio to record a buy or sell, correct a trade, 
 
 Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in the sidebar for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
 
-Open **Annual portfolio reports** on a portfolio to save a draft for a year, review its FIFO results, compare current inputs and download CSV or JSON. See the [report guide](docs/annual-report-ui.md). The next stage adds year-specific settings and configured tax amounts.
+Open **Annual portfolio reports** on a portfolio to save a [yearly FIFO draft](docs/annual-report-ui.md). Under **Tax settings**, save the rates for that year. Open a draft and select **Calculate tax from this draft** to save amounts payable and the signed loss for declaration preparation. [Tax report guide](docs/configured-tax-ui.md)
 
 ## Start locally
 
@@ -171,4 +171,4 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the ordered roadmap and the [annual report guide](docs/annual-report-ui.md) for the current workflow, checks and next stage. Year-specific tax settings and configured reports use the [existing API](../zi-app-api/docs/reports/configured-tax-reports.md). The subsequent taxpayer-year preparation screen uses its own contract.
+Read [AGENTS.md](AGENTS.md) for the roadmap and the [configured tax guide](docs/configured-tax-ui.md) for the current workflow, tests and next-stage brief. Next is the separate [2025 taxpayer-year preparation summary](../zi-app-api/docs/reports/annual-preparation-drafts.md).
