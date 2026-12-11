@@ -1114,3 +1114,43 @@ footer {
     transition: none !important;
   }
 }
+.annual-form,
+.annual-entry {
+  min-width: 0;
+}
+.annual-form {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.annual-workspace .annual-section {
+  margin-block: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.annual-section h3 {
+  margin-block: 1rem 0.5rem;
+}
+.annual-section .field {
+  margin-block: 0.75rem;
+}
+.annual-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+.annual-choice input {
+  flex: 0 0 auto;
+}
+.annual-entry {
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.annual-section small {
+  display: block;
+}
+.annual-section select {
+  max-width: 100%;
+}

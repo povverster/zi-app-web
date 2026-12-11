@@ -1,0 +1,167 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { resources } from '../../src/i18n/resources'
+import { testAdmin } from '../../src/test/accounts'
+import { pid, rid, draft, portfolio } from './report-fixture'
+const aid = '00000000-0000-4000-8000-000000000010'
+const meta = {
+  id: aid,
+  taxYear: 2025,
+  status: 'Draft',
+  isTaxReady: false,
+  createdAtUtc: draft.createdAtUtc,
+}
+const inputs = {
+  taxYear: 2025,
+  reports: [
+    { portfolioId: pid, reportId: rid, brokerAccountReference: 'Account A' },
+  ],
+  portfolioCoverageConfirmed: true,
+  noOverlapConfirmed: true,
+  externalCoverage: 'Unknown',
+  externalInvestments: [],
+  priorLossCoverage: 'None',
+  priorLossClaims: [],
+}
+const summary = {
+  ...meta,
+  schemaVersion: 'ziapp-annual-preparation-v1',
+  inputs,
+  portfolioInventory: [portfolio],
+  omittedPortfolioIds: [],
+  sourceReports: [{ snapshotSha256: 'A'.repeat(64), report: draft }],
+  selectedReportsSubtotal: draft.totals,
+  externalProfitSubtotalUah: null,
+  reviewIssues: ['ExternalCoverageUnknown', 'LegalReviewPending'],
+}
+const list = (items: unknown[], page = 1, totalCount = items.length) => ({
+  items,
+  page,
+  pageSize: 20,
+  totalCount,
+})
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  await page.route('**/api/portfolios?*', (r) =>
+    r.fulfill({ json: list([portfolio]) }),
+  )
+  await page.route('**/api/portfolios/' + pid + '/tax-reports?*', (r) =>
+    r.fulfill({ json: list([draft]) }),
+  )
+  await page.route('**/api/annual-summaries?*', (r) =>
+    r.fulfill({ json: list([meta]) }),
+  )
+  await page.route('**/api/annual-summaries/' + aid, (r) =>
+    r.fulfill({ json: summary }),
+  )
+})
+test('summary history, form and saved detail are accessible in English, Ukrainian and Russian', async ({
+  page,
+}, info) => {
+  test.slow()
+  if (info.project.name.includes('mobile'))
+    await page.setViewportSize({ width: 320, height: 800 })
+  for (const lang of ['en', 'uk', 'ru'] as const) {
+    const t = resources[lang].translation
+    await page.goto('/annual-summaries')
+    await page.locator('#language').selectOption(lang)
+    for (const view of ['history', 'form', 'detail']) {
+      if (view === 'form') {
+        await page.getByRole('link', { name: t['an.create'] }).click()
+        await page.getByLabel(t['an.choosePortfolio']).selectOption(pid)
+        await page.getByRole('radio').check()
+        await page.getByLabel(t['an.externalCoverage']).selectOption('Provided')
+        await page.getByLabel(t['an.priorCoverage']).selectOption('Provided')
+      }
+      if (view === 'detail') {
+        await page.goto('/annual-summaries/' + aid)
+        await expect(
+          page.getByRole('table', { name: t['an.subtotal'] }),
+        ).toBeVisible()
+      }
+      await expect(
+        page.getByRole('heading', {
+          name:
+            view === 'history'
+              ? t['an.history']
+              : view === 'form'
+                ? t['an.review']
+                : t['an.reviewIssues'],
+          exact: true,
+        }),
+      ).toBeVisible()
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      expect(
+        (
+          await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+            .analyze()
+        ).violations,
+      ).toEqual([])
+      if (lang === 'uk' && view !== 'history')
+        await page.screenshot({
+          path: info.outputPath(view + '.png'),
+          fullPage: true,
+        })
+    }
+  }
+})
+test('selection survives paging and failed saves, and editing a declaration requires renewed confirmations', async ({
+  page,
+}) => {
+  const second = '00000000-0000-4000-8000-000000000020'
+  await page.route('**/api/portfolios/' + pid + '/tax-reports?*', (r) => {
+    const n = Number(new URL(r.request().url()).searchParams.get('page'))
+    return r.fulfill({
+      json: list(n === 1 ? [draft] : [{ ...draft, id: second }], n, 21),
+    })
+  })
+  await page.route('**/api/auth/csrf', (r) =>
+    r.fulfill({ json: { token: 'summary-csrf' } }),
+  )
+  let attempts = 0
+  await page.route('**/api/annual-summaries', (r) => {
+    attempts++
+    const body = r.request().postDataJSON()
+    expect(r.request().headers()['x-csrf-token']).toBe('summary-csrf')
+    expect(body.reports).toEqual([
+      { portfolioId: pid, reportId: second, brokerAccountReference: null },
+    ])
+    expect(body.externalInvestments[0].profitUah).toBe('0.000000000001')
+    return r.fulfill({
+      status: 409,
+      json: { code: 'KnownOverlap', title: 'Review inputs' },
+    })
+  })
+  await page.goto('/annual-summaries/new')
+  await page.getByLabel('Choose a portfolio').selectOption(pid)
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await page.getByRole('radio', { name: new RegExp(second) }).check()
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await expect(page.getByRole('link', { name: second })).toBeVisible()
+  await page.getByLabel('Outside investment coverage').selectOption('Provided')
+  await page.getByLabel('Unique statement reference').fill('Entry A')
+  await page.getByLabel('Activity covered').fill('External')
+  await page.getByLabel('Description', { exact: true }).fill('A sale')
+  await page.getByLabel('Supporting document reference').fill('Page 2')
+  const amount = page.getByLabel('Signed gain or loss (UAH)')
+  await amount.fill('1')
+  const review = page.getByLabel(/I reviewed the selected/),
+    overlap = page.getByLabel(/I checked the selected/)
+  await review.check()
+  await overlap.check()
+  await amount.fill('0.000000000001')
+  await expect(review).not.toBeChecked()
+  await expect(overlap).not.toBeChecked()
+  await page.getByRole('button', { name: 'Save preparation draft' }).click()
+  expect(attempts).toBe(0)
+  await review.check()
+  await overlap.check()
+  await page.getByRole('button', { name: 'Save preparation draft' }).click()
+  await expect(page.getByRole('alert')).toContainText('duplicate trades')
+  await expect(amount).toHaveValue('0.000000000001')
+})

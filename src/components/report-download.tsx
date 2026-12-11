@@ -12,7 +12,7 @@ export function ReportDownload({
   path: string
   id: string
   year: number
-  kind: 'draft' | 'configured-tax'
+  kind: 'draft' | 'configured-tax' | 'annual-preparation'
 }) {
   const { t } = useTranslation()
   const pending = useRef<AbortController | null>(null)
@@ -27,7 +27,9 @@ export function ReportDownload({
     setError('')
     try {
       const blob = await getApiDownload(
-        path + '/export?format=' + format,
+        kind === 'annual-preparation'
+          ? path + '/export'
+          : path + '/export?format=' + format,
         format === 'csv' ? 'text/csv' : 'application/json',
         controller.signal,
       )
@@ -58,7 +60,10 @@ export function ReportDownload({
   return (
     <>
       <div className="portfolio-actions">
-        {(['csv', 'json'] as const).map((f) => (
+        {(kind === 'annual-preparation'
+          ? (['json'] as const)
+          : (['csv', 'json'] as const)
+        ).map((f) => (
           <Button
             key={f}
             variant="secondary"
@@ -69,7 +74,7 @@ export function ReportDownload({
           </Button>
         ))}
       </div>
-      <p>{t('rp.csvHelp')}</p>
+      {kind !== 'annual-preparation' && <p>{t('rp.csvHelp')}</p>}
       {error && <p role="alert">{t(error)}</p>}
     </>
   )

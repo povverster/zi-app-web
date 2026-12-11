@@ -16,6 +16,8 @@ Open **Holdings** on a portfolio to see positions, open lots and realized FIFO m
 
 Open **Annual portfolio reports** on a portfolio to save a [yearly FIFO draft](docs/annual-report-ui.md). Under **Tax settings**, save the rates for that year. Open a draft and select **Calculate tax from this draft** to save amounts payable and the signed loss for declaration preparation. [Tax report guide](docs/configured-tax-ui.md)
 
+Open **Annual preparation summary** to bring selected 2025 portfolio drafts together and record omissions, outside investments and prior-year loss claims. [2025 summary guide](docs/annual-preparation-ui.md)
+
 ## Start locally
 
 Use Node **22.23.2** (see [.nvmrc](.nvmrc)) and npm **10.9.8**.
@@ -171,4 +173,4 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap and the [configured tax guide](docs/configured-tax-ui.md) for the current workflow, tests and next-stage brief. Next is the separate [2025 taxpayer-year preparation summary](../zi-app-api/docs/reports/annual-preparation-drafts.md).
+Read [AGENTS.md](AGENTS.md) for the roadmap. The [2025 summary guide](docs/annual-preparation-ui.md) covers the latest workflow, fixtures and next-stage brief for performance statistics and S&P 500 comparison.

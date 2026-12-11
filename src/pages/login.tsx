@@ -55,6 +55,11 @@ export function LoginPage() {
   const destination =
     (from === '/admin/accounts' && account?.role === 'SuperAdmin') ||
     from === '/connection' ||
+    from === '/annual-summaries' ||
+    from === '/annual-summaries/new' ||
+    (typeof from === 'string' &&
+      from.startsWith('/annual-summaries/') &&
+      isPortfolioId(from.slice('/annual-summaries/'.length))) ||
     (typeof from === 'string' && /^\/tax-settings(?:\/\d{4})?$/.test(from)) ||
     from === '/instruments' ||
     (typeof from === 'string' && safeInstrumentPath(from)) ||
