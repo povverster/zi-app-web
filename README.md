@@ -173,4 +173,4 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap. The [2025 summary guide](docs/annual-preparation-ui.md) covers the latest workflow, fixtures and next-stage brief for performance statistics and S&P 500 comparison.
+Read [AGENTS.md](AGENTS.md) for the roadmap, the [2025 summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the upcoming valuation data and comparison.
