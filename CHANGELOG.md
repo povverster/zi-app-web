@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Documented the backend daily-close lookup and the remaining inputs for portfolio comparison screens.
+
 - Documented the portfolio comparison inputs and display expectations, including common dates, USD returns, percentage-point differences and missing data.
 
 - Added the 2025 annual preparation summary in English, Ukrainian and Russian. Owners can combine selected portfolio drafts, review omissions, record outside activity and prior losses separately, compare source changes and download the saved JSON.
