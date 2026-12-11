@@ -229,7 +229,7 @@ Year-specific settings and saved tax reports are available in all three language
 
 The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
-**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. Next implement the backend close-data store and synthetic acceptance cases. The UI will consume owner-scoped valuations after the data and cash contracts are in place.
+**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The next backend stage is to confirm the return basis and record opening USD cash, external flows and dividend coverage. The UI will consume owner-scoped valuations after the data and cash contracts are in place.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
