@@ -1,6 +1,6 @@
 # Web changes from branch to staging
 
-**New to GitHub?** Start with the [step-by-step team guide](https://github.com/povverster/zi-app-infra/blob/main/docs/01-team-workflow.md) for the Git commands, who reviews a change and how to find a failed check. Work in `zi-app-web` on a new branch for each change. Open a pull request (PR) into `main`. Use a separate PR for changes to another repository.
+**New to GitHub?** Start with the [step-by-step team guide](https://github.com/povverster/zi-app-deploy/blob/main/docs/01-team-workflow.md) for the Git commands, who reviews a change and how to find a failed check. Work in `zi-app-web` on a new branch for each change. Open a pull request (PR) into `main`. Use a separate PR for changes to another repository.
 
 ## Before requesting review
 
@@ -29,13 +29,13 @@ bash scripts/smoke-image.sh zi-web:check
 
 The [Dockerfile](../Dockerfile) builds static files and serves them with Caddy as a non-root user. The check tests a direct `/portfolios` visit and a missing asset. In isolation the image listens on HTTP port 8080. In staging the [Caddyfile](../Caddyfile) uses `SITE_ADDRESS` for HTTPS, serves the web app and forwards `/api` and `/health` to the private API. Keep browser calls on the same origin. `API_PROXY_TARGET` is for local Vite. Never add secrets to the frontend build.
 
-To verify HTTPS, a real login, backup restore and API replacement across all three applications, follow the [local rehearsal](https://github.com/povverster/zi-app-infra/blob/main/docs/03-operations.md#test-locally-without-a-server).
+To verify HTTPS, a real login, backup restore and API replacement in the packaged stack, follow the [local rehearsal](https://github.com/povverster/zi-app-deploy/blob/main/docs/03-operations.md#test-locally-without-a-server).
 
 ## Which green check means what?
 
 1. **Pull request** — [Web CI](../.github/workflows/ci.yml) runs `check` and then `image`. Check **Files changed**, request review and wait for both. No PR job deploys anything.
 2. **After merge** — CI checks the merged commit again. The `publish` job verifies the merged PR, builds and tests the release image, publishes it to `ghcr.io/povverster/zi-app-web` and saves its exact digest in `release.json`. A green build alone does not mean the site has changed.
-3. **After staging is enabled** — [Request staging](../.github/workflows/request-staging.yml) asks infra to deploy and prints the exact run link for [Deploy staging](https://github.com/povverster/zi-app-infra/actions/workflows/staging.yml) in its log. Infra independently checks the latest reviewed, passing builds of all three repos. It can refuse the deployment if another build is unfinished. Open the newest run before retrying.
+3. **After staging is enabled** — [Request staging](../.github/workflows/request-staging.yml) asks `zi-app-deploy` to deploy and prints the exact run link for [Deploy staging](https://github.com/povverster/zi-app-deploy/actions/workflows/staging.yml) in its log. The deployment workflow independently checks the latest reviewed, passing builds of the API, web and deployment repositories. It can refuse the deployment if another build is unfinished. Open the newest run before retrying.
 4. **Once the deployment passes** — open the staging URL and try the change with fictional data. There is no production release in this workflow.
 
 ## Verify image publication
@@ -48,4 +48,4 @@ If GitHub denies an upload, check **Package settings → Manage Actions access**
 
 ## Maintainer setup
 
-Until the VM is ready, leave the repository Actions variable `AUTO_STAGING_ENABLED` unset or `false`. Images can still publish after merges. For activation, use the [one-time setup guide](https://github.com/povverster/zi-app-infra/blob/main/docs/02-ubuntu-staging.md). This repo needs only `DEPLOY_DISPATCH_TOKEN` in its `staging` environment for the deployment request. Keep SSH credentials in infra and database passwords on the VM. For a skipped request, expired artifact or unsuccessful deployment, see [troubleshooting](https://github.com/povverster/zi-app-infra/blob/main/docs/03-operations.md).
+The repository variable `AUTO_STAGING_ENABLED` controls staging requests. Image publication runs independently after verified merges. Follow the [complete CI/CD setup tutorial](https://github.com/povverster/zi-app-deploy/blob/main/docs/02-ci-cd-setup-step-by-step.md). This repo needs only `DEPLOY_DISPATCH_TOKEN` in its `staging` environment for the deployment request. Keep SSH credentials in `zi-app-deploy` and database passwords on the VM. For a skipped request, expired artifact or unsuccessful deployment, see [troubleshooting](https://github.com/povverster/zi-app-deploy/blob/main/docs/03-operations.md).

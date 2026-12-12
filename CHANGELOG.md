@@ -74,6 +74,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Updated local PostgreSQL instructions for `zi-app-db`. Staging requests now target `povverster/zi-app-deploy`. The local database repository has no deployment role.
+
 - Upgraded the web toolchain to Node.js 26.15.0 LTS and npm 12.2.3. Run `npm ci` after switching. Updated React and React DOM to 19.3.1, React Router to 8.5.4, translation libraries, Tailwind, Vite, Playwright and Caddy. The React runtime now has its own cacheable bundle.
 - Updated real browser tests for .NET 11 and PostgreSQL 19. Updated dependencies resolved the previously reported npm audit findings.
 - The home link now exposes its visible translated text to assistive technologies.
