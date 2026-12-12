@@ -8,6 +8,21 @@ export default defineConfig(({ mode }) => {
   const proxy = createApiProxy(env.API_PROXY_TARGET ?? 'http://localhost:5050')
   return {
     plugins: [react(), tailwindcss()],
+    // Cache the React runtime independently from application changes.
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-runtime',
+                test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: { host: 'localhost', port: 5173, strictPort: true, proxy },
     preview: { host: 'localhost', port: 4173, strictPort: true, proxy },
   }
