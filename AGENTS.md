@@ -21,6 +21,7 @@ UI tests, the web Dockerfile and Caddy configuration.
 
 ## Working agreement and stack
 
+- When creating a branch, use `<type>/pvr-YYYYMMDD-<short-description>` with the local date of branch creation and a lowercase, hyphenated description. For example, `feat/pvr-20261212-staging-ci-cd`.
 - Read this guide and inspect current files/Git status before changes. Preserve
   unrelated work and develop one testable stage at a time.
 - Implemented stack: React 19, TypeScript 6, Vite 8, React Router, Tailwind CSS 4,
