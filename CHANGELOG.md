@@ -78,6 +78,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Updated real browser tests for .NET 11 and PostgreSQL 19. Updated dependencies resolved the previously reported npm audit findings.
 - The home link now exposes its visible translated text to assistive technologies.
 - Added weekly Dependabot proposals for npm, Docker and GitHub Actions.
+- Reserved major upgrades of TypeScript, React, React DOM, the React type packages, ESLint, Vite, Vitest and Node.js types for manual review. Dependabot still proposes minor and patch updates.
 - Pinned the checkout, Node.js setup and artifact upload actions to releases that run on Node.js 24.
 
 - Compact navigation with keyboard controls now leaves more room for portfolio screens on phones. Tablet layouts and long account names reflow. Full-precision figures stay together in locally scrollable tables with translated instructions.
