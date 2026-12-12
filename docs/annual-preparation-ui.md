@@ -23,4 +23,4 @@ Verified on 2026-12-11. All 86 web unit/component tests, 58 desktop/mobile cases
 
 ## Next stage
 
-The [performance methodology](../../zi-app-api/docs/performance/portfolio-performance.md) contains the worked return example and market-data assessment. Daily security closes and benchmark levels now have a backend store. The performance cash API stores net dividend credits separately from the sales reporting workflow. Daily valuations and comparison screens are pending.
+The [performance methodology](../../zi-app-api/docs/performance/portfolio-performance.md) contains the worked return example and market-data assessment. Daily security closes and benchmark levels now have a backend store. The performance cash API stores net dividend credits separately from the sales reporting workflow. The daily valuation API now supplies the comparison data for the upcoming performance screens.

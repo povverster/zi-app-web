@@ -229,7 +229,7 @@ Year-specific settings and saved tax reports are available in all three language
 
 The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
-**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define a proposed cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The backend now accepts owner-scoped versioned opening USD cash, deposits, withdrawals and net dividends. See the [cash statement contract](../zi-app-api/docs/performance/portfolio-performance.md#portfolio-cash-statements). A future editor must read the current revision, preserve both coverage fields, and reconcile HTTP 409 before resubmitting. Next backend stage: daily valuations and coverage states. Cash entry and comparison screens are pending.
+**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define the implemented cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The backend now accepts owner-scoped versioned opening USD cash, deposits, withdrawals and net dividends. See the [cash statement contract](../zi-app-api/docs/performance/portfolio-performance.md#portfolio-cash-statements). A future editor must read the current revision, preserve both coverage fields, and reconcile HTTP 409 before resubmitting. The [daily valuation API](../zi-app-api/docs/performance/portfolio-performance.md#daily-valuation-api) now returns owner-scoped sessions and gaps. Use `comparison.since` and both nested percentages for overlays. `portfolioSince` can differ after missing benchmark observations. Label `fixture` as synthetic. Retain decimal strings and show gap reasons in each locale.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
@@ -290,7 +290,8 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Separate 2025 preparation summary with explicit coverage, unverified loss claims, status checks and saved JSON. See the [annual preparation guide](docs/annual-preparation-ui.md).
 7. [ ] Portfolio statistics and S&P 500 comparison.
    - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
-   - [ ] After the API can supply valuations, show daily USD values, cumulative portfolio and benchmark percentages over a common period, spread in percentage points and explicit coverage gaps. Use all three locales and test the synthetic 11.1% versus 7.1% example if the worked return basis is adopted.
+   - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
+   - [ ] Next, build the portfolio cash editor and comparison screen with chart and accessible table in en/uk/ru. Cover archive, stale edits, owner isolation, missing observations, comparison restarts and 11.1% versus 7.1% (+4 percentage points). Use the disposable browser harness for real API checks.
 8. [ ] Release preparation: accessibility and responsive review, browser tests for
    the full account-to-report flow, production Dockerfile, and integration with
    infra's TLS/proxy/deployment setup.
