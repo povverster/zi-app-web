@@ -1,4 +1,4 @@
-# Propose changes for review. Major upgrades stay in separate PRs.
+# Propose changes for review. See README.md for coordinated npm major upgrades.
 version: 2
 updates:
   - package-ecosystem: 'npm'
@@ -6,6 +6,26 @@ updates:
     schedule:
       interval: 'weekly'
       day: 'monday'
+    ignore:
+      # Review these major upgrades manually with their related packages.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'vite'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       npm-minor-and-patch:
         patterns: ['*']
