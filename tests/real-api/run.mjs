@@ -176,7 +176,15 @@ try {
       WITH fixture(day, rate) AS (VALUES (DATE '2025-01-01', 40), (DATE '2025-01-03', 41)),
       inputs AS (SELECT day, rate, json_build_object('fixture', 'holdings-browser', 'date', day, 'rate', rate)::text AS payload FROM fixture)
       INSERT INTO exchange_rates (id, currency_code, effective_date, rate_to_uah, source, retrieved_at_utc, calculation_date, source_url, response_sha256, raw_response_json)
-      SELECT uuidv7(), 'USD', day, rate, 'NBU-ExchangeSite-v1', now(), day, 'https://bank.gov.ua/test', encode(sha256(convert_to(payload, 'UTF8')), 'hex'), payload FROM inputs;`,
+      SELECT uuidv7(), 'USD', day, rate, 'NBU-ExchangeSite-v1', now(), day, 'https://bank.gov.ua/test', encode(sha256(convert_to(payload, 'UTF8')), 'hex'), payload FROM inputs;
+      INSERT INTO instruments (id,symbol,exchange_code,name,type,currency_code)
+      VALUES ('01900000-0000-7000-8000-000000000001','ZPERF','XNYS','Synthetic comparison','Stock','USD');
+      WITH sessions(day,price,level) AS (VALUES
+        ('2025-02-03'::date,100,1000),('2025-02-04',111,1050),('2025-02-05',55.50,1050),('2025-02-06',55.50,1071))
+      INSERT INTO daily_closes (id,series,instrument_id,venue,currency,source,source_symbol,session_date,closed_at_utc,revision,level)
+      SELECT uuidv7(),'RawSecurity','01900000-0000-7000-8000-000000000001'::uuid,'XNYS','USD','fixture','ZPERF',day,day+TIME WITH TIME ZONE '21:00:00+00',1,price FROM sessions
+      UNION ALL
+      SELECT uuidv7(),'Sp500GrossTotalReturn',NULL,'US','USD','fixture','INDEX',day,day+TIME WITH TIME ZONE '21:00:00+00',1,level FROM sessions;`,
     },
   )
   apiProcess = spawn(

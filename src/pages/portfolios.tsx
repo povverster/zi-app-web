@@ -320,6 +320,11 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
                 {t('hs.holdings')}
               </Link>
             </Button>
+            <Button variant="secondary" asChild>
+              <Link to={'/portfolios/' + portfolio.id + '/performance'}>
+                {t('perf.title')}
+              </Link>
+            </Button>
             <Button asChild>
               <Link to={'/portfolios/' + portfolio.id + '/trades'}>
                 {t('nav.trades')}

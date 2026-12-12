@@ -19,6 +19,7 @@ import {
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
+import { PerformancePage } from '../pages/performance'
 import { HoldingsPage } from '../pages/holdings'
 
 import { SplitsPage, SplitCatalogPage } from '../pages/splits'
@@ -71,21 +72,25 @@ function Layout() {
               ? 'nav.portfolios'
               : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
                 ? 'nav.trades'
-                : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
-                  ? 'hs.holdings'
-                  : /^\/instruments(?:\/|$)/.test(pathname)
-                    ? 'hs.splits'
-                    : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(pathname)
-                      ? 'rp.title'
-                      : /^\/tax-settings(?:\/|$)/.test(pathname)
-                        ? 'rp.settings'
-                        : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
-                              pathname,
-                            )
-                          ? 'tx.title'
-                          : /^\/annual-summaries(?:\/|$)/.test(pathname)
-                            ? 'tx.annual'
-                            : 'notFound.title'
+                : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
+                  ? 'perf.title'
+                  : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
+                    ? 'hs.holdings'
+                    : /^\/instruments(?:\/|$)/.test(pathname)
+                      ? 'hs.splits'
+                      : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
+                            pathname,
+                          )
+                        ? 'rp.title'
+                        : /^\/tax-settings(?:\/|$)/.test(pathname)
+                          ? 'rp.settings'
+                          : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
+                                pathname,
+                              )
+                            ? 'tx.title'
+                            : /^\/annual-summaries(?:\/|$)/.test(pathname)
+                              ? 'tx.annual'
+                              : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -237,6 +242,10 @@ export function App() {
           <Route path="portfolios/new" element={<PortfolioCreatePage />} />
           <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
           <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
+          <Route
+            path="portfolios/:id/performance"
+            element={<PerformancePage />}
+          />
           <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
           <Route
             path="portfolios/:id/tax-reports/:reportId?"

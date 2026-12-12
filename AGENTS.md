@@ -229,7 +229,7 @@ Year-specific settings and saved tax reports are available in all three language
 
 The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
-**Current performance stage.** The API [methodology and fixture](../zi-app-api/docs/performance/portfolio-performance.md) define the implemented cash-inclusive USD return, benchmark basis, common valuation dates, decimal precision and coverage gaps. The backend now stores versioned, exact-session USD security closes and benchmark levels. The backend now accepts owner-scoped versioned opening USD cash, deposits, withdrawals and net dividends. See the [cash statement contract](../zi-app-api/docs/performance/portfolio-performance.md#portfolio-cash-statements). A future editor must read the current revision, preserve both coverage fields, and reconcile HTTP 409 before resubmitting. The [daily valuation API](../zi-app-api/docs/performance/portfolio-performance.md#daily-valuation-api) now returns owner-scoped sessions and gaps. Use `comparison.since` and both nested percentages for overlays. `portfolioSince` can differ after missing benchmark observations. Label `fixture` as synthetic. Retain decimal strings and show gap reasons in each locale.
+**Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 super-admin correction history are available through portfolio detail and the catalog.
@@ -242,8 +242,7 @@ Implemented: en/uk/ru login, session restoration, logout, route protection,
 super-admin account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
 The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
-and support rename, archive and restore. Performance and benchmark
-screens remain on the roadmap. No public signup, account list,
+and support rename, archive and restore. Portfolio detail links to the cash editor and comparison charts. No public signup, account list,
 editing, password reset/change, email delivery or profile-language update exists.
 Only explicit login applies the account's preferred language; reload retains the
 browser's choice. Creation maps UI locale codes to API enum names.
@@ -265,7 +264,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Saved annual portfolio reports, input comparison and CSV/JSON exports.
 - [x] Year-specific settings, immutable configured tax reports, change comparisons and exports.
 - [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
-- [ ] Portfolio performance and S&P 500 comparison.
+- [x] Portfolio performance and synthetic S&P 500 comparison.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -288,18 +287,20 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Saved portfolio/year drafts, history, lot matches, source rates, signed results, changed-input status and CSV/JSON exports.
    - [x] Year-specific settings and configured tax reports with explicit revisions, signed losses, zero payable tax on a loss and deferred dividends.
    - [x] Separate 2025 preparation summary with explicit coverage, unverified loss claims, status checks and saved JSON. See the [annual preparation guide](docs/annual-preparation-ui.md).
-7. [ ] Portfolio statistics and S&P 500 comparison.
+7. [x] Portfolio statistics and synthetic S&P 500 comparison.
    - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
    - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
-   - [ ] Next, build the portfolio cash editor and comparison screen with chart and accessible table in en/uk/ru. Cover archive, stale edits, owner isolation, missing observations, comparison restarts and 11.1% versus 7.1% (+4 percentage points). Use the disposable browser harness for real API checks.
-8. [ ] Release preparation: accessibility and responsive review, browser tests for
-   the full account-to-report flow, production Dockerfile, and integration with
-   infra's TLS/proxy/deployment setup.
+   - [x] Localized cash editor, charts and tables. The real browser example returns 11.1% versus 7.1%. Live market data remains pending source selection and rights.
+8. [ ] Release preparation.
+   - [ ] Next, review accessibility and responsive layouts and test the full account-to-report flow in the browser.
+   - [ ] Then add a production Dockerfile and integrate with infra's TLS/proxy/deployment setup.
 
 Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-12, npm run check passed including 90 unit/component tests. All 64 browser cases passed on both development and production preview. All 12 real API browser cases passed with an isolated PostgreSQL container, including the [performance example](docs/performance-ui.md). No changes to the development database.
 
 On 2026-12-11, all 86 web unit/component tests, 58 browser cases on each of development and production preview, and 11 real-API browser cases passed. The API Release build and 53 annual-summary unit, integration and migration tests passed, including the synthetic loss regression. See the [2025 summary guide](docs/annual-preparation-ui.md) for fixtures and the next stage.
 

@@ -13,7 +13,8 @@ function safePortfolioPath(path: string) {
   const parts = path.split('/')
   if (!isPortfolioId(parts[2] ?? '')) return false
   if (parts.length === 3) return true
-  if (parts[3] === 'holdings') return parts.length === 4
+  if (parts[3] === 'holdings' || parts[3] === 'performance')
+    return parts.length === 4
   if (parts[3] === 'tax-reports' || parts[3] === 'configured-tax-reports')
     return (
       parts.length === 4 || (parts.length === 5 && isPortfolioId(parts[4]!))

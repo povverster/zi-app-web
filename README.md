@@ -173,4 +173,6 @@ typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap, the [2025 summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API. The [daily valuation API](../zi-app-api/docs/performance/portfolio-performance.md#daily-valuation-api) supplies daily USD values and the synthetic S&P 500 comparison for the upcoming cash entry and performance screens.
+Read [AGENTS.md](AGENTS.md) for the roadmap, the [2025 summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
+
+Open a portfolio and select **Performance** for USD cash entry, daily charts and S&P 500 comparison tables in English, Ukrainian or Russian. Prices and benchmark levels are synthetic. Without observations you will see gaps. See the [performance screen guide](docs/performance-ui.md) for the example, date controls and test instructions.
