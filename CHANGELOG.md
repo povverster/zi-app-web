@@ -115,3 +115,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
   for the upcoming portfolio UI stage. Frontend implementation remains pending.
 
 - Standardized text files on LF line endings through Git and editor settings.
+
+### Fixed
+
+- Fixed intermittent Docker image check failures when a connection resets or returns an empty response while the web server starts.

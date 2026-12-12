@@ -18,7 +18,7 @@ Remove-Item Env:PLAYWRIGHT_PREVIEW
 
 The first browser pass uses the development server. The second uses the built site. Both use a local imitation of the API so GitHub can test the web repo on its own. Follow the [release checklist](release-checks.md) for the additional real API and disposable database tests, especially after changing login, financial workflows or routing.
 
-To check the image, start Docker and run the following in Bash from this repository's root. Docker, Bash and curl must be available in that terminal. The test starts the image on a temporary loopback port and removes its own test container.
+To check the image, start Docker and run the following in Bash from this repository's root. Docker, Bash and curl must be available in that terminal. The test starts the image on a temporary loopback port and removes its own test container. It retries failed requests to `/portfolios` once per second during a 15-second startup window. Each request has a three-second timeout. The first successful response must contain the expected page title, and `/assets/missing.js` must return 404.
 
 ```bash
 docker build -t zi-web:check .
