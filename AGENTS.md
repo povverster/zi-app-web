@@ -2,15 +2,17 @@
 
 ## Current handoff for staging, 2026-12-12
 
+- The four checkouts are siblings. [zi-app-db](../zi-app-db/README.md) runs local PostgreSQL. Keep schema and EF migrations in zi-app-api. [zi-app-deploy](../zi-app-deploy/README.md) owns staging and the [backup and recovery guide](../zi-app-deploy/docs/06-backup-and-restore.md). A database-only merge never dispatches staging. Verify the deployment workflow on main before enabling either app's staging switch.
+
 - Start new tasks on a separate short-lived branch from an up-to-date `main`. Keep one PR per affected repo. Commit, push, open a PR or change remote settings only when requested. Never push to `main` directly.
-- See [Web CI and staging](docs/ci-cd.md) and the [infra operator guide](../zi-app-infra/docs/02-ubuntu-staging.md). `check` and `image` run on PRs. App CI publishes tested GHCR digests after a verified PR merge. The separate request workflow requires the repository variable `AUTO_STAGING_ENABLED=true`. Infra owns deployment and the server credentials. Keep secrets out of the repo.
+- See [Web CI and staging](docs/ci-cd.md) and the [CI/CD installation tutorial](../zi-app-deploy/docs/02-ci-cd-setup-step-by-step.md). `check` and `image` run on PRs. App CI publishes tested GHCR digests after a verified PR merge. The separate request workflow requires the repository variable `AUTO_STAGING_ENABLED=true`. The deployment repo owns deployment and the server credentials. Keep secrets out of the repo.
 - Verified locally with 90 unit/component tests, build, 68 desktop/mobile cases each on development and preview, and non-root web image checks. All 14 built-preview browser cases also passed against the real API and isolated PostgreSQL. The disposable three-repo rehearsal tested HTTPS, login, repeated migrations, backup restore and cookie continuity across API replacement. These tests used synthetic data.
 - Image checks retry failed startup requests for 15 seconds. Local checks passed with normal and delayed starts, plus a simulated curl exit 56. An offline service, incorrect response body and incorrect 404 result all failed as expected. Both image checks passed on GitHub after merge.
 - Publication update on 2026-12-12. Both image jobs use `scripts/build-ci-image.sh` to export and smoke-test a Linux amd64 OCI archive. Preserve the provenance, merged-PR gate and release JSON contract. Hosted CI passed, verified the published digest and uploaded `staging-release-1`. Staging was skipped as intended.
 - The web build uses Node.js 26 LTS. Keep `.nvmrc`, the Docker build image, `package.json` engines, `packageManager` and `@types/node` aligned. CI reads `.nvmrc` and logs both versions before `npm ci`. The pinned GitHub actions run on Node.js 24 internally. Keep release comments and pinned action commits in sync. Check the next hosted run for the web tool versions and any deprecation warnings.
 - Stable updates on 2026-12-12. React and React DOM 19.3.1, React Router 8.5.4, Vite 8.4.2, Playwright 1.66, Caddy 2.11.9. The real runner now targets the sibling .NET 11 API and PostgreSQL 19.0. The new axe rules caught the brand link masking its translated subtitle. Preserve its text-based accessible name.
-- After updating, `npm audit` reported zero findings. All 90 unit/component tests passed. Each of development and preview passed 68 stub cases and 14 real browser cases. Image smoke checks and isolated staging also passed. Review weekly Dependabot proposals with the [update checklist](../zi-app-infra/docs/05-dependency-updates.md), including the npm lockfile workaround for bundled Tailwind dependencies.
-- **Next release step** — confirm branch protection using the infra setup guide, then commission the dedicated Ubuntu VM when available. Verify the real Actions runs, public HTTPS and an account-to-report journey on staging. Public staging and production remain unverified.
+- After updating, `npm audit` reported zero findings. All 90 unit/component tests passed. Each of development and preview passed 68 stub cases and 14 real browser cases. Image smoke checks and isolated staging also passed. Review weekly Dependabot proposals with the [update checklist](../zi-app-deploy/docs/05-dependency-updates.md), including the npm lockfile workaround for bundled Tailwind dependencies.
+- **Next release step** — confirm branch protection using the deployment setup guide, then commission the dedicated Ubuntu VM when available. Verify the real Actions runs, public HTTPS and an account-to-report journey on staging. Public staging and production remain unverified.
 
 ## Purpose and repository boundaries
 
@@ -19,7 +21,7 @@ with multiple portfolios per account, mandatory FIFO results, UAH tax reports,
 and portfolio statistics with S&P 500 comparison.
 
 Keep the frontend, [API](../zi-app-api/AGENTS.md), and
-[infrastructure](../zi-app-infra/AGENTS.md) in their separate Git repositories.
+[deployment](../zi-app-deploy/AGENTS.md) in their separate Git repositories.
 The API owns authentication enforcement, persistence, FIFO, and tax calculations.
 This repository owns screens, forms, API integration, localization, accessibility,
 UI tests, the web Dockerfile and Caddy configuration.
