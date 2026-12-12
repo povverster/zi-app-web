@@ -172,7 +172,7 @@ function Layout() {
         {t('common.skip')}
       </a>
       <aside className="sidebar">
-        <NavLink to="/" className="brand" aria-label="ZiApp">
+        <NavLink to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">
             Z<span>i</span>
           </span>

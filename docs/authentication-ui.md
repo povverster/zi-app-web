@@ -83,7 +83,7 @@ Run the [README commands](../README.md). Results on 2026-10-16:
 `tests/real-api/run.mjs` requires the sibling API checkout, its selected .NET SDK,
 Docker and the installed Playwright Chromium browser. It reserves loopback ports
 5511 (temporary API) and 4174 (Vite), refusing to reuse existing servers. It creates
-a `postgres:18.6-alpine` container with a random host port, unique
+a `postgres:19.0-alpine` container with a random host port, unique
 `ziapp.auth-test` label and generated test credentials. The explicit database
 connection and `Testing` environment avoid the user's DB and development secrets.
 Only this disposable DB receives migrations, bootstrap and inactive/lockout fixtures.

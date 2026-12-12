@@ -7,7 +7,9 @@
 - Verified locally with 90 unit/component tests, build, 68 desktop/mobile cases each on development and preview, and non-root web image checks. All 14 built-preview browser cases also passed against the real API and isolated PostgreSQL. The disposable three-repo rehearsal tested HTTPS, login, repeated migrations, backup restore and cookie continuity across API replacement. These tests used synthetic data.
 - Image checks retry failed startup requests for 15 seconds. Local checks passed with normal and delayed starts, plus a simulated curl exit 56. An offline service, incorrect response body and incorrect 404 result all failed as expected. Both image checks passed on GitHub after merge.
 - Publication update on 2026-12-12. Both image jobs use `scripts/build-ci-image.sh` to export and smoke-test a Linux amd64 OCI archive. Preserve the provenance, merged-PR gate and release JSON contract. [Hosted CI](https://github.com/povverster/zi-app-web/actions/runs/48972679208) passed on `d5468e2`, verified the published digest and uploaded `staging-release-1`. Staging was skipped as intended.
-- GitHub Actions now use Node.js 24 internally. Keep release comments and pinned action commits in sync. Keep the web build on the .nvmrc version. Verify the next hosted run has no Node.js 20 warnings.
+- The web build uses Node.js 26 LTS. Keep `.nvmrc`, the Docker build image, `package.json` engines, `packageManager` and `@types/node` aligned. CI reads `.nvmrc` and logs both versions before `npm ci`. The pinned GitHub actions run on Node.js 24 internally. Keep release comments and pinned action commits in sync. Check the next hosted run for the web tool versions and any deprecation warnings.
+- Stable updates on 2026-12-12. React and React DOM 19.3.1, React Router 8.5.4, Vite 8.4.2, Playwright 1.66, Caddy 2.11.9. The real runner now targets the sibling .NET 11 API and PostgreSQL 19.0. The new axe rules caught the brand link masking its translated subtitle. Preserve its text-based accessible name.
+- After updating, `npm audit` reported zero findings. All 90 unit/component tests passed. Each of development and preview passed 68 stub cases and 14 real browser cases. Image smoke checks and isolated staging also passed. Review weekly Dependabot proposals with the [update checklist](../zi-app-infra/docs/05-dependency-updates.md), including the npm lockfile workaround for bundled Tailwind dependencies.
 - **Next release step** — confirm branch protection using the infra setup guide, then commission the dedicated Ubuntu VM when available. Verify the real Actions runs, public HTTPS and an account-to-report journey on staging. Public staging and production remain unverified.
 
 ## Purpose and repository boundaries
@@ -32,9 +34,9 @@ UI tests, the web Dockerfile and Caddy configuration.
   Dependencies are free/open-source. No shadcn CLI/generated components, table
   library or chart library is installed. Add components deliberately when needed.
 - Keep LF line endings and follow `.editorconfig` and `.gitattributes`.
-- Use Node 22.23.2 (.nvmrc), npm 10.9.8 and the committed package-lock.json.
+- Use Node.js 26.15.0 (`.nvmrc`), npm 12.2.3 and the committed `package-lock.json`.
   Use npm ci; do not create competing lock files. TypeScript 6.0.3 is intentional:
-  typescript-eslint 8.71 supports <6.1, not the newer TypeScript 7 release.
+  typescript-eslint 8.75 requires TypeScript below 6.1. Recheck before moving to 7.
 - Support English (`en`), Ukrainian (`uk`), and Russian (`ru`) from the first
   real screens. API language values are `English`, `Ukrainian`, and `Russian`;
   map them explicitly. Use translation keys and locale-aware display formatting.

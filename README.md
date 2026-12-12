@@ -26,12 +26,25 @@ Open **Annual preparation summary** to bring selected 2025 portfolio drafts toge
 
 ## Start locally
 
-Use Node **22.23.2** (see [.nvmrc](.nvmrc)) and npm **10.9.8**.
-The engine check intentionally rejects other major versions. With nvm-windows,
-install/select that Node version and check `node --version` / `npm --version`;
-do not change a shared machine's global runtime without coordinating first.
+Use **Node.js 26.15.0 LTS** from [.nvmrc](.nvmrc) with **npm 12.2.3**.
+Check `node --version` and `npm --version` in PowerShell. If they already match,
+skip the installation step.
 
-Run from `zi-app-web`:
+If you use nvm-windows, run these commands to install and select the project
+version. On a shared PC, coordinate first because `nvm use` affects other shells.
+
+```powershell
+nvm install 26.15.0
+nvm use 26.15.0
+npm install --global npm@12.2.3
+node --version
+npm --version
+```
+
+On a shared PC you can leave the bundled npm 11.21.3 in place. Use `npx --yes npm@12.2.3 ci` for a clean install matching CI without changing npm globally.
+
+From `zi-app-web`, reinstall the locked dependencies after switching Node.js
+versions and start the development server.
 
 ```powershell
 npm ci
@@ -174,8 +187,10 @@ remote font service is required.
 Direct packages use free/open-source licenses (principally MIT; TypeScript,
 Playwright and CVA use Apache-2.0, Lucide uses ISC, axe uses MPL-2.0).
 Retain upstream notices when distributing. Exact versions are pinned in
-[package.json](package.json) and the lock file. TypeScript 6.0.3 is chosen for
-typescript-eslint 8.71 compatibility (<6.1), not upgraded to incompatible 7.x.
+[package.json](package.json) and the lock file. Use TypeScript 6.0.3 while
+typescript-eslint 8.75 requires TypeScript below 6.1. See the
+[update checklist](https://github.com/povverster/zi-app-infra/blob/main/docs/05-dependency-updates.md)
+for version checks and the TypeScript 7 upgrade condition.
 
 ## Handoff
 
