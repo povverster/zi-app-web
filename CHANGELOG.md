@@ -11,6 +11,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Added a pull request template for review steps, test results and related changes across repositories.
+
+- Added the non-root Caddy web image with deep links, same-origin API routing and HTTPS support. Pull requests test the image. Reviewed merges publish a digest to GitHub Container Registry and can request a verified [staging deployment](docs/ci-cd.md) once enabled.
+
 - Added desktop and narrow mobile browser journeys from super-admin provisioning through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
 
 - Added the English, Ukrainian and Russian portfolio cash editor, interactive daily valuation and return charts, and S&P 500 comparison and cash tables. Missing data breaks the lines. Concurrent edits can be reviewed before discarding a draft.

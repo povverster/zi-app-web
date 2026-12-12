@@ -1,0 +1,41 @@
+# Web changes from branch to staging
+
+**New to GitHub?** Start with the [step-by-step team guide](https://github.com/povverster/zi-app-infra/blob/main/docs/01-team-workflow.md) for the Git commands, who reviews a change and how to find a failed check. Work in `zi-app-web` on a new branch for each change. Open a pull request (PR) into `main`. Use a separate PR for changes to another repository.
+
+## Before requesting review
+
+Use Node 22.23.2 and npm 10.9.8. In PowerShell, from this repository's root, run the commands in order. Stop and resolve the first failure. Leave ports 4173 and 5510 free.
+
+```powershell
+npm ci
+npm run check
+npx playwright install chromium
+npm run test:e2e
+$env:PLAYWRIGHT_PREVIEW = "1"
+npm run test:e2e
+Remove-Item Env:PLAYWRIGHT_PREVIEW
+```
+
+The first browser pass uses the development server. The second uses the built site. Both use a local imitation of the API so GitHub can test the web repo on its own. Follow the [release checklist](release-checks.md) for the additional real API and disposable database tests, especially after changing login, financial workflows or routing.
+
+To check the image, start Docker and run the following in Bash from this repository's root. Docker, Bash and curl must be available in that terminal. The test starts the image on a temporary loopback port and removes its own test container.
+
+```bash
+docker build -t zi-web:check .
+bash scripts/smoke-image.sh zi-web:check
+```
+
+The [Dockerfile](../Dockerfile) builds static files and serves them with Caddy as a non-root user. The check tests a direct `/portfolios` visit and a missing asset. In isolation the image listens on HTTP port 8080. In staging the [Caddyfile](../Caddyfile) uses `SITE_ADDRESS` for HTTPS, serves the web app and forwards `/api` and `/health` to the private API. Keep browser calls on the same origin. `API_PROXY_TARGET` is for local Vite. Never add secrets to the frontend build.
+
+To verify HTTPS, a real login, backup restore and API replacement across all three applications, follow the [local rehearsal](https://github.com/povverster/zi-app-infra/blob/main/docs/03-operations.md#test-locally-without-a-server).
+
+## Which green check means what?
+
+1. **Pull request** — [Web CI](../.github/workflows/ci.yml) runs `check` and then `image`. Check **Files changed**, request review and wait for both. No PR job deploys anything.
+2. **After merge** — CI checks the merged commit again. The `publish` job verifies the merged PR, builds and tests the release image, publishes it to `ghcr.io/povverster/zi-app-web` and saves its exact digest in `release.json`. A green build alone does not mean the site has changed.
+3. **After staging is enabled** — [Request staging](../.github/workflows/request-staging.yml) asks infra to deploy and prints the exact run link for [Deploy staging](https://github.com/povverster/zi-app-infra/actions/workflows/staging.yml) in its log. Infra independently checks the latest reviewed, passing builds of all three repos. It can refuse the deployment if another build is unfinished. Open the newest run before retrying.
+4. **Once the deployment passes** — open the staging URL and try the change with fictional data. There is no production release in this workflow.
+
+## Maintainer setup
+
+Until the VM is ready, leave the repository Actions variable `AUTO_STAGING_ENABLED` unset or `false`. Images can still publish after merges. For activation, use the [one-time setup guide](https://github.com/povverster/zi-app-infra/blob/main/docs/02-ubuntu-staging.md). This repo needs only `DEPLOY_DISPATCH_TOKEN` in its `staging` environment for the deployment request. Keep SSH credentials in infra and database passwords on the VM. For a skipped request, expired artifact or unsuccessful deployment, see [troubleshooting](https://github.com/povverster/zi-app-infra/blob/main/docs/03-operations.md).

@@ -1,0 +1,17 @@
+FROM node:22.23.2-bookworm-slim AS build
+WORKDIR /source
+RUN npm install --global npm@10.9.8
+COPY .npmrc package.json package-lock.json ./
+RUN npm ci
+COPY index.html tsconfig.json vite.config.ts ./
+COPY public/ public/
+COPY src/ src/
+RUN npm run build
+
+FROM caddy:2-alpine
+RUN chown -R 10001:10001 /data /config
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /source/dist/ /srv/
+USER 10001:10001
+EXPOSE 8080
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

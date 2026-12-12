@@ -1,5 +1,12 @@
 # ZiApp Web: agent guide
 
+## Current handoff for staging, 2026-12-12
+
+- Start new tasks on a separate short-lived branch from an up-to-date `main`. Keep one PR per affected repo. Commit, push, open a PR or change remote settings only when requested. Never push to `main` directly.
+- See [Web CI and staging](docs/ci-cd.md) and the [infra operator guide](../zi-app-infra/docs/02-ubuntu-staging.md). `check` and `image` run on PRs. App CI publishes tested GHCR digests after a verified PR merge. The separate request workflow requires the repository variable `AUTO_STAGING_ENABLED=true`. Infra owns deployment and the server credentials. Keep secrets out of the repo.
+- Verified locally with 90 unit/component tests, build, 68 desktop/mobile cases each on development and preview, and non-root web image checks. All 14 built-preview browser cases also passed against the real API and isolated PostgreSQL. The disposable three-repo rehearsal tested HTTPS, login, repeated migrations, backup restore and cookie continuity across API replacement. These tests used synthetic data.
+- **Next release step** — follow the infra setup guide for protected branches and first merged builds, then commission the dedicated Ubuntu VM when available. Verify the real Actions runs, public HTTPS and an account-to-report journey on staging. No hosted setup, deployment or production readiness is implied by local checks.
+
 ## Purpose and repository boundaries
 
 This repository owns the browser UI for ZiApp, a multi-user USD stock/ETF tracker
@@ -10,7 +17,7 @@ Keep the frontend, [API](../zi-app-api/AGENTS.md), and
 [infrastructure](../zi-app-infra/AGENTS.md) in their separate Git repositories.
 The API owns authentication enforcement, persistence, FIFO, and tax calculations.
 This repository owns screens, forms, API integration, localization, accessibility,
-UI tests, and eventually its own Dockerfile.
+UI tests, the web Dockerfile and Caddy configuration.
 
 ## Working agreement and stack
 
@@ -71,8 +78,8 @@ and inspect current Swagger/API contracts before implementing clients.
 - Vite now proxies /api and /health boundaries to `http://localhost:5050`.
   API_PROXY_TARGET is a server-only origin setting; no browser VITE_* secrets.
   Stub tests verify cookie/header forwarding; `npm run test:auth:real` additionally
-  verifies real Identity/CSRF with a disposable database. A production same-origin
-  reverse proxy remains infra work; Vite preview is not a production server.
+  verifies real Identity/CSRF with a disposable database. The staging image uses Caddy
+  for same-origin proxying. Keep Vite preview for local checks.
 
 Portfolio endpoints are available as of 2026-09-07:
 `GET/POST /api/portfolios`, `GET/PUT /api/portfolios/{id}`, and
@@ -268,7 +275,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
 - [x] Portfolio performance and synthetic S&P 500 comparison.
 - [x] Responsive navigation, accessible amount tables, validation focus and account-to-report acceptance.
-- [ ] Production web Dockerfile and same-origin TLS deployment.
+- [x] Web Dockerfile and local same-origin HTTPS rehearsal. Public staging and production verification remain open.
 
 ## Remaining development steps
 
@@ -296,7 +303,8 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Localized cash editor, charts and tables. The real browser example returns 11.1% versus 7.1%. Live market data remains pending source selection and rights.
 8. [ ] Release preparation.
    - [x] [Accessibility, responsive layouts and full account-to-report browser checks](docs/release-checks.md). Keep the isolated real suite alongside stub coverage. Automated checks still need manual screen reader and device review.
-   - [ ] Next, add the production web Dockerfile and test the built image in isolation. Coordinate same-origin API routing, TLS and deployment with the infra checkout. Keep local Vite and the existing database-only Compose workflow available.
+   - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
+   - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
 Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
