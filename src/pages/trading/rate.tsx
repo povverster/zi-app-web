@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/button'
 import {
@@ -22,6 +22,11 @@ function RateDetails({
   const { t, i18n } = useTranslation()
   const [data, setData] = useState(initial)
   const write = useTradePost()
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (initial.status === 'Pending' && data.status === 'Resolved')
+      confirmation.current?.focus()
+  }, [initial.status, data.status])
   const rate = data.rate
   const details = [
     ['tr.selectedDate', data.selectedDate],
@@ -36,7 +41,9 @@ function RateDetails({
   ]
   return (
     <>
-      <p role="status">{t('tr.' + data.status)}</p>
+      <p role="status" tabIndex={-1} ref={confirmation}>
+        {t('tr.' + data.status)}
+      </p>
       {rate && (
         <strong>
           1 USD = {displayDecimal(rate.rateToUah, i18n.resolvedLanguage)} UAH

@@ -21,6 +21,6 @@ The protected routes are `/annual-summaries`, `/annual-summaries/new` and `/annu
 
 Verified on 2026-12-11. All 86 web unit/component tests, 58 desktop/mobile cases on each of the development server and built preview, 11 real-API browser cases, and 53 targeted API tests passed. The summary history, form and detail passed automated accessibility checks in English, Ukrainian and Russian, including a 320-pixel viewport.
 
-## Next stage
+## Related screens and acceptance
 
-The [performance methodology](../../zi-app-api/docs/performance/portfolio-performance.md) contains the worked return example and market-data assessment. Daily security closes and benchmark levels now have a backend store. The performance cash API stores net dividend credits separately from the sales reporting workflow. See the [performance screens](performance-ui.md) for the cash editor, daily valuations and synthetic comparison.
+The [performance methodology](../../zi-app-api/docs/performance/portfolio-performance.md) contains the worked return example and market-data assessment. Daily security closes and benchmark levels now have a backend store. The performance cash API stores net dividend credits separately from the sales reporting workflow. See the [performance screens](performance-ui.md) for the cash editor, daily valuations and synthetic comparison. The [release checks](release-checks.md) exercise the path from account creation through a 2025 summary export.

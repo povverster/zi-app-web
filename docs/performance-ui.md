@@ -23,4 +23,4 @@ Run `npm run check`, then `npm run test:e2e` on development and again with `PLAY
 
 With Docker and the sibling API checkout, run `npm run test:api:real`. The harness seeds synthetic closes in disposable PostgreSQL. The real spec creates trades, a split and cash movements. After reload, February 6 shows USD 1,122.10 (123.10 cash plus 999 securities), 11.1% portfolio return, 7.1% index return and a 4 percentage point difference. It checks archive and owner isolation. See the [worked calculation](../../zi-app-api/docs/performance/portfolio-performance.md).
 
-Next, review responsive layouts and keyboard navigation across the app and exercise the full account-to-report journey before production packaging. No production feed or deployment is part of this screen.
+The [release checks](release-checks.md) cover navigation, keyboard access, reflow and account-to-report testing. Production packaging is the next stage. The price feed remains synthetic.

@@ -104,6 +104,8 @@ test('keyboard skip link, route focus and unknown routes work', async ({
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  if (await menu.isVisible()) await menu.click()
   await page.getByRole('link', { name: 'Connection', exact: true }).click()
   await expect(page.getByRole('main')).toBeFocused()
   await page.goto('/not-built')

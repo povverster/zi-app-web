@@ -10,7 +10,7 @@ export function ApiRead<T>({
   parse,
   children,
   errorKey = portfolioError,
-  loadingKey = 'pf.loading',
+  loadingKey = 'tr.loading',
 }: {
   errorKey?: (error: unknown) => string
   loadingKey?: string

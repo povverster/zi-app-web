@@ -138,6 +138,10 @@ test('validation, pending writes, CSRF rename, conflict and expired session', as
   await page.getByLabel('Portfolio name').fill('  ')
   await page.getByRole('button', { name: 'Save name' }).click()
   await expect(page.getByRole('alert')).toContainText('up to 200')
+  await expect(page.getByLabel('Portfolio name')).toBeFocused()
+  await expect(page.getByLabel('Portfolio name')).toHaveAccessibleDescription(
+    /up to 200/,
+  )
   expect(writes).toBe(0)
   await page.getByLabel('Portfolio name').fill(' Existing ')
   await page.getByRole('button', { name: 'Save name' }).click()

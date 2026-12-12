@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
@@ -49,10 +49,15 @@ function SettingsForm({
     dividendIncomePercent: current?.dividendIncomePercent ?? '',
   })
   const [attempted, setAttempted] = useState(false)
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setAttempted(true)
-    if (rateFields.some((f) => !validPercent(values[f]))) return
+    const firstInvalid = rateFields.find((f) => !validPercent(values[f]))
+    if (firstInvalid) {
+      const input = e.currentTarget.elements.namedItem(firstInvalid)
+      if (input instanceof HTMLInputElement) input.focus()
+      return
+    }
     void write.post(
       '/api/tax-settings/' + year,
       values,
@@ -71,6 +76,7 @@ function SettingsForm({
       {rateFields.map((f) => (
         <Field
           key={f}
+          name={f}
           label={'tx.' + f}
           required
           inputMode="decimal"
@@ -78,7 +84,11 @@ function SettingsForm({
           value={displayDecimal(values[f], i18n.resolvedLanguage)}
           disabled={write.busy}
           aria-invalid={(attempted && !validPercent(values[f])) || undefined}
-          aria-describedby="rate-help"
+          aria-describedby={
+            attempted && !validPercent(values[f])
+              ? 'rate-error rate-help'
+              : 'rate-help'
+          }
           onChange={(e) =>
             setValues({
               ...values,
@@ -92,7 +102,9 @@ function SettingsForm({
         {t('tx.saveSettings')}
       </Button>
       {attempted && rateFields.some((f) => !validPercent(values[f])) && (
-        <p role="alert">{t('tx.invalidRates')}</p>
+        <p id="rate-error" role="alert">
+          {t('tx.invalidRates')}
+        </p>
       )}
       {write.error && <p role="alert">{t(write.error)}</p>}
     </form>
@@ -152,9 +164,17 @@ function SettingsHistory({
 function SettingsYear({ year }: { year: number }) {
   const { t } = useTranslation(),
     [saved, setSaved] = useState('')
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (saved) confirmation.current?.focus()
+  }, [saved])
   return (
     <>
-      {saved && <p role="status">{t('tx.saved', { year })}</p>}
+      {saved && (
+        <p role="status" ref={confirmation} tabIndex={-1}>
+          {t('tx.saved', { year })}
+        </p>
+      )}
       <ApiRead
         key={year + saved}
         path={settingsPath(year, 1)}

@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Added desktop and narrow mobile browser journeys from super-admin provisioning through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
+
 - Added the English, Ukrainian and Russian portfolio cash editor, interactive daily valuation and return charts, and S&P 500 comparison and cash tables. Missing data breaks the lines. Concurrent edits can be reviewed before discarding a draft.
 
 - Documented the performance API response, including independent portfolio and benchmark dates, missing observations and synthetic data labeling.
@@ -67,6 +69,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
   development milestones, and changelog maintenance rules.
 
 ### Changed
+
+- Compact navigation with keyboard controls now leaves more room for portfolio screens on phones. Tablet layouts and long account names reflow. Full-precision figures stay together in locally scrollable tables with translated instructions.
+- Keyboard focus follows account creation, instrument selection, exchange-rate resolution, tax settings and draft configuration. Invalid portfolio names, trade fields and rates point to their errors.
 
 - Updated all three repository handoffs: portfolio management UI is the next
   bounded stage. Existing configured-tax rules, sample files and database are unchanged.

@@ -10,13 +10,22 @@ export async function signIn(page: Page, email = adminEmail) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL('/')
 }
+export async function followNavigation(page: Page, name: string) {
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  if (await menu.isVisible()) await menu.click()
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name, exact: true })
+    .click()
+}
+
 export async function createAccount(
   page: Page,
   language = 'en',
   role = 'User',
 ) {
   const email = randomUUID() + '@ziapp-ui.test'
-  await page.goto('/admin/accounts')
+  await followNavigation(page, 'Create account')
   await page.getByLabel('Display name').fill('Acceptance Investor')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)

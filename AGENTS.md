@@ -191,8 +191,8 @@ The [sample audit](../zi-app-api/docs/domain/spreadsheet-sample-audit.md) record
 read-only examples and the user's BXMT correction to 18.08 USD. Personal source
 workbooks are not frontend fixtures or CI dependencies.
 
-Statistics endpoints remain pending. Coordinate their contracts with the API repo;
-make development fixtures explicit and do not present mock data as persisted data.
+The [portfolio performance screen](docs/performance-ui.md) uses the owner-scoped
+cash and valuation APIs. Retain the synthetic price warning until a live source is approved.
 
 ## Development progress
 
@@ -267,6 +267,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Year-specific settings, immutable configured tax reports, change comparisons and exports.
 - [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
 - [x] Portfolio performance and synthetic S&P 500 comparison.
+- [x] Responsive navigation, accessible amount tables, validation focus and account-to-report acceptance.
 - [ ] Production web Dockerfile and same-origin TLS deployment.
 
 ## Remaining development steps
@@ -294,13 +295,15 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
    - [x] Localized cash editor, charts and tables. The real browser example returns 11.1% versus 7.1%. Live market data remains pending source selection and rights.
 8. [ ] Release preparation.
-   - [ ] Next, review accessibility and responsive layouts and test the full account-to-report flow in the browser.
-   - [ ] Then add a production Dockerfile and integrate with infra's TLS/proxy/deployment setup.
+   - [x] [Accessibility, responsive layouts and full account-to-report browser checks](docs/release-checks.md). Keep the isolated real suite alongside stub coverage. Automated checks still need manual screen reader and device review.
+   - [ ] Next, add the production web Dockerfile and test the built image in isolation. Coordinate same-origin API routing, TLS and deployment with the infra checkout. Keep local Vite and the existing database-only Compose workflow available.
 
 Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+Release preparation verified locally on 2026-12-12. `npm run check` passed with 90 unit/component tests. Development and built preview each passed all 68 stub browser cases and all 14 real API cases with disposable PostgreSQL. Run both suites again with `PLAYWRIGHT_PREVIEW=1` after the build. Keep the checkout unchanged during the dev run to avoid Vite reloads. See [release checks](docs/release-checks.md) for test inputs, ports and remaining manual checks. No deployment or development database change.
 
 On 2026-12-12, npm run check passed including 90 unit/component tests. All 64 browser cases passed on both development and production preview. All 12 real API browser cases passed with an isolated PostgreSQL container, including the [performance example](docs/performance-ui.md). No changes to the development database.
 
