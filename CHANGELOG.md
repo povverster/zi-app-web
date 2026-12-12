@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Documented the performance API response, including independent portfolio and benchmark dates, missing observations and synthetic data labeling.
+
 - Documented the performance cash API, including decimal-string amounts, separate flow and dividend coverage, and revision handling for a future cash editor.
 
 - Documented the backend daily-close lookup and the remaining inputs for portfolio comparison screens.
