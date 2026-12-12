@@ -1,0 +1,253 @@
+.performance h2 {
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.performance h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin-top: 1.6rem;
+}
+.performance .perf-note,
+.perf-warning,
+.perf-metrics dt {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #4d625b;
+}
+.performance .perf-warning {
+  background: #fff3d9;
+  color: #744609;
+  border-radius: 9px;
+  padding: 10px 14px;
+  margin-block: 14px;
+}
+.perf-dates,
+.perf-inputs,
+.perf-time {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.perf-dates {
+  margin: 20px 0;
+}
+.perf-dates .field {
+  margin: 0;
+}
+.performance .field {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.performance .field input,
+.performance .field select {
+  font-weight: 400;
+}
+.perf-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--color-canvas);
+  border-radius: 12px;
+  padding: 4px;
+}
+.perf-switch button {
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.perf-switch button[aria-pressed='true'] {
+  color: white;
+  background: var(--color-forest);
+}
+.perf-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 18px;
+}
+.perf-metrics dd {
+  font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.perf-swatch {
+  display: inline-block;
+  width: 18px;
+  border-top: 3px solid #126450;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.perf-swatch.series-1 {
+  border-top: 3px dashed #995308;
+}
+.perf-plot {
+  padding: 8px 6px 0 0;
+  position: relative;
+}
+.perf-lines {
+  position: relative;
+  margin: 12px 0 0 76px;
+  height: clamp(190px, 24vw, 300px);
+}
+.perf-lines svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.perf-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-line);
+}
+.perf-grid span {
+  width: 72px;
+  position: absolute;
+  right: calc(100% + 5px);
+  transform: translateY(-50%);
+  text-align: right;
+}
+.perf-cursor,
+.perf-dot {
+  position: absolute;
+  pointer-events: none;
+}
+.perf-cursor {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #79948b;
+}
+.perf-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+}
+.perf-grid,
+.perf-axis {
+  font-size: 12px;
+  color: #52635d;
+}
+.perf-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0 76px;
+}
+.perf-plot input {
+  accent-color: var(--color-forest);
+  width: calc(100% - 68px);
+  margin: 6px 0 0 68px;
+  min-height: 26px;
+}
+.perf-scroll {
+  overflow: auto;
+  margin-block: 18px;
+  max-width: 100%;
+}
+.perf-scroll table {
+  width: 100%;
+  font-size: 0.85rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.perf-scroll caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.perf-scroll :is(th, td) {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--color-line);
+  min-width: 100px;
+}
+.perf-scroll thead {
+  background: #f1f5ef;
+  color: #3c584e;
+}
+.perf-scroll th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.perf-scroll td:last-child {
+  min-width: 145px;
+}
+.perf-scroll button {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.perf-scroll tr[aria-current='true'] {
+  background: #e3f2e9;
+}
+.perf-editor,
+.perf-row {
+  min-width: 0;
+}
+.perf-inputs {
+  margin-bottom: 18px;
+}
+.perf-inputs .field {
+  flex: 1 1 145px;
+  min-width: 0;
+  margin: 0;
+}
+.perf-time {
+  flex: 2 1 330px;
+}
+.perf-time legend,
+.perf-row legend {
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.perf-row {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  margin: 18px 0;
+  padding: 12px;
+}
+.performance summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+}
+@media (max-width: 650px) {
+  .perf-metrics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .perf-metrics div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .perf-dates .field {
+    flex: 1 1 135px;
+    min-width: 0;
+  }
+  .perf-dates button {
+    width: 100%;
+  }
+  .perf-switch button {
+    flex: auto;
+  }
+  .perf-time {
+    gap: 8px;
+  }
+  .perf-time .field {
+    flex-basis: 150px;
+  }
+}

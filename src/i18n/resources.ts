@@ -1,3 +1,4 @@
+import { performanceResources } from './performance-resources'
 import { holdingsResources } from './holdings-resources'
 import { reportResources } from './report-resources'
 import { taxResources } from './tax-resources'
@@ -282,6 +283,7 @@ export const resources = {
       ...reportResources.en,
       ...taxResources.en,
       ...annualResources.en,
+      ...performanceResources.en,
     },
   },
   uk: {
@@ -294,6 +296,7 @@ export const resources = {
       ...reportResources.uk,
       ...taxResources.uk,
       ...annualResources.uk,
+      ...performanceResources.uk,
     },
   },
   ru: {
@@ -306,6 +309,7 @@ export const resources = {
       ...reportResources.ru,
       ...taxResources.ru,
       ...annualResources.ru,
+      ...performanceResources.ru,
     },
   },
 }

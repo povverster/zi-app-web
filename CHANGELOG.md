@@ -11,6 +11,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Added the English, Ukrainian and Russian portfolio cash editor, interactive daily valuation and return charts, and S&P 500 comparison and cash tables. Missing data breaks the lines. Concurrent edits can be reviewed before discarding a draft.
+
 - Documented the performance API response, including independent portfolio and benchmark dates, missing observations and synthetic data labeling.
 
 - Documented the performance cash API, including decimal-string amounts, separate flow and dividend coverage, and revision handling for a future cash editor.
