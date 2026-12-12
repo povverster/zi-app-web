@@ -1,5 +1,7 @@
 # ZiApp Web
 
+**Making a change?** Follow the [Web CI and staging guide](docs/ci-cd.md). Use a new branch and a pull request into `main`. After review and merge, a successful build publishes the tested image. Automatic delivery to the Ubuntu test site stays off until [staging setup](https://github.com/povverster/zi-app-infra/blob/main/docs/02-ubuntu-staging.md) is complete. Production is separate.
+
 A multilingual investment workspace built with React and TypeScript. The frontend
 includes a responsive overview, English/Ukrainian/Russian selection, login,
 session restoration, logout, super-admin account creation and a read-only
@@ -71,7 +73,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 Edit `API_PROXY_TARGET` in that ignored file and restart Vite. It must be an HTTP(S)
 origin without credentials, path, query or fragment. Keep certificate validation
 enabled when using HTTPS. All `VITE_*` values would be public in a browser bundle:
-never put secrets there. No production reverse proxy or deployment is included.
+never put secrets there. The packaged staging site uses Caddy for routing.
 
 The request helper preserves decimal strings, uses same-origin HTTP-only cookies
 and fetches fresh CSRF tokens before mutations. It does not automatically replay
@@ -122,7 +124,7 @@ and real Vite proxy forwarding to the isolated stub. Login and provisioning are
 checked in all three locales, with role protection and expired/failed-write states.
 These tests alone do not prove the real API's Identity/CSRF flow.
 Screenshots/traces are ignored under `test-results` and `playwright-report`.
-CI runs checks and browser tests; no deployment or database migration occurs.
+The browser job uses only the stub. Image publication and optional staging run separately after merge.
 
 ### Real API and account-to-report acceptance
 
