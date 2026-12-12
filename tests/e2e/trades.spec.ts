@@ -238,9 +238,16 @@ test('catalog search and pagination preserve exact form input through validation
   await page.getByLabel('Unit price (USD)').fill('25.250000000001')
   await page.getByRole('button', { name: 'Save trade' }).click()
   await expect(page.getByRole('alert')).toContainText('explicit offset')
+  await expect(
+    page.getByLabel('Broker timestamp', { exact: true }),
+  ).toBeFocused()
+  await expect(
+    page.getByLabel('Broker timestamp', { exact: true }),
+  ).toHaveAccessibleDescription(/explicit offset/)
   await page.getByLabel('Broker timestamp', { exact: true }).fill(original)
   await page.getByRole('button', { name: 'Save trade' }).click()
   await expect(page.getByRole('alert')).toContainText('12 decimal places')
+  await expect(page.getByLabel('Quantity', { exact: true })).toBeFocused()
   await page
     .getByLabel('Quantity', { exact: true })
     .fill('9007199254740993.000000000001')

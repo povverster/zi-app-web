@@ -19,6 +19,10 @@ export function AccountsPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [created, setCreated] = useState<Account | null>(null)
+  const success = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (created) success.current?.focus()
+  }, [created])
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -27,6 +31,9 @@ export function AccountsPage() {
     setError('')
     setCreated(null)
     if (!name.trim() || !email.trim()) {
+      document
+        .getElementById(name.trim() ? 'account-email' : 'account-name')
+        ?.focus()
       setError('accounts.required')
       return
     }
@@ -37,6 +44,7 @@ export function AccountsPage() {
       !/[0-9]/.test(password) ||
       !/[^a-zA-Z0-9]/.test(password)
     ) {
+      document.getElementById('account-password')?.focus()
       setError('accounts.passwordRules')
       return
     }
@@ -85,7 +93,12 @@ export function AccountsPage() {
         <p className="intro-copy">{t('accounts.subtitle')}</p>
       </div>
       {created && (
-        <section className="success-panel" role="status">
+        <section
+          className="success-panel"
+          role="status"
+          tabIndex={-1}
+          ref={success}
+        >
           <h2>{t('accounts.created')}</h2>
           <p>
             {created.displayName} — {created.email}
@@ -135,12 +148,16 @@ export function AccountsPage() {
             <label htmlFor="account-password">{t('auth.password')}</label>
             <input
               id="account-password"
+              aria-invalid={error === 'accounts.passwordRules' || undefined}
               type="password"
               required
               minLength={12}
               maxLength={256}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value)
+                if (error === 'accounts.passwordRules') setError('')
+              }}
               autoComplete="new-password"
               aria-describedby="password-rules"
             />

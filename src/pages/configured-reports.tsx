@@ -12,6 +12,7 @@ import {
 import { isPortfolioId, pageSize, readPortfolio } from '../api/portfolios'
 import { displayDecimal } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { AmountTable } from '../components/ledger-money'
 import { ReportDownload } from '../components/report-download'
 import { ReportYear } from '../components/report-year'
 import { Button } from '../components/ui/button'
@@ -130,8 +131,7 @@ function TaxDetail({
       <section className="portfolio-panel">
         <h2>{r.portfolioName}</h2>
         <p>{t('tx.scope')}</p>
-        <table className="ledger-money tax-amounts">
-          <caption>{t('tx.totals')}</caption>
+        <AmountTable caption={t('tx.totals')} tax>
           <thead>
             <tr>
               <th scope="col">{t('hs.amount')}</th>
@@ -154,7 +154,7 @@ function TaxDetail({
               </tr>
             ))}
           </tbody>
-        </table>
+        </AmountTable>
         <ReportDownload
           path={path}
           id={r.id}

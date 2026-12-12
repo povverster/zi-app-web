@@ -78,6 +78,9 @@ test('non-admin cannot reach the create-account form', async ({ page }) => {
     page.getByRole('heading', { name: 'Access restricted' }),
   ).toBeVisible()
   await expect(page.getByRole('form')).toHaveCount(0)
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  if (await menu.isVisible()) await menu.click()
+  await expect(page.getByRole('navigation')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Create account' })).toHaveCount(
     0,
   )

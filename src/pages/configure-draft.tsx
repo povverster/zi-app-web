@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import type { Draft } from '../api/reports'
@@ -114,12 +114,15 @@ function ChooseRevision({
 }
 export function ConfigureDraft({ draft }: { draft: Draft }) {
   const { t } = useTranslation()
+  const heading = useRef<HTMLHeadingElement>(null)
   const [open, setOpen] = useState(false),
     [page, setPage] = useState(1)
   const path = settingsPath(draft.taxYear, page)
   return (
     <>
-      <h2>{t('tx.title')}</h2>
+      <h2 tabIndex={-1} ref={heading}>
+        {t('tx.title')}
+      </h2>
       {open ? (
         <ApiRead
           key={path}
@@ -137,7 +140,14 @@ export function ConfigureDraft({ draft }: { draft: Draft }) {
           }
         </ApiRead>
       ) : (
-        <Button onClick={() => setOpen(true)}>{t('tx.prepare')}</Button>
+        <Button
+          onClick={() => {
+            setOpen(true)
+            heading.current?.focus()
+          }}
+        >
+          {t('tx.prepare')}
+        </Button>
       )}
     </>
   )

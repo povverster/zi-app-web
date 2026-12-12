@@ -5,6 +5,8 @@ includes a responsive overview, English/Ukrainian/Russian selection, login,
 session restoration, logout, super-admin account creation and a read-only
 API/database connection check.
 
+On screens up to 760 CSS pixels wide, use **Menu** to open navigation. Escape closes it and returns keyboard focus to the button. When a financial table is wider than its card, swipe within it or focus it and use the arrow keys to see all columns.
+
 After signing in, open **Portfolios → Create portfolio**, enter a name and save.
 The detail page shows currency, creation date and status. Rename, archive and
 restore are available there. Select **Include archived portfolios** to find an
@@ -12,7 +14,7 @@ archived portfolio. Its records and name are preserved.
 
 Open **Trade history** on a portfolio to record a buy or sell, correct a trade, or resolve its USD/UAH exchange rate. See the [trading guide](docs/trading-ui.md).
 
-Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in the sidebar for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
+Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in navigation for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
 
 Open **Annual portfolio reports** on a portfolio to save a [yearly FIFO draft](docs/annual-report-ui.md). Under **Tax settings**, save the rates for that year. Open a draft and select **Calculate tax from this draft** to save amounts payable and the signed loss for declaration preparation. [Tax report guide](docs/configured-tax-ui.md)
 
@@ -91,7 +93,7 @@ the session ended. See [authentication decisions](docs/authentication-ui.md).
 | `npm run check`                           | Typecheck, lint, formatting, tests and build                |
 | `npm run preview`                         | Locally serve the built assets on port 4173                 |
 | `npm run test:e2e`                        | Desktop/mobile Chromium browser tests                       |
-| `npm run test:api:real`                   | Real API authentication and portfolios with a disposable DB |
+| `npm run test:api:real`                   | Real API account-to-report tests with a disposable database |
 
 Install the test browser once, then run checks:
 
@@ -122,7 +124,7 @@ These tests alone do not prove the real API's Identity/CSRF flow.
 Screenshots/traces are ignored under `test-results` and `playwright-report`.
 CI runs checks and browser tests; no deployment or database migration occurs.
 
-### Actual API authentication and portfolio acceptance
+### Real API and account-to-report acceptance
 
 With Docker Desktop running, the sibling `zi-app-api` checkout and its pinned
 .NET SDK available, run:
@@ -136,7 +138,7 @@ container on a random loopback port, applies migrations and provisions generated
 test accounts **only there**. It starts a temporary API on **5511** and Vite on
 **4174**, refusing occupied ports. Neither the personal DB on 5432 nor the API on
 5050 is reused. It removes its own test container and anonymous volumes afterward.
-The runner seeds two synthetic USD/UAH rate dates in that disposable container for the holdings and splits browser test. There are no source-workbook dependencies. The first run may download the test image.
+The runner seeds two synthetic USD/UAH rate dates, a catalog instrument and synthetic performance closes in that disposable container. There are no source-workbook dependencies. The first run may download the test image.
 
 The suite includes a two-account portfolio lifecycle test for persistence, name
 conflicts, reversible archive and super-admin owner isolation. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
@@ -145,7 +147,7 @@ CSRF, wrong credentials, inactive/locked accounts, regular-user denial, super-ad
 provisioning, duplicate email, language mapping, simulated cookie expiry and
 cross-tab sign-out. Test credentials are generated at runtime; no saved auth state
 or real-auth network traces are retained. See [test isolation and cleanup](docs/authentication-ui.md).
-This opt-in suite is not yet part of remote CI.
+This opt-in suite is separate from remote CI. It also covers a desktop gain and a mobile loss from account creation to saved FIFO, configured tax and annual preparation reports. Run `npm run check` first, then set `PLAYWRIGHT_PREVIEW=1` for a second pass against the built frontend. See [release checks](docs/release-checks.md) for commands, expected results and manual review.
 
 ## Structure and dependencies
 

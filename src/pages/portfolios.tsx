@@ -80,6 +80,7 @@ function NameForm({
         event.preventDefault()
         if (!name.trim() || name.length > 200) {
           setInvalid(true)
+          event.currentTarget.querySelector('input')?.focus()
           return
         }
         onSave(name.trim())
@@ -94,13 +95,18 @@ function NameForm({
           value={name}
           disabled={busy}
           aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? 'name-error' : undefined}
           onChange={(event) => {
             setName(event.target.value)
             setInvalid(false)
           }}
         />
       </div>
-      {invalid && <p role="alert">{t('pf.invalid')}</p>}
+      {invalid && (
+        <p id="name-error" role="alert">
+          {t('pf.invalid')}
+        </p>
+      )}
       <div className="portfolio-actions">
         <Button type="submit" disabled={busy}>
           {t(busy ? 'pf.busy' : action)}
@@ -160,7 +166,12 @@ export function PortfoliosPage() {
           />
           {t('pf.include')}
         </label>
-        <PortfolioRead key={path} path={path} parse={readPortfolioPage}>
+        <PortfolioRead
+          loadingKey="pf.loading"
+          key={path}
+          path={path}
+          parse={readPortfolioPage}
+        >
           {(data) => {
             const pages = Math.max(1, Math.ceil(data.totalCount / pageSize))
             return (
@@ -258,7 +269,12 @@ export function PortfolioDetailPage() {
     <section className="page portfolio-page">
       <AllPortfolios />
       {isPortfolioId(id) ? (
-        <PortfolioRead key={id} path={path} parse={readPortfolio}>
+        <PortfolioRead
+          loadingKey="pf.loading"
+          key={id}
+          path={path}
+          parse={readPortfolio}
+        >
           {(row) => <PortfolioEditor initial={row} />}
         </PortfolioRead>
       ) : (

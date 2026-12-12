@@ -1,10 +1,19 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   Activity,
   ArrowUpRight,
   ChartNoAxesCombined,
   FileText,
   LayoutDashboard,
+  Menu,
+  X,
   LockKeyhole,
   Wallet,
   UserPlus,
@@ -52,6 +61,62 @@ const ConfiguredReportsPage = lazy(() =>
 
 const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
 
+function WorkspaceMenu({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  return (
+    <div
+      className="workspace-menu"
+      onKeyDown={(event) => {
+        if (
+          open &&
+          event.key === 'Escape' &&
+          toggle.current?.getClientRects().length
+        ) {
+          setOpen(false)
+          toggle.current.focus()
+        }
+      }}
+    >
+      <button
+        type="button"
+        ref={toggle}
+        className="menu-toggle"
+        aria-expanded={open}
+        aria-controls="workspace-links"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? (
+          <X size={18} aria-hidden="true" />
+        ) : (
+          <Menu size={18} aria-hidden="true" />
+        )}
+        {t('nav.menu')}
+      </button>
+      <nav
+        id="workspace-links"
+        aria-label={t('nav.label')}
+        onClick={(event) => {
+          if (
+            open &&
+            event.target instanceof Element &&
+            event.target.closest('a') &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey
+          ) {
+            setOpen(false)
+            document.getElementById('main-content')?.focus()
+          }
+        }}
+      >
+        {children}
+      </nav>
+    </div>
+  )
+}
+
 function Layout() {
   const { t } = useTranslation()
   const { account, busy, store } = useAuth()
@@ -95,8 +160,10 @@ function Layout() {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
   useEffect(() => {
-    if (previousPath.current !== pathname)
+    if (previousPath.current !== pathname) {
+      document.documentElement.scrollTop = 0
       document.getElementById('main-content')?.focus()
+    }
     previousPath.current = pathname
   }, [pathname])
   return (
@@ -116,7 +183,7 @@ function Layout() {
             <small>{t('brand.subtitle')}</small>
           </span>
         </NavLink>
-        <nav aria-label={t('nav.label')}>
+        <WorkspaceMenu key={pathname}>
           <p className="nav-caption">{t('nav.workspace')}</p>
           <NavLink to="/" end className="nav-item">
             <LayoutDashboard size={19} aria-hidden="true" />
@@ -156,7 +223,7 @@ function Layout() {
               {t('accounts.nav')}
             </NavLink>
           )}
-        </nav>
+        </WorkspaceMenu>
         <div className="sidebar-note">
           <LockKeyhole size={20} aria-hidden="true" />
           <strong>{t('nav.note')}</strong>

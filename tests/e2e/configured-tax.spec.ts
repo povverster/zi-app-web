@@ -124,10 +124,16 @@ test('year-specific rates accept localized decimals and reject invalid percentag
   await rate.fill('100,0001')
   await page.getByRole('button', { name: t['tx.saveSettings'] }).click()
   await expect(page.getByRole('alert')).toHaveText(t['tx.invalidRates'])
+  await expect(rate).toBeFocused()
+  await expect(rate).toHaveAccessibleDescription(
+    t['tx.invalidRates'] + ' ' + t['tx.rateHelp'],
+  )
   expect(bodies).toHaveLength(0)
   await rate.fill('0,0001')
   await page.getByRole('button', { name: t['tx.saveSettings'] }).click()
-  await expect(page.getByRole('status')).toContainText('2025')
+  await expect(
+    page.getByRole('status').filter({ hasText: '2025' }),
+  ).toBeVisible()
   expect(bodies).toEqual([
     {
       investmentIncomePercent: '0.0001',

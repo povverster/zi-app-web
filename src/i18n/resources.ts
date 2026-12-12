@@ -9,6 +9,7 @@ import { portfolioResources } from './portfolio-resources'
 const en = {
   'brand.subtitle': 'Investment workspace',
   'nav.label': 'Main navigation',
+  'nav.menu': 'Menu',
   'nav.workspace': 'WORKSPACE',
   'nav.overview': 'Overview',
   'nav.system': 'Connection',
@@ -22,6 +23,8 @@ const en = {
     'A private place for your investments, built on clear records.',
   'common.language': 'Language',
   'common.skip': 'Skip to content',
+  'common.scrollTable':
+    'Scroll sideways or use the arrow keys to see all columns.',
   'common.preview': 'Development preview',
 
   'common.back': 'Back to overview',
@@ -98,6 +101,7 @@ type Translation = Record<TranslationKey, string>
 const uk: Translation = {
   'brand.subtitle': 'Інвестиційний простір',
   'nav.label': 'Головна навігація',
+  'nav.menu': 'Меню',
   'nav.workspace': 'РОБОЧИЙ ПРОСТІР',
   'nav.overview': 'Огляд',
   'nav.system': 'З’єднання',
@@ -111,6 +115,8 @@ const uk: Translation = {
     'Приватний простір для інвестицій на основі прозорого обліку.',
   'common.language': 'Мова',
   'common.skip': 'Перейти до вмісту',
+  'common.scrollTable':
+    'Прокрутіть таблицю вбік або скористайтеся клавішами зі стрілками, щоб побачити всі стовпці.',
   'common.preview': 'Версія в розробці',
 
   'common.back': 'Повернутися до огляду',
@@ -186,6 +192,7 @@ const uk: Translation = {
 const ru: Translation = {
   'brand.subtitle': 'Инвестиционное пространство',
   'nav.label': 'Основная навигация',
+  'nav.menu': 'Меню',
   'nav.workspace': 'РАБОЧЕЕ ПРОСТРАНСТВО',
   'nav.overview': 'Обзор',
   'nav.system': 'Соединение',
@@ -199,6 +206,8 @@ const ru: Translation = {
     'Личное пространство для инвестиций на основе прозрачного учёта.',
   'common.language': 'Язык',
   'common.skip': 'Перейти к содержимому',
+  'common.scrollTable':
+    'Прокрутите таблицу в сторону или используйте клавиши со стрелками, чтобы увидеть все столбцы.',
   'common.preview': 'Версия в разработке',
 
   'common.back': 'Вернуться к обзору',
