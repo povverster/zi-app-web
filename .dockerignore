@@ -1,0 +1,16 @@
+**
+!.npmrc
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!public/
+!public/**
+!src/
+!src/**
+!Caddyfile
+**/.env*
+**/*.local
+**/*.pem
+**/*.key

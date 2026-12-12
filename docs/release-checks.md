@@ -41,4 +41,4 @@ The loss stays signed. The annual preparation subtotal comes from the selected F
 
 Before publishing, repeat keyboard-only use with a screen reader, at browser zoom and on actual touch devices. Check that validation descriptions, selected portfolio, table headers, signs, decimals and save confirmations are announced in context. Test other supported browser engines and the packaged app through the same-origin proxy. Automated Chromium checks alone cannot establish accessibility conformance.
 
-Next, build a production web image and test it locally with the [infrastructure plan](../../zi-app-infra/AGENTS.md). Keep the real browser suite isolated from any deployed databases.
+The [web image and staging guide](ci-cd.md) covers isolated image checks and the packaged HTTPS rehearsal. On the first Ubuntu deployment, repeat the manual scenario through the staging URL using only fictional data. Keep the automated real browser suite isolated from all deployed databases.
