@@ -118,4 +118,6 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- CI now publishes the tested container archive and its build provenance together. It verifies the tagged image in GitHub Container Registry before recording a staging release.
+
 - Fixed intermittent Docker image check failures when a connection resets or returns an empty response while the web server starts.
