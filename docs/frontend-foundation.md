@@ -10,7 +10,8 @@ No database migration, sample-workbook edit, commit or deployment is part of thi
 
 ## Decisions
 
-- Node 22.23.2 / npm 10.9.8, exact dependency versions, one npm lock file.
+- The original build used Node.js 22.23.2 and npm 10.9.8 with exact dependency versions and one lock file.
+  See the [current setup guide](../README.md#start-locally) for the supported versions.
   React 19 / Vite 8 / TypeScript 6.0.3; TypeScript 7 does not satisfy the installed
   typescript-eslint peer range. Upgrade the compiler/linter together later.
 - React Router declarative routes: `/`, `/connection` and translated not-found.

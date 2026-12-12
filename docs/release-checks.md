@@ -2,7 +2,7 @@
 
 ## Reproduce locally
 
-Use Node 22.23.2, npm 10.9.8 and the committed lock file. From the web repository, start in a fresh PowerShell session with `PLAYWRIGHT_PREVIEW` unset. Stop if a command fails.
+Use [Node.js 26.15.0 with npm 12.2.3](../README.md#start-locally) and the committed lock file. From the web repository, start in a fresh PowerShell session with `PLAYWRIGHT_PREVIEW` unset. Stop if a command fails.
 
 ```powershell
 npm ci
@@ -17,7 +17,7 @@ Remove-Item Env:PLAYWRIGHT_PREVIEW
 ```
 
 - The stub suite uses loopback ports 4173 and 5510. It runs in web CI with both Vite development and preview. The preview uses the current `dist`, so rebuild after code changes.
-- The opt-in real suite needs Docker, the sibling [API checkout](../../zi-app-api/README.md), its .NET 10 SDK and EF tool, and free ports 4174 and 5511. Each run creates a fresh PostgreSQL container on a random loopback port. The runner applies migrations, seeds synthetic reference data and generates temporary credentials. It removes its own container and volumes on exit. See [test isolation](authentication-ui.md).
+- The opt-in real suite needs Docker, the sibling [API checkout](../../zi-app-api/README.md), its .NET 11 SDK and EF tool, and free ports 4174 and 5511. Each run creates a fresh PostgreSQL container on a random loopback port. The runner applies migrations, seeds synthetic reference data and generates temporary credentials. It removes its own container and volumes on exit. See [test isolation](authentication-ui.md).
 - Use the runner for real checks. Keep traces and video off. Never supply personal credentials, broker records, a development database or a production URL. Preview serves built static files locally through Vite. Production image, proxy and TLS acceptance are separate.
 
 ## Account-to-report scenarios

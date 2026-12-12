@@ -74,7 +74,11 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- Pinned the checkout, Node.js setup and artifact upload actions to releases that run on Node.js 24. The web build still uses Node.js 22.23.2 and npm 10.9.8.
+- Upgraded the web toolchain to Node.js 26.15.0 LTS and npm 12.2.3. Run `npm ci` after switching. Updated React and React DOM to 19.3.1, React Router to 8.5.4, translation libraries, Tailwind, Vite, Playwright and Caddy. The React runtime now has its own cacheable bundle.
+- Updated real browser tests for .NET 11 and PostgreSQL 19. Updated dependencies resolved the previously reported npm audit findings.
+- The home link now exposes its visible translated text to assistive technologies.
+- Added weekly Dependabot proposals for npm, Docker and GitHub Actions.
+- Pinned the checkout, Node.js setup and artifact upload actions to releases that run on Node.js 24.
 
 - Compact navigation with keyboard controls now leaves more room for portfolio screens on phones. Tablet layouts and long account names reflow. Full-precision figures stay together in locally scrollable tables with translated instructions.
 - Keyboard focus follows account creation, instrument selection, exchange-rate resolution, tax settings and draft configuration. Invalid portfolio names, trade fields and rates point to their errors.
