@@ -74,6 +74,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Pinned the checkout, Node.js setup and artifact upload actions to releases that run on Node.js 24. The web build still uses Node.js 22.23.2 and npm 10.9.8.
+
 - Compact navigation with keyboard controls now leaves more room for portfolio screens on phones. Tablet layouts and long account names reflow. Full-precision figures stay together in locally scrollable tables with translated instructions.
 - Keyboard focus follows account creation, instrument selection, exchange-rate resolution, tax settings and draft configuration. Invalid portfolio names, trade fields and rates point to their errors.
 
