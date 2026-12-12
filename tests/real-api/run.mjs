@@ -94,7 +94,7 @@ try {
     'POSTGRES_USER=ziapp_test',
     '--env',
     'POSTGRES_PASSWORD=' + dbPassword,
-    'postgres:18.6-alpine',
+    'postgres:19.0-alpine',
   ])
   const port = command('docker', ['port', containerId, '5432/tcp'])
     .split(':')
@@ -190,7 +190,7 @@ try {
   apiProcess = spawn(
     'dotnet',
     [
-      resolve(api, 'src/ZiApp.Api/bin/Release/net10.0/ZiApp.Api.dll'),
+      resolve(api, 'src/ZiApp.Api/bin/Release/net11.0/ZiApp.Api.dll'),
       '--urls',
       'http://127.0.0.1:5511',
     ],

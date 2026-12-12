@@ -4,7 +4,9 @@
 
 ## Before requesting review
 
-Use Node 22.23.2 and npm 10.9.8. In PowerShell, from this repository's root, run the commands in order. Stop and resolve the first failure. Leave ports 4173 and 5510 free.
+Follow the [local setup guide](../README.md#start-locally) for Node.js 26.15.0 and npm 12.2.3. Web CI reads [.nvmrc](../.nvmrc) and the [Docker build](../Dockerfile) uses the same Node.js version. The GitHub actions themselves run on Node.js 24. That version is independent of the one used to build and test the app.
+
+In PowerShell, from this repository's root, run the commands in order. Stop and resolve the first failure. Leave ports 4173 and 5510 free.
 
 ```powershell
 npm ci
