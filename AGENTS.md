@@ -1,6 +1,15 @@
 # ZiApp Web: agent guide
 
-## Current handoff for staging, 2026-12-12
+## Public repository handoff, 2026-12-20
+
+- Trade entry and correction tests use invented prices. The README preview uses an isolated demo account with synthetic returns. No changes to the application bundle or API contract.
+- All 90 web tests, the production build and 14 browser cases against a disposable database passed.
+- Use fictional examples throughout. Keep private data, derived figures, machine paths and file hashes out of Git, PRs, logs and screenshots. Never add private records to a blocklist.
+- Check the staged diff and run `python -B scripts/check_public_files.py` before pushing. The check covers common file paths only. Review JSON, text and images manually.
+- Use GitHub noreply attribution. The shared history was rewritten for privacy. Keep older clones offline and start from the current main branch. [Contributor instructions](https://github.com/povverster/zi-app-deploy/blob/main/docs/08-public-repositories.md).
+- Staging remains off pending VM setup and release verification. Preserve public visibility and protected main rules.
+
+## Staging handoff
 
 - The four checkouts are siblings. [zi-app-db](../zi-app-db/README.md) runs local PostgreSQL. Keep schema and EF migrations in zi-app-api. [zi-app-deploy](../zi-app-deploy/README.md) owns staging and the [backup and recovery guide](../zi-app-deploy/docs/06-backup-and-restore.md). A database-only merge never dispatches staging. Verify the deployment workflow on main before enabling either app's staging switch.
 
@@ -204,7 +213,7 @@ is implemented as of 2026-10-04. Preserve existing one-portfolio drafts.
   accepted loss deductions or client-side tax calculations. See the contract for
   bounds, machine-readable errors and exact confirmation semantics.
 
-Use [synthetic examples](../zi-app-api/docs/domain/spreadsheet-sample-audit.md) for report checks. Never transcribe personal records into UI fixtures.
+Use [synthetic examples](../zi-app-api/docs/domain/synthetic-examples.md) for report checks. Never transcribe personal records into UI fixtures.
 
 The [portfolio performance screen](docs/performance-ui.md) uses the owner-scoped
 cash and valuation APIs. Retain the synthetic price warning until a live source is approved.

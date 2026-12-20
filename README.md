@@ -1,5 +1,15 @@
 # ZiApp Web
 
+[![CI](https://github.com/povverster/zi-app-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/povverster/zi-app-web/actions/workflows/ci.yml)
+
+Track trades, compare portfolio returns and review yearly reports in English, Ukrainian or Russian. The React client uses the [ZiApp API](https://github.com/povverster/zi-app-api) for ownership checks, FIFO calculations and exports.
+
+![ZiApp showing a fictional portfolio and S&P 500 comparison](docs/performance-demo.png)
+
+_The demo account, holdings and benchmark series are synthetic._
+
+**Public repository.** Use synthetic data for examples, tests and screenshots. See [how to keep your data private](https://github.com/povverster/zi-app-deploy/blob/main/docs/08-public-repositories.md) before pushing changes.
+
 **Making a change?** Follow the [Web CI and staging guide](docs/ci-cd.md). Use a new branch and a pull request into `main`. After review and merge, a successful build publishes the tested image. Follow the [CI/CD tutorial](https://github.com/povverster/zi-app-deploy/blob/main/docs/02-ci-cd-setup-step-by-step.md) to configure automatic delivery to the Ubuntu test site. Production is separate.
 
 The `image` check runs in Docker on the CI runner and needs no staging VM. See [local image checks](docs/ci-cd.md#before-requesting-review) to reproduce a failure.

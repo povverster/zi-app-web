@@ -9,6 +9,11 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ## [Unreleased]
 
+### Security
+
+- Trade entry and correction tests use invented prices. The README preview uses an isolated demo account with synthetic returns. No changes to the application bundle or API contract.
+- Added ignore rules and a CI check for common private files. Contributor guidance covers safe examples and fresh clones after the public history cleanup.
+
 ### Added
 
 - Added a pull request template for review steps, test results and related changes across repositories.
