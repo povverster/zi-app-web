@@ -192,6 +192,24 @@ typescript-eslint 8.75 requires TypeScript below 6.1. See the
 [update checklist](https://github.com/povverster/zi-app-deploy/blob/main/docs/05-dependency-updates.md)
 for version checks and the TypeScript 7 upgrade condition.
 
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) proposes weekly npm minor and patch updates.
+Review major upgrades for the following packages manually in a separate PR.
+
+| Package                                       | Compatibility checks                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| TypeScript                                    | Check the supported compiler range in typescript-eslint. Even a minor release can exceed that range. |
+| React, React DOM and both React type packages | Keep React and React DOM at the same version. Check the matching types, Radix and Testing Library.   |
+| ESLint                                        | Check @eslint/js, typescript-eslint and both React lint plugins.                                     |
+| Vite and Vitest                               | Check the React and Tailwind Vite plugins, Vitest's Vite range and jest-dom's Vitest range.          |
+| @types/node                                   | Match the Node.js major in .nvmrc, package.json, Docker and CI.                                      |
+
+Review the affected packages together, update the lockfile with npm and run
+`npm ci`, `npm run check` and `npm run test:e2e`. Resolve peer dependency
+conflicts before merging. Review the ignore rules after upgrading, since
+they apply to future major releases as well.
+
 ## Handoff
 
 Read [AGENTS.md](AGENTS.md) for the roadmap, the [2025 summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.

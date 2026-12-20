@@ -38,7 +38,9 @@ UI tests, the web Dockerfile and Caddy configuration.
 - Keep LF line endings and follow `.editorconfig` and `.gitattributes`.
 - Use Node.js 26.15.0 (`.nvmrc`), npm 12.2.3 and the committed `package-lock.json`.
   Use npm ci; do not create competing lock files. TypeScript 6.0.3 is intentional:
-  typescript-eslint 8.75 requires TypeScript below 6.1. Recheck before moving to 7.
+  typescript-eslint 8.75 requires TypeScript below 6.1. Follow the [major upgrade guide](README.md#dependency-updates)
+  for packages with coordinated versions. Keep Dependabot ignores scoped to
+  individual npm major updates and review them after each manual upgrade.
 - Support English (`en`), Ukrainian (`uk`), and Russian (`ru`) from the first
   real screens. API language values are `English`, `Ukrainian`, and `Russian`;
   map them explicitly. Use translation keys and locale-aware display formatting.
