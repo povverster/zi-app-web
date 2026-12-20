@@ -1,6 +1,6 @@
 # ZiApp Web
 
-**Making a change?** Follow the [Web CI and staging guide](docs/ci-cd.md). Use a new branch and a pull request into `main`. After review and merge, a successful build publishes the tested image. Automatic delivery to the Ubuntu test site stays off until [staging setup](https://github.com/povverster/zi-app-infra/blob/main/docs/02-ubuntu-staging.md) is complete. Production is separate.
+**Making a change?** Follow the [Web CI and staging guide](docs/ci-cd.md). Use a new branch and a pull request into `main`. After review and merge, a successful build publishes the tested image. Follow the [CI/CD tutorial](https://github.com/povverster/zi-app-deploy/blob/main/docs/02-ci-cd-setup-step-by-step.md) to configure automatic delivery to the Ubuntu test site. Production is separate.
 
 The `image` check runs in Docker on the CI runner and needs no staging VM. See [local image checks](docs/ci-cd.md#before-requesting-review) to reproduce a failure.
 
@@ -58,7 +58,7 @@ its checks stay “Not checked” until requested.
 
 For real sign-in:
 
-1. Start PostgreSQL using the [infra guide](../zi-app-infra/README.md).
+1. Start PostgreSQL using the [local database guide](https://github.com/povverster/zi-app-db#readme).
 2. Follow the [API setup](../zi-app-api/README.md), confirming the database target
    before applying pending migrations. From `zi-app-api` run
    `dotnet run --project src/ZiApp.Api --launch-profile http` (port **5050**).
@@ -189,7 +189,7 @@ Playwright and CVA use Apache-2.0, Lucide uses ISC, axe uses MPL-2.0).
 Retain upstream notices when distributing. Exact versions are pinned in
 [package.json](package.json) and the lock file. Use TypeScript 6.0.3 while
 typescript-eslint 8.75 requires TypeScript below 6.1. See the
-[update checklist](https://github.com/povverster/zi-app-infra/blob/main/docs/05-dependency-updates.md)
+[update checklist](https://github.com/povverster/zi-app-deploy/blob/main/docs/05-dependency-updates.md)
 for version checks and the TypeScript 7 upgrade condition.
 
 ## Dependency updates
