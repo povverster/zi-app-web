@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
@@ -99,6 +99,89 @@ describe('authentication screens', () => {
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
   })
+  it.each(languages)(
+    'gives a super administrator only administration links in $code',
+    async ({ code }) => {
+      const t = resources[code].translation
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json(testAdmin)),
+      )
+      renderApp('/', code)
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: t['admin.title'],
+        }),
+      ).toBeVisible()
+      const nav = within(screen.getByRole('navigation'))
+      expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+        t['nav.overview'],
+        t['hs.splits'],
+        t['nav.system'],
+        t['accounts.nav'],
+      ])
+    },
+  )
+  it.each([
+    '/portfolios',
+    '/portfolios/new',
+    '/portfolios/' + testAccount.id,
+    '/portfolios/' + testAccount.id + '/trades',
+    '/portfolios/' + testAccount.id + '/performance',
+    '/portfolios/' + testAccount.id + '/holdings',
+    '/portfolios/' + testAccount.id + '/tax-reports',
+    '/portfolios/' + testAccount.id + '/configured-tax-reports',
+    '/tax-settings',
+    '/annual-summaries',
+  ])('refuses %s for a super administrator', async (path) => {
+    const fetcher = vi.fn(async () => Response.json(testAdmin))
+    vi.stubGlobal('fetch', fetcher)
+    renderApp(path)
+    expect(
+      await screen.findByRole('heading', { name: 'Access restricted' }),
+    ).toBeVisible()
+    expect(
+      screen.getByText(/Super administrators do not have portfolios/),
+    ).toBeVisible()
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+  it.each([
+    [testAdmin, 'Manage ZiApp.'],
+    [testAccount, 'Portfolios'],
+  ])(
+    'after login from a portfolio link, sends %o to a page for that role',
+    async (account, heading) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (path: string) => {
+          if (path.endsWith('/me')) return new Response(null, { status: 401 })
+          if (path.endsWith('/csrf')) return Response.json({ token: 'fresh' })
+          if (path.endsWith('/login')) return Response.json(account)
+          return Response.json({
+            items: [],
+            page: 1,
+            pageSize: 20,
+            totalCount: 0,
+          })
+        }),
+      )
+      renderApp('/portfolios')
+      await screen.findByRole('form')
+      await userEvent.type(
+        screen.getByLabelText('Email address'),
+        'user@example.test',
+      )
+      await userEvent.type(
+        screen.getByLabelText('Password'),
+        'Investor!Password123',
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+      expect(
+        await screen.findByRole('heading', { level: 1, name: heading }),
+      ).toBeVisible()
+    },
+  )
   it('returns a regular user to overview after login from an admin deep link', async () => {
     vi.stubGlobal(
       'fetch',

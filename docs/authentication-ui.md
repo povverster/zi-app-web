@@ -8,7 +8,9 @@ workbooks were not accessed or changed.
 ## Behavior and boundaries
 
 - `/login` is public; `/` restores a session before showing overview.
-  `/admin/accounts` additionally requires `SuperAdmin`. `/connection` and
+  `/admin/accounts` additionally requires `SuperAdmin`. Portfolio, tax settings and
+  annual summary routes require `User`. `/instruments` is open to both roles, and
+  super administrators get their own overview. `/connection` and
   unknown-route screens remain public. The backend remains the authority:
   hiding links or redirecting is not authorization.
 - `AuthProvider` starts the external session store in `src/auth/store.ts`.
@@ -129,7 +131,7 @@ implementation. The [annual preparation guide](annual-preparation-ui.md) covers 
 5. Cover loading, empty, retry, validation, conflict, 401/403/404 and busy states
    in all three locales. Verify create/rename/archive/restore persistence after
    reload with the actual API and isolated DB. Use two accounts to prove isolation,
-   including a super admin who still cannot read another owner's portfolios.
+   including a super admin, who cannot open portfolios at all.
 6. Extend/reuse the disposable harness, not personal fixtures. Preserve default
    ports 5050/5051 and existing migrations. Run check/dev/preview browser suites
    and real acceptance; update all affected docs/changelogs with actual results.

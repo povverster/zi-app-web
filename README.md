@@ -76,7 +76,8 @@ For real sign-in:
    [create-user guide](../zi-app-api/docs/security/authentication.md) against the
    intended database. Never store passwords in Git or browser variables.
 4. Leave both running, open the web UI and sign in with your existing account.
-   Super admins see **Create account**; normal users cannot create accounts.
+   Super admins only administer: they see **Create account** and **Stock and ETF
+   splits**, without portfolios. Use a separate user account for your own portfolios.
    There is no public registration or automated email invitation.
 5. Optionally use **Connection → Check connection** for API/database health.
 
@@ -168,7 +169,7 @@ test accounts **only there**. It starts a temporary API on **5511** and Vite on
 The runner seeds two synthetic USD/UAH rate dates, a catalog instrument and synthetic performance closes in that disposable container. There are no source-workbook dependencies. The first run may download the test image.
 
 The suite includes a two-account portfolio lifecycle test for persistence, name
-conflicts, reversible archive and super-admin owner isolation. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
+conflicts, reversible archive and super-admin denial. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
 `npm run test:auth:real` command remains an alias. Five authentication cases cover real login/logout/reload, cookie flags, missing/invalid
 CSRF, wrong credentials, inactive/locked accounts, regular-user denial, super-admin
 provisioning, duplicate email, language mapping, simulated cookie expiry and

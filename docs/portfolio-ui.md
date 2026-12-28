@@ -14,8 +14,8 @@ browser history preserve the view.
 Archive and restore require confirmation. Archiving retains records, and archived
 portfolios still reserve their names. The API permits renaming an archived portfolio.
 Names are trimmed, case-sensitive and limited to 200 characters. Different accounts
-can use the same name. Super administrators have the same portfolio ownership rules
-as ordinary users. The existing [API contract](../../zi-app-api/docs/portfolios/portfolio-management.md)
+can use the same name. Super administrators have no portfolios and see **Access
+restricted** on these pages. The existing [API contract](../../zi-app-api/docs/portfolios/portfolio-management.md)
 defines the HTTP responses and persistence rules.
 
 ## Implementation and checks
@@ -35,7 +35,7 @@ defines the HTTP responses and persistence rules.
   harness builds the sibling API and applies its migrations inside the test
   database. The portfolio case creates an owner, verifies persistence after
   reload, checks archived-name conflicts, and verifies another account (a super
-  administrator) gets 404 for detail, rename, archive and restore. The five
+  administrator) gets 403 for create, rename, archive and restore. The five
   authentication scenarios use the same harness. Ports and cleanup are in
   [authentication acceptance](authentication-ui.md).
 

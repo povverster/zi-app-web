@@ -16,7 +16,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it. The application is unchanged.
+- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and annual summary pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
+
+- The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Added
 

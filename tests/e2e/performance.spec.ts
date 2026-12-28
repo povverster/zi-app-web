@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
-import { testAdmin } from '../../src/test/accounts'
+import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
 
 const pid = '01900000-0000-7000-8000-000000000002'
@@ -47,7 +47,7 @@ const cash = {
   movements: [],
 }
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api/auth/csrf', (r) =>
     r.fulfill({ json: { token: 'test-csrf' } }),
   )

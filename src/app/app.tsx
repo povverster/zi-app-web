@@ -123,6 +123,7 @@ function Layout() {
   const [logoutError, setLogoutError] = useState('')
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const isUser = account?.role === 'User'
   const previousPath = useRef(pathname)
   const pageKey =
     pathname === '/'
@@ -189,7 +190,7 @@ function Layout() {
             <LayoutDashboard size={19} aria-hidden="true" />
             {t('nav.overview')}
           </NavLink>
-          {account && (
+          {isUser && (
             <NavLink to="/portfolios" className="nav-item">
               <Wallet size={19} aria-hidden="true" />
               {t('nav.portfolios')}
@@ -201,13 +202,13 @@ function Layout() {
               {t('hs.splits')}
             </NavLink>
           )}
-          {account && (
+          {isUser && (
             <NavLink to="/tax-settings" className="nav-item">
               <FileText size={19} aria-hidden="true" />
               {t('rp.settings')}
             </NavLink>
           )}
-          {account && (
+          {isUser && (
             <NavLink to="/annual-summaries" className="nav-item">
               <FileText size={19} aria-hidden="true" />
               {t('tx.annual')}
@@ -305,6 +306,13 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<OverviewPage />} />
+          <Route path="instruments" element={<SplitCatalogPage />} />
+          <Route
+            path="instruments/:instrumentId/splits/*"
+            element={<SplitsPage />}
+          />
+        </Route>
+        <Route element={<RequireSession role="User" />}>
           <Route path="portfolios" element={<PortfoliosPage />} />
           <Route path="portfolios/new" element={<PortfolioCreatePage />} />
           <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
@@ -327,13 +335,8 @@ export function App() {
             path="portfolios/:id/configured-tax-reports/:reportId?"
             element={<ConfiguredReportsPage />}
           />
-          <Route path="instruments" element={<SplitCatalogPage />} />
-          <Route
-            path="instruments/:instrumentId/splits/*"
-            element={<SplitsPage />}
-          />
         </Route>
-        <Route element={<RequireSession admin />}>
+        <Route element={<RequireSession role="SuperAdmin" />}>
           <Route path="admin/accounts" element={<AccountsPage />} />
         </Route>
         <Route path="connection" element={<ConnectionPage />} />

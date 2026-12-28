@@ -10,6 +10,11 @@ export async function signIn(page: Page, email = adminEmail) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL('/')
 }
+export async function expectRestricted(page: Page) {
+  await expect(
+    page.getByRole('heading', { name: 'Access restricted' }),
+  ).toBeVisible()
+}
 export async function followNavigation(page: Page, name: string) {
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()

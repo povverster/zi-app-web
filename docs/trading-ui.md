@@ -1,6 +1,6 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. A super admin can add a shared USD instrument from the same picker. Use the exchange code to distinguish listings with the same symbol.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, a super admin can add it under **Stock and ETF splits → Add catalog instrument**. Use the exchange code to distinguish listings with the same symbol.
 
 ## Records, corrections and rates
 
@@ -9,7 +9,7 @@ Open **Portfolios → a portfolio → Trade history** to review trades. Choose *
 - A broker transaction ID is optional. A duplicate or an oversold position produces a visible error and keeps the form open. If a response is interrupted, check history before resubmitting.
 - **Correct trade** requires a reason and creates a replacement. The API preserves the original, its rate and the FIFO ordering key. The replacement starts with a pending rate. **Correction history** links both records and shows the reason, actor and time. **Include superseded trades** reveals prior versions in the ledger.
 - Opening a trade reads its rate status. **Resolve rate for broker date** explicitly requests the exact-date USD/UAH rate for a current trade. An unavailable date stays pending. The detail shows verified source information supplied by the API, including NBU links when available. Older unverified links remain labeled as such. Resolution alone does not certify a tax report.
-- Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Portfolio ownership applies to both ordinary users and super admins.
+- Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Trades are visible only to the portfolio's owner. Super admins cannot open them.
 
 ## Code and verification
 

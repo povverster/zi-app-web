@@ -6,11 +6,54 @@ import {
   Layers,
   Wallet,
   ArrowLeftRight,
+  ChartNoAxesCombined,
+  UserPlus,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../auth/context'
 import { Button } from '../components/ui/button'
+function AdminOverview() {
+  const { t } = useTranslation()
+  return (
+    <div className="page">
+      <div className="page-intro">
+        <p className="eyebrow">{t('accounts.eyebrow')}</p>
+        <h1>{t('admin.title')}</h1>
+        <p className="intro-copy">{t('admin.subtitle')}</p>
+      </div>
+      <div className="feature-grid">
+        {(
+          [
+            [UserPlus, 'accounts', '/admin/accounts', 'accounts.nav'],
+            [ChartNoAxesCombined, 'catalog', '/instruments', 'hs.splits'],
+          ] as const
+        ).map(([Icon, key, path, action]) => (
+          <section className="feature-card" key={key}>
+            <div className="feature-heading">
+              <Icon size={22} aria-hidden="true" />
+            </div>
+            <h2>{t('admin.' + key + 'Title')}</h2>
+            <p>{t('admin.' + key + 'Body')}</p>
+            <Button asChild>
+              <Link to={path}>
+                {t(action)}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </Button>
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function OverviewPage() {
+  const { account } = useAuth()
+  return account?.role === 'SuperAdmin' ? <AdminOverview /> : <UserOverview />
+}
+
+function UserOverview() {
   const { t } = useTranslation()
   return (
     <div className="page">

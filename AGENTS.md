@@ -106,8 +106,11 @@ Portfolio endpoints are available as of 2026-09-07:
 See the [portfolio contract](../zi-app-api/docs/portfolios/portfolio-management.md)
 for payloads, pagination, and status codes. Names are trimmed and case-sensitive;
 new portfolios use USD. Archived portfolios retain their data and reserve their
-names. Hard deletion is unavailable. Scope is always the signed-in account,
-including for super administrators.
+names. Hard deletion is unavailable. Scope is always the signed-in account.
+
+Super administrators have no portfolios. The API returns 403 to them for portfolio,
+trade, rate, holdings, performance, cash, tax and annual features. Put new pages of
+that kind under `<RequireSession role="User" />` and show their links only to users.
 
 Instrument and manual trade APIs are available as of 2026-09-20. Read the
 [trade contract](../zi-app-api/docs/trading/manual-trade-entry.md): searchable catalog,
@@ -327,6 +330,8 @@ Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-28 super administrators became administration-only. `npm run check` passed with 105 unit/component tests. All 70 stub browser cases passed on development and on the built preview, and all 14 real API cases passed on development. No changes to the development database.
 
 Release preparation verified locally on 2026-12-12. `npm run check` passed with 90 unit/component tests. Development and built preview each passed all 68 stub browser cases and all 14 real API cases with disposable PostgreSQL. Run both suites again with `PLAYWRIGHT_PREVIEW=1` after the build. Keep the checkout unchanged during the dev run to avoid Vite reloads. See [release checks](docs/release-checks.md) for test inputs, ports and remaining manual checks. No deployment or development database change.
 
