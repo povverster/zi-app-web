@@ -1,4 +1,4 @@
-FROM node:26.15.0-bookworm-slim AS build
+FROM node:26.15.1-bookworm-slim AS build
 WORKDIR /source
 RUN npm install --global npm@12.2.3
 COPY .npmrc package.json package-lock.json ./
