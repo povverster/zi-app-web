@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 
 import { post, switchTo } from '../real-api/portfolio-fixture'
 test('FIFO holdings reconcile with split revisions across accounts, archives and historical cutoffs', async ({
@@ -94,13 +94,13 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await expect(page.getByText('Archived', { exact: true })).toBeVisible()
   await switchTo(page)
   await page.goto(base + '/holdings')
-  await expect(page.getByRole('alert')).toContainText('Portfolio unavailable')
+  await expectRestricted(page)
   expect(
     await page.evaluate(
       async (url) => (await fetch('/api' + url)).status,
       base + '/holdings',
     ),
-  ).toBe(404)
+  ).toBe(403)
   await page.goto('/instruments')
   await page.getByLabel('Symbol, exchange or name').fill(symbol)
   await page.getByRole('button', { name: 'Search', exact: true }).click()

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { resources } from '../../src/i18n/resources'
-import { testAdmin } from '../../src/test/accounts'
+import { testAccount } from '../../src/test/accounts'
 import { pid, rid, draft, portfolio } from './report-fixture'
 const aid = '00000000-0000-4000-8000-000000000010'
 const meta = {
@@ -41,7 +41,7 @@ const list = (items: unknown[], page = 1, totalCount = items.length) => ({
   totalCount,
 })
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api/portfolios?*', (r) =>
     r.fulfill({ json: list([portfolio]) }),
   )

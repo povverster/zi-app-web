@@ -14,6 +14,12 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Trade entry and correction tests use invented prices. The README preview uses an isolated demo account with synthetic returns. No changes to the application bundle or API contract.
 - Added ignore rules and a CI check for common private files. Contributor guidance covers safe examples and fresh clones after the public history cleanup.
 
+### Changed
+
+- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and annual summary pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
+
+- The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
+
 ### Added
 
 - Added a pull request template for review steps, test results and related changes across repositories.

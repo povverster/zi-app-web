@@ -95,7 +95,7 @@ to the configured-report stage and is not a fresh backend run.
 4. Test the real API cookie/CSRF flow through the Vite proxy, including login,
    restored reload, logout, expired sessions, non-admin denial and account creation.
    Use explicitly designated test accounts/disposable database. Do not silently
-   migrate or bootstrap the user's DB or log credentials.
+   migrate the user's DB, create accounts in it or log credentials.
 5. Keep changes bounded to authentication/account access. Portfolio/trade/report
    screens follow in the ordered web guide. Do not recompute financial values in JS.
 6. Run the web checks/browser suite and relevant API checks if API code changes.

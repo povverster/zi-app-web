@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { testAdmin } from '../../src/test/accounts'
+import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
 
 import { pid, rid, base, header, portfolio, draft } from './report-fixture'
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api/portfolios/' + pid, (r) =>
     r.fulfill({ json: portfolio }),
   )

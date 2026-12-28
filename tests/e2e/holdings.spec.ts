@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
-import { testAdmin } from '../../src/test/accounts'
+import { testAccount, testAdmin } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
 const uuid = (n: number) =>
   '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
@@ -98,8 +98,10 @@ const split = {
   correctionReason: null,
   isSuperseded: false,
 }
+let account = testAccount
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  account = testAccount
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: account }))
   await page.route('**/api/auth/csrf', (r) =>
     r.fulfill({ json: { token: 'test-csrf' } }),
   )
@@ -130,6 +132,7 @@ test('holdings and split forms fit all locales and expose financial tables to as
     await page.setViewportSize({ width: 320, height: 800 })
   for (const language of ['en', 'uk', 'ru'] as const) {
     const t = resources[language].translation
+    account = testAccount
     await page.goto(path)
     await page.locator('#language').selectOption(language)
     await expect(
@@ -149,6 +152,7 @@ test('holdings and split forms fit all locales and expose financial tables to as
     ).toHaveAttribute('href', '/portfolios/' + pid + '/trades/' + uuid(9))
     for (const screen of ['holdings', 'editor']) {
       if (screen === 'editor') {
+        account = testAdmin
         await page.goto(splits + '/new')
         await expect(page.getByLabel(t['hs.effective'])).toBeVisible()
       }
@@ -202,6 +206,7 @@ test('cutoffs retain the literal offset and recover from a malformed link and em
 test('legacy corrections require source time and explicit review before writing', async ({
   page,
 }) => {
+  account = testAdmin
   let writes = 0
   await page.route('**/api' + splits + '/' + sid + '/corrections', (r) => {
     expect(r.request().headers()['x-csrf-token']).toBe('test-csrf')

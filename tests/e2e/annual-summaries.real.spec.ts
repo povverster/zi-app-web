@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 import { post, switchTo } from '../real-api/portfolio-fixture'
 import { draftFor } from '../real-api/annual-draft-fixture'
 
@@ -140,9 +140,7 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
   expect(empty.inputs.priorLossCoverage).toBe('Unknown')
   await switchTo(page)
   await page.goto(path)
-  await expect(page.getByRole('alert')).toContainText(
-    'This preparation record is unavailable.',
-  )
+  await expectRestricted(page)
   expect(
     await page.evaluate(
       async (p) =>
@@ -153,8 +151,8 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
         ),
       path,
     ),
-  ).toEqual([404, 404, 404])
+  ).toEqual([403, 403, 403])
   expect((await post(page, '/annual-summaries', document.inputs)).status).toBe(
-    404,
+    403,
   )
 })

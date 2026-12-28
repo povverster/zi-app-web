@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from './context'
+import type { AccountRole } from './contracts'
 import { Button } from '../components/ui/button'
 export function SessionStatus() {
   const { status, store } = useAuth()
@@ -21,18 +22,18 @@ export function SessionStatus() {
     </div>
   )
 }
-export function RequireSession({ admin = false }: { admin?: boolean }) {
+export function RequireSession({ role }: { role?: AccountRole }) {
   const { status, account } = useAuth()
   const location = useLocation()
   const { t } = useTranslation()
   if (status === 'loading' || status === 'unavailable') return <SessionStatus />
   if (!account)
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  if (admin && account.role !== 'SuperAdmin')
+  if (role && account.role !== role)
     return (
       <div className="page">
         <h1>{t('auth.forbidden')}</h1>
-        <p>{t('auth.forbiddenBody')}</p>
+        <p>{t(role === 'User' ? 'auth.userOnlyBody' : 'auth.forbiddenBody')}</p>
       </div>
     )
   return <Outlet key={account.id + account.role} />

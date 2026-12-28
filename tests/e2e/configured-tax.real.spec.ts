@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 import { post, switchTo } from '../real-api/portfolio-fixture'
 
 import { draftFor } from '../real-api/annual-draft-fixture'
@@ -131,7 +131,7 @@ test('year-specific settings preserve signed losses and immutable tax amounts fo
   expect(wrongYear.data.code).toBe('YearMismatch')
   await switchTo(page)
   await page.goto(oldLoss)
-  await expect(page.getByRole('alert')).toContainText('Portfolio unavailable')
+  await expectRestricted(page)
   expect(
     await page.evaluate(
       async (path) =>
@@ -144,5 +144,5 @@ test('year-specific settings preserve signed losses and immutable tax amounts fo
         ),
       oldGain,
     ),
-  ).toEqual([404, 404, 404])
+  ).toEqual([403, 403, 403])
 })

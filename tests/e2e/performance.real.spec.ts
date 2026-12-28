@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 import { post, switchTo } from '../real-api/portfolio-fixture'
 
 test('cash editor and synthetic daily comparison reconcile with the ledger and enforce portfolio access', async ({
@@ -86,5 +86,5 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
   ).toHaveCount(0)
   await switchTo(page)
   await page.goto(base + '/performance')
-  await expect(page.getByRole('alert')).toContainText('Portfolio unavailable')
+  await expectRestricted(page)
 })

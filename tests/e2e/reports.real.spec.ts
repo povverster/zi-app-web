@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 import { post, switchTo } from '../real-api/portfolio-fixture'
 
 async function download(page: Page, format: 'csv' | 'json') {
@@ -138,7 +138,7 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
   await expect(result).toHaveText(['0', '0'])
   await switchTo(page)
   await page.goto(oldPath)
-  await expect(page.getByRole('alert')).toContainText('Portfolio unavailable')
+  await expectRestricted(page)
   expect(
     await page.evaluate(
       async (path) =>
@@ -152,5 +152,5 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
         ),
       oldPath,
     ),
-  ).toEqual([404, 404, 404, 404])
+  ).toEqual([403, 403, 403, 403])
 })

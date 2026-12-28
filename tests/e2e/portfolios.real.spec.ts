@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { signIn, createAccount } from '../real-api/accounts'
+import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 
-test('portfolio lifecycle persists across reloads and super admins cannot access another owner', async ({
+test('portfolio lifecycle persists across reloads and super admins cannot use portfolios', async ({
   page,
 }) => {
   await signIn(page)
@@ -59,19 +59,16 @@ test('portfolio lifecycle persists across reloads and super admins cannot access
   await page.getByRole('link', { name: 'All portfolios' }).click()
   await expect(page.getByRole('link', { name: /Long term/ })).toBeVisible()
 
-  // Switch to the super admin in the same browser. Account creation privileges
-  // do not grant access to the owner's portfolios.
+  // Switch to the super admin in the same browser. Administration accounts
+  // have no portfolios and cannot open anyone else's.
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/login')
   await signIn(page)
   await page.goto('/portfolios')
-  await page.getByLabel('Include archived portfolios').click()
-  await expect(page.getByLabel('Include archived portfolios')).toBeChecked()
-  await expect(page.getByText('You have no portfolios yet.')).toBeVisible()
+  await expectRestricted(page)
+  await expect(page.getByRole('link', { name: 'Portfolios' })).toHaveCount(0)
   await page.goto(detailUrl)
-  await expect(page.getByRole('alert')).toHaveText(
-    'Portfolio unavailable or not found.',
-  )
+  await expectRestricted(page)
   await expect(page.getByText('Long term')).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Rename portfolio' }),
@@ -90,7 +87,12 @@ test('portfolio lifecycle persists across reloads and super admins cannot access
     })
     const archive = await fetch(path + '/archive', { method: 'POST', headers })
     const restore = await fetch(path + '/restore', { method: 'POST', headers })
-    return [rename.status, archive.status, restore.status]
+    const create = await fetch('/api/portfolios', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ name: 'Admin portfolio' }),
+    })
+    return [rename.status, archive.status, restore.status, create.status]
   }, apiPath)
-  expect(statuses).toEqual([404, 404, 404])
+  expect(statuses).toEqual([403, 403, 403, 403])
 })

@@ -2,13 +2,13 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { resources } from '../../src/i18n/resources'
 import { languages } from '../../src/i18n/languages'
-import { testAdmin } from '../../src/test/accounts'
+import { testAccount } from '../../src/test/accounts'
 import { base, draft, pid, portfolio, rid } from './report-fixture'
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
-      json: { ...testAdmin, displayName: 'Investor'.repeat(12) },
+      json: { ...testAccount, displayName: 'Investor'.repeat(12) },
     }),
   )
 })
@@ -61,9 +61,7 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
     await menu.focus()
     await page.keyboard.press('Space')
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
-    await expect(
-      nav.getByRole('link', { name: t['accounts.nav'] }),
-    ).toBeVisible()
+    await expect(nav.getByRole('link', { name: t['tx.annual'] })).toBeVisible()
     await page.keyboard.press('Tab')
     await expect(
       nav.getByRole('link', { name: t['nav.overview'] }),

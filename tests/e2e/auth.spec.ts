@@ -69,6 +69,44 @@ test('account creation screens are translated, accessible and preserve admin pri
   ).toBe(true)
 })
 
+test('admin start page is translated, accessible and offers only administration', async ({
+  page,
+}, info) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAdmin }),
+  )
+  await page.setViewportSize({ width: 320, height: 850 })
+  await page.goto('/')
+  for (const language of languages) {
+    const t = resources[language.code].translation
+    await page.locator('#language').selectOption(language.code)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      t['admin.title'],
+    )
+    await expect(page.getByRole('main').getByRole('link')).toHaveText([
+      t['accounts.nav'],
+      t['hs.splits'],
+    ])
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.screenshot({
+    path: info.outputPath('admin-home.png'),
+    fullPage: true,
+  })
+})
+
 test('non-admin cannot reach the create-account form', async ({ page }) => {
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ json: testAccount }),

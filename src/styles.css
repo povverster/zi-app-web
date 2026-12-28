@@ -564,6 +564,7 @@ h1 {
   font-size: 10px;
   color: #596e56;
 }
+.feature-card h2,
 .feature-card h3 {
   font-size: 14px;
   font-weight: 600;
@@ -573,6 +574,9 @@ h1 {
   line-height: 1.8;
   color: var(--color-muted);
   margin-top: 9px;
+}
+.feature-card p + a {
+  margin-top: 17px;
 }
 .roadmap {
   margin-top: 34px;

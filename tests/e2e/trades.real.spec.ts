@@ -1,13 +1,27 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { signIn, createAccount } from '../real-api/accounts'
+import {
+  signIn,
+  createAccount,
+  expectRestricted,
+  followNavigation,
+} from '../real-api/accounts'
 
 test('trade entry, sell validation, corrections, archive and owner isolation persist in PostgreSQL', async ({
   page,
 }) => {
   test.slow()
   await signIn(page)
-  const trader = await createAccount(page, 'en', 'SuperAdmin')
+  const trader = await createAccount(page)
+  const symbol = 'ZI' + randomUUID().slice(0, 8).toUpperCase()
+  await followNavigation(page, 'Stock and ETF splits')
+  await page.getByRole('button', { name: 'Add catalog instrument' }).click()
+  await page.getByLabel('Symbol', { exact: true }).fill(symbol)
+  await page.getByLabel('Exchange code').fill('TEST')
+  await page.getByLabel('Instrument name').fill('Acceptance fund')
+  await page.getByLabel('Instrument type').selectOption('Etf')
+  await page.getByRole('button', { name: 'Save and select instrument' }).click()
+  await expect(page.getByText('No split records on this page.')).toBeVisible()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/login')
   await signIn(page, trader)
@@ -18,13 +32,12 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await history.click()
   const base = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Record a trade' }).click()
-  const symbol = 'ZI' + randomUUID().slice(0, 8).toUpperCase()
-  await page.getByRole('button', { name: 'Add catalog instrument' }).click()
-  await page.getByLabel('Symbol', { exact: true }).fill(symbol)
-  await page.getByLabel('Exchange code').fill('TEST')
-  await page.getByLabel('Instrument name').fill('Acceptance fund')
-  await page.getByLabel('Instrument type').selectOption('Etf')
-  await page.getByRole('button', { name: 'Save and select instrument' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Add catalog instrument' }),
+  ).toHaveCount(0)
+  await page.getByLabel('Symbol, exchange or name').fill(symbol)
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByRole('button', { name: new RegExp(symbol) }).click()
   await expect(
     page.getByRole('button', { name: 'Change instrument' }),
   ).toBeVisible()
@@ -113,7 +126,7 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await expect(page).toHaveURL('/login')
   await signIn(page)
   await page.goto(replacement)
-  await expect(page.getByRole('alert')).toContainText('Portfolio unavailable')
+  await expectRestricted(page)
   const statuses = await page.evaluate(
     async (path) =>
       Promise.all(
@@ -123,5 +136,5 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
       ),
     new URL(replacement).pathname,
   )
-  expect(statuses).toEqual([404, 404])
+  expect(statuses).toEqual([403, 403])
 })

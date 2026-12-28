@@ -44,6 +44,20 @@ function safeInstrumentPath(path: string) {
   )
 }
 
+// Portfolio features, which super administrators cannot open.
+function safeUserPath(path: string) {
+  return (
+    path === '/portfolios' ||
+    path === '/portfolios/new' ||
+    (path.startsWith('/portfolios/') && safePortfolioPath(path)) ||
+    /^\/tax-settings(?:\/\d{4})?$/.test(path) ||
+    path === '/annual-summaries' ||
+    path === '/annual-summaries/new' ||
+    (path.startsWith('/annual-summaries/') &&
+      isPortfolioId(path.slice('/annual-summaries/'.length)))
+  )
+}
+
 export function LoginPage() {
   const { status, account, expired, busy, store } = useAuth()
   const { t, i18n } = useTranslation()
@@ -54,21 +68,12 @@ export function LoginPage() {
   const from: unknown = location.state?.from
   // Explicit route allowlist prevents protocol-relative/open redirects.
   const destination =
-    (from === '/admin/accounts' && account?.role === 'SuperAdmin') ||
-    from === '/connection' ||
-    from === '/annual-summaries' ||
-    from === '/annual-summaries/new' ||
-    (typeof from === 'string' &&
-      from.startsWith('/annual-summaries/') &&
-      isPortfolioId(from.slice('/annual-summaries/'.length))) ||
-    (typeof from === 'string' && /^\/tax-settings(?:\/\d{4})?$/.test(from)) ||
-    from === '/instruments' ||
-    (typeof from === 'string' && safeInstrumentPath(from)) ||
-    from === '/portfolios' ||
-    from === '/portfolios/new' ||
-    (typeof from === 'string' &&
-      from.startsWith('/portfolios/') &&
-      safePortfolioPath(from))
+    typeof from === 'string' &&
+    (from === '/connection' ||
+      from === '/instruments' ||
+      safeInstrumentPath(from) ||
+      (account?.role === 'SuperAdmin' && from === '/admin/accounts') ||
+      (account?.role === 'User' && safeUserPath(from)))
       ? from
       : '/'
   async function submit(event: FormEvent<HTMLFormElement>) {

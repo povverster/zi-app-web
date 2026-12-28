@@ -27,6 +27,8 @@ const en = {
     'The security check failed. Try again to request a new security token.',
   'auth.forbidden': 'Access restricted',
   'auth.forbiddenBody': 'Only a super administrator can create accounts.',
+  'auth.userOnlyBody':
+    'Super administrators do not have portfolios. Sign in with a regular user account to open this page.',
   'auth.rateLimited': 'Too many attempts. Wait before trying again.',
   'auth.signedIn': 'Signed in as',
   'auth.account': 'Account',
@@ -34,7 +36,7 @@ const en = {
   'accounts.eyebrow': 'ADMINISTRATION',
   'accounts.title': 'Give someone access.',
   'accounts.subtitle':
-    'Create an active account with its own private portfolios. Only super administrators can provide access.',
+    'Create an active account. Users have their own private portfolios; super administrators only manage the app.',
   'accounts.details': 'New account details',
   'accounts.name': 'Display name',
   'accounts.role': 'Role',
@@ -44,7 +46,7 @@ const en = {
   'accounts.create': 'Create account',
   'accounts.creating': 'Creating account…',
   'accounts.confirmAdmin':
-    'I confirm this person may create other accounts, including super administrators.',
+    'I confirm this account is only for administration: it can create other accounts, including super administrators, and has no portfolios.',
   'accounts.passwordRules':
     'Use 12–256 characters, including uppercase and lowercase Latin letters, a digit and a symbol.',
   'accounts.required': 'Enter a display name and email address.',
@@ -55,6 +57,14 @@ const en = {
     'Share the credentials privately. The password is not displayed or stored in this browser.',
   'accounts.noEmail':
     'No invitation email is sent. Password reset and account editing are not available yet.',
+  'admin.title': 'Manage ZiApp.',
+  'admin.subtitle':
+    'This account is for administration only. Portfolios belong to regular user accounts.',
+  'admin.accountsTitle': 'Accounts',
+  'admin.accountsBody': 'Give a person access and choose their role.',
+  'admin.catalogTitle': 'Stock and ETF catalog',
+  'admin.catalogBody':
+    'Add the stocks and ETFs that users can trade, and record their splits.',
   'home.sessionTitle': 'Your account is connected',
   'home.sessionBody':
     'Sign-in and account access are ready. Portfolio and reporting screens are the next stages; no financial data is loaded here yet.',
@@ -92,6 +102,8 @@ const uk: AuthTranslation = {
   'auth.forbidden': 'Доступ обмежено',
   'auth.forbiddenBody':
     'Створювати облікові записи може лише суперадміністратор.',
+  'auth.userOnlyBody':
+    'Суперадміністратори не мають портфелів. Щоб відкрити цю сторінку, увійдіть зі звичайним обліковим записом користувача.',
   'auth.rateLimited': 'Забагато спроб. Зачекайте перед наступною спробою.',
   'auth.signedIn': 'Ви увійшли як',
   'auth.account': 'Обліковий запис',
@@ -99,7 +111,7 @@ const uk: AuthTranslation = {
   'accounts.eyebrow': 'АДМІНІСТРУВАННЯ',
   'accounts.title': 'Надайте доступ.',
   'accounts.subtitle':
-    'Створіть активний обліковий запис з власними приватними портфелями. Доступ надають лише суперадміністратори.',
+    'Створіть активний обліковий запис. Користувачі мають власні приватні портфелі, а суперадміністратори лише керують застосунком.',
   'accounts.details': 'Дані нового облікового запису',
   'accounts.name': 'Ім’я для відображення',
   'accounts.role': 'Роль',
@@ -109,7 +121,7 @@ const uk: AuthTranslation = {
   'accounts.create': 'Створити обліковий запис',
   'accounts.creating': 'Створення…',
   'accounts.confirmAdmin':
-    'Підтверджую, що ця людина може створювати інші облікові записи, зокрема суперадміністраторів.',
+    'Підтверджую, що цей обліковий запис лише для адміністрування: він може створювати інші облікові записи, зокрема суперадміністраторів, і не має портфелів.',
   'accounts.passwordRules':
     'Від 12 до 256 символів: великі й малі латинські літери, цифра та спеціальний символ.',
   'accounts.required': 'Вкажіть ім’я та електронну пошту.',
@@ -120,6 +132,14 @@ const uk: AuthTranslation = {
     'Передайте дані для входу приватно. Пароль не відображається та не зберігається в цьому браузері.',
   'accounts.noEmail':
     'Лист із запрошенням не надсилається. Скидання пароля та редагування облікового запису ще недоступні.',
+  'admin.title': 'Керування ZiApp.',
+  'admin.subtitle':
+    'Цей обліковий запис лише для адміністрування. Портфелі належать звичайним користувачам.',
+  'admin.accountsTitle': 'Облікові записи',
+  'admin.accountsBody': 'Надайте людині доступ і виберіть її роль.',
+  'admin.catalogTitle': 'Каталог акцій та ETF',
+  'admin.catalogBody':
+    'Додавайте акції та ETF, доступні користувачам для угод, і записуйте їхні спліти.',
   'home.sessionTitle': 'Ваш обліковий запис підключено',
   'home.sessionBody':
     'Вхід і доступ до облікового запису готові. Екрани портфелів і звітності — наступні етапи; фінансові дані тут ще не завантажуються.',
@@ -155,6 +175,8 @@ const ru: AuthTranslation = {
   'auth.forbidden': 'Доступ ограничен',
   'auth.forbiddenBody':
     'Создавать учётные записи может только суперадминистратор.',
+  'auth.userOnlyBody':
+    'У суперадминистраторов нет портфелей. Чтобы открыть эту страницу, войдите с обычной учётной записью пользователя.',
   'auth.rateLimited':
     'Слишком много попыток. Подождите перед следующей попыткой.',
   'auth.signedIn': 'Вы вошли как',
@@ -163,7 +185,7 @@ const ru: AuthTranslation = {
   'accounts.eyebrow': 'АДМИНИСТРИРОВАНИЕ',
   'accounts.title': 'Предоставьте доступ.',
   'accounts.subtitle':
-    'Создайте активную учётную запись с собственными личными портфелями. Доступ предоставляют только суперадминистраторы.',
+    'Создайте активную учётную запись. У пользователей есть собственные личные портфели, а суперадминистраторы только управляют приложением.',
   'accounts.details': 'Данные новой учётной записи',
   'accounts.name': 'Отображаемое имя',
   'accounts.role': 'Роль',
@@ -173,7 +195,7 @@ const ru: AuthTranslation = {
   'accounts.create': 'Создать учётную запись',
   'accounts.creating': 'Создание…',
   'accounts.confirmAdmin':
-    'Подтверждаю, что этот человек может создавать другие учётные записи, включая суперадминистраторов.',
+    'Подтверждаю, что эта учётная запись только для администрирования: она может создавать другие учётные записи, включая суперадминистраторов, и не имеет портфелей.',
   'accounts.passwordRules':
     'От 12 до 256 символов: прописные и строчные латинские буквы, цифра и специальный символ.',
   'accounts.required': 'Укажите имя и электронную почту.',
@@ -184,6 +206,14 @@ const ru: AuthTranslation = {
     'Передайте данные для входа лично. Пароль не отображается и не сохраняется в этом браузере.',
   'accounts.noEmail':
     'Письмо с приглашением не отправляется. Сброс пароля и редактирование учётной записи пока недоступны.',
+  'admin.title': 'Управление ZiApp.',
+  'admin.subtitle':
+    'Эта учётная запись только для администрирования. Портфели принадлежат обычным пользователям.',
+  'admin.accountsTitle': 'Учётные записи',
+  'admin.accountsBody': 'Предоставьте человеку доступ и выберите его роль.',
+  'admin.catalogTitle': 'Каталог акций и ETF',
+  'admin.catalogBody':
+    'Добавляйте акции и ETF, доступные пользователям для сделок, и записывайте их сплиты.',
   'home.sessionTitle': 'Ваша учётная запись подключена',
   'home.sessionBody':
     'Вход и доступ к учётной записи готовы. Экраны портфелей и отчётности — следующие этапы; финансовые данные здесь ещё не загружаются.',
