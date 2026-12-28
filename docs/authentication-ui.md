@@ -85,7 +85,7 @@ Docker and the installed Playwright Chromium browser. It reserves loopback ports
 a `postgres:19.0-alpine` container with a random host port, unique
 `ziapp.auth-test` label and generated test credentials. The explicit database
 connection and `Testing` environment avoid the user's DB and development secrets.
-Only this disposable DB receives migrations, bootstrap and inactive/lockout fixtures.
+Only this disposable DB receives migrations, the test administrator and inactive/lockout fixtures.
 
 Normal completion/failure stops owned processes and removes the container and its
 anonymous volumes only after matching the exact ID/label. Personal Compose volumes,

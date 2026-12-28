@@ -73,8 +73,8 @@ For real sign-in:
    before applying pending migrations. From `zi-app-api` run
    `dotnet run --project src/ZiApp.Api --launch-profile http` (port **5050**).
 3. If no super admin exists, follow the API's
-   [first-admin setup](../zi-app-api/docs/security/authentication.md) against the
-   intended database. Never store bootstrap passwords in Git or browser variables.
+   [create-user guide](../zi-app-api/docs/security/authentication.md) against the
+   intended database. Never store passwords in Git or browser variables.
 4. Leave both running, open the web UI and sign in with your existing account.
    Super admins see **Create account**; normal users cannot create accounts.
    There is no public registration or automated email invitation.

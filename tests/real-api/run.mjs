@@ -132,11 +132,6 @@ try {
       port +
       ';Database=ziapp_auth_tests;Username=ziapp_test;Password=' +
       dbPassword,
-    BootstrapAdmin__Enabled: 'true',
-    BootstrapAdmin__Email: 'admin@ziapp-ui.test',
-    BootstrapAdmin__DisplayName: 'UI Test Administrator',
-    BootstrapAdmin__PreferredLanguage: 'English',
-    BootstrapAdmin__Password: adminPassword,
     Logging__LogLevel__Default: 'Warning',
   }
   command(
@@ -154,6 +149,25 @@ try {
       'src/ZiApp.Api',
     ],
     { env, stdio: 'ignore' },
+  )
+  const apiAssembly = resolve(
+    api,
+    'src/ZiApp.Api/bin/Release/net11.0/ZiApp.Api.dll',
+  )
+  command(
+    'dotnet',
+    [
+      apiAssembly,
+      'create-user',
+      'admin@ziapp-ui.test',
+      'UI Test Administrator',
+      '--admin',
+    ],
+    {
+      cwd: resolve(api, 'src/ZiApp.Api'),
+      env,
+      input: adminPassword + '\n',
+    },
   )
   // Synthetic cached FX for the FIFO fixture. The container was created above for this run.
   command(
@@ -189,11 +203,7 @@ try {
   )
   apiProcess = spawn(
     'dotnet',
-    [
-      resolve(api, 'src/ZiApp.Api/bin/Release/net11.0/ZiApp.Api.dll'),
-      '--urls',
-      'http://127.0.0.1:5511',
-    ],
+    [apiAssembly, '--urls', 'http://127.0.0.1:5511'],
     {
       cwd: resolve(api, 'src/ZiApp.Api'),
       env,
