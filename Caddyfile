@@ -1,5 +1,9 @@
 {
 	admin off
+	servers {
+		# HTTPS proxy in front of this container. Only its X-Forwarded headers reach the API.
+		trusted_proxies static {$TRUSTED_PROXY:127.0.0.1/32}
+	}
 }
 
 {$SITE_ADDRESS::8080} {
