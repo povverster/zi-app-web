@@ -27,7 +27,7 @@ docker build -t zi-web:check .
 bash scripts/smoke-image.sh zi-web:check
 ```
 
-The [Dockerfile](../Dockerfile) builds static files and serves them with Caddy as a non-root user. The check tests a direct `/portfolios` visit and a missing asset. In isolation the image listens on HTTP port 8080. In staging the [Caddyfile](../Caddyfile) uses `SITE_ADDRESS` for HTTPS, serves the web app and forwards `/api` and `/health` to the private API. Keep browser calls on the same origin. `API_PROXY_TARGET` is for local Vite. Never add secrets to the frontend build.
+The [Dockerfile](../Dockerfile) builds static files and serves them with Caddy as a non-root user. The check tests a direct `/portfolios` visit and a missing asset. In isolation the image listens on HTTP port 8080. On the server, nginx handles HTTPS and forwards requests to this port. The [Caddyfile](../Caddyfile) serves the web app and forwards `/api` and `/health` to the private API. `TRUSTED_PROXY` is the address nginx connects from. Caddy passes on the `X-Forwarded-Proto` header only from that address, so the API knows the browser used HTTPS. Keep browser calls on the same origin. `API_PROXY_TARGET` is for local Vite. Never add secrets to the frontend build.
 
 To verify HTTPS, a real login, backup restore and API replacement in the packaged stack, follow the [local rehearsal](https://github.com/povverster/zi-app-deploy/blob/main/docs/03-operations.md#test-locally-without-a-server).
 
