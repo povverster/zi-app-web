@@ -152,7 +152,7 @@ try {
   )
   const apiAssembly = resolve(
     api,
-    'src/ZiApp.Api/bin/Release/net11.0/ZiApp.Api.dll',
+    'src/ZiApp.Api/bin/Release/net10.0/ZiApp.Api.dll',
   )
   command(
     'dotnet',
