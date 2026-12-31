@@ -345,6 +345,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2026-12-31 administrators got an **Edit asset** page at `/instruments/:instrumentId/edit`. Adding, importing and editing share `AssetFields` and the rules in `src/api/assets.ts`, which mirror the API. `npm run check` passed with 167 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
+
 On 2026-12-31 the screens began to call the `SuperAdmin` role **Administrator**. `npm run check` passed with 134 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
 
 On 2026-12-31 dropdowns got one shared arrow with space around it, and creating an account or resetting a password now asks for the password twice. The arrow is set for every `select` in the base layer of `src/styles.css`. Use `background-color` on a select, because the `background` shorthand removes the arrow. `npm run check` passed with 134 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.

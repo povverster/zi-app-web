@@ -21,6 +21,24 @@ const en = {
   'tr.type': 'Instrument type',
   'tr.Stock': 'Stock',
   'tr.isin': 'ISIN (optional)',
+  'tr.chooseExchange': 'Choose an exchange',
+  'tr.chooseType': 'Choose a type',
+  'tr.symbolHelp':
+    'Use Latin letters and digits. A dot or hyphen can separate them, as in ABC.B.',
+  'tr.nameHelp':
+    'Use Latin letters, digits and common punctuation. Other alphabets are not accepted.',
+  'tr.isinHelp':
+    'Check the ISIN. It has 2 letters, then 9 letters or digits, and its last digit must match the others.',
+  'tr.editAsset': 'Edit asset',
+  'tr.editAssetHelp':
+    'The change applies to everyone, including trades already recorded. Saved reports keep the earlier details.',
+  'tr.saveAsset': 'Save asset',
+  'tr.assetInvalid':
+    'Check the symbol, name, exchange, type and ISIN. Nothing was saved.',
+  'tr.assetDuplicate':
+    'Another asset already has this symbol or ISIN. Nothing was saved.',
+  'tr.assetFailed':
+    'The request could not be confirmed. Check the asset before trying again.',
   'tr.execution': 'Execution details',
   'tr.side': 'Trade side',
   'tr.Buy': 'Buy',
@@ -109,6 +127,24 @@ const uk: Record<keyof typeof en, string> = {
   'tr.type': 'Тип інструмента',
   'tr.Stock': 'Акція',
   'tr.isin': 'ISIN (необов’язково)',
+  'tr.chooseExchange': 'Виберіть біржу',
+  'tr.chooseType': 'Виберіть тип',
+  'tr.symbolHelp':
+    'Використовуйте латинські літери та цифри. Між ними може бути крапка або дефіс, наприклад ABC.B.',
+  'tr.nameHelp':
+    'Використовуйте латинські літери, цифри та звичайні розділові знаки. Інші алфавіти не підтримуються.',
+  'tr.isinHelp':
+    'Перевірте ISIN. У ньому 2 літери, потім 9 літер або цифр, а остання цифра має відповідати решті.',
+  'tr.editAsset': 'Змінити актив',
+  'tr.editAssetHelp':
+    'Зміни побачать усі, зокрема в уже записаних угодах. У збережених звітах залишаться попередні дані.',
+  'tr.saveAsset': 'Зберегти актив',
+  'tr.assetInvalid':
+    'Перевірте тикер, назву, біржу, тип та ISIN. Нічого не збережено.',
+  'tr.assetDuplicate':
+    'Інший актив уже має такий тикер або ISIN. Нічого не збережено.',
+  'tr.assetFailed':
+    'Не вдалося підтвердити запит. Перевірте актив, перш ніж повторити.',
   'tr.execution': 'Виконання угоди',
   'tr.side': 'Тип угоди',
   'tr.Buy': 'Купівля',
@@ -195,6 +231,24 @@ const ru: Record<keyof typeof en, string> = {
   'tr.type': 'Тип инструмента',
   'tr.Stock': 'Акция',
   'tr.isin': 'ISIN (необязательно)',
+  'tr.chooseExchange': 'Выберите биржу',
+  'tr.chooseType': 'Выберите тип',
+  'tr.symbolHelp':
+    'Используйте латинские буквы и цифры. Между ними может быть точка или дефис, например ABC.B.',
+  'tr.nameHelp':
+    'Используйте латинские буквы, цифры и обычные знаки препинания. Другие алфавиты не поддерживаются.',
+  'tr.isinHelp':
+    'Проверьте ISIN. В нём 2 буквы, затем 9 букв или цифр, а последняя цифра должна соответствовать остальным.',
+  'tr.editAsset': 'Изменить актив',
+  'tr.editAssetHelp':
+    'Изменения увидят все, в том числе в уже записанных сделках. В сохранённых отчётах останутся прежние данные.',
+  'tr.saveAsset': 'Сохранить актив',
+  'tr.assetInvalid':
+    'Проверьте тикер, название, биржу, тип и ISIN. Ничего не сохранено.',
+  'tr.assetDuplicate':
+    'У другого актива уже есть такой тикер или ISIN. Ничего не сохранено.',
+  'tr.assetFailed':
+    'Не удалось подтвердить запрос. Проверьте актив, прежде чем повторить.',
   'tr.execution': 'Исполнение сделки',
   'tr.side': 'Тип сделки',
   'tr.Buy': 'Покупка',

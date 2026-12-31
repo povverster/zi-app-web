@@ -1,6 +1,6 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Use the exchange code to distinguish listings with the same symbol.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset, even if it trades on several exchanges. To correct a symbol, name, exchange, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
 
 ## Records, corrections and rates
 

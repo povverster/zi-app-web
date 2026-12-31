@@ -7,6 +7,8 @@ import {
   readInstrument,
   type Instrument,
 } from '../../api/trading'
+import { assetError, readAssetForm } from '../../api/assets'
+import { AssetFields } from './asset-fields'
 import { Field, Message, Pager, TradeRead } from './controls'
 import { useTradePost } from './use-trade-post'
 
@@ -18,23 +20,15 @@ function AddInstrument({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  const write = useTradePost()
+  const write = useTradePost(assetError)
   return (
     <form
       className="trade-form"
       onSubmit={(event) => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const field = (key: string) => String(data.get(key) ?? '').trim()
         void write.post(
           '/api/instruments',
-          {
-            symbol: field('symbol'),
-            exchangeCode: field('exchange'),
-            name: field('name'),
-            type: field('type'),
-            isin: field('isin') || null,
-          },
+          readAssetForm(new FormData(event.currentTarget)),
           readInstrument,
           onSelect,
         )
@@ -42,22 +36,7 @@ function AddInstrument({
     >
       <fieldset disabled={write.busy}>
         <legend>{t('tr.addInstrument')}</legend>
-        <Field label="tr.symbol" name="symbol" maxLength={32} required />
-        <Field label="tr.exchange" name="exchange" maxLength={32} required />
-        <Field label="tr.instrumentName" name="name" maxLength={300} required />
-        <label className="field">
-          <span>{t('tr.type')}</span>
-          <select name="type">
-            <option value="Stock">{t('tr.Stock')}</option>
-            <option value="Etf">ETF</option>
-          </select>
-        </label>
-        <Field
-          label="tr.isin"
-          name="isin"
-          pattern="[a-zA-Z0-9]{12}"
-          maxLength={12}
-        />
+        <AssetFields />
         <div className="portfolio-actions">
           <Button type="submit">
             {t(write.busy ? 'pf.busy' : 'tr.saveInstrument')}

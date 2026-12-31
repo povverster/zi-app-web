@@ -42,7 +42,7 @@ export function assetImportError(error: unknown) {
       case 'InvalidInput':
         return error.subject ? 'ai.invalidAsset' : 'ai.invalid'
       case 'Duplicate':
-        return error.subject ? 'ai.duplicateAsset' : 'ai.duplicate'
+        return 'ai.duplicateAsset'
       case 'InvalidCsrfToken':
         return tradingError(error)
     }
