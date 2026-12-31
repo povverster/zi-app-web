@@ -300,6 +300,7 @@ function DetailsForm({ account, onSaved }: SectionProps) {
 
 function ResetPasswordForm({ account, onSaved }: SectionProps) {
   const [password, setPassword] = useState('')
+  const [repeated, setRepeated] = useState('')
   const [saved, setSaved] = useState('')
   const write = useAccountWrite()
   function submit() {
@@ -307,6 +308,11 @@ function ResetPasswordForm({ account, onSaved }: SectionProps) {
     if (!isStrongPassword(password)) {
       write.setError('accounts.passwordRules')
       document.getElementById('reset-password')?.focus()
+      return
+    }
+    if (password !== repeated) {
+      write.setError('acct.mismatch')
+      document.getElementById('repeat-password')?.focus()
       return
     }
     void write
@@ -319,7 +325,10 @@ function ResetPasswordForm({ account, onSaved }: SectionProps) {
           setSaved('acct.resetSaved')
         },
       )
-      .finally(() => setPassword(''))
+      .finally(() => {
+        setPassword('')
+        setRepeated('')
+      })
   }
   return (
     <AccountForm
@@ -341,6 +350,15 @@ function ResetPasswordForm({ account, onSaved }: SectionProps) {
         invalid={write.error === 'accounts.passwordRules'}
         value={password}
         onValue={setPassword}
+      />
+      <AccountField
+        id="repeat-password"
+        label="acct.repeatPassword"
+        type="password"
+        autoComplete="new-password"
+        invalid={write.error === 'acct.mismatch'}
+        value={repeated}
+        onValue={setRepeated}
       />
     </AccountForm>
   )
@@ -484,6 +502,7 @@ export function AccountCreatePage() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
+  const [repeated, setRepeated] = useState('')
   const [role, setRole] = useState<AccountRole>('User')
   const [language, setLanguage] = useState<Language>('en')
   const [confirmed, setConfirmed] = useState(false)
@@ -511,6 +530,11 @@ export function AccountCreatePage() {
     if (!isStrongPassword(password)) {
       document.getElementById('account-password')?.focus()
       setError('accounts.passwordRules')
+      return
+    }
+    if (password !== repeated) {
+      document.getElementById('account-repeat-password')?.focus()
+      setError('acct.mismatch')
       return
     }
     if (role === 'SuperAdmin' && !confirmed) {
@@ -546,6 +570,7 @@ export function AccountCreatePage() {
       if (!request.signal.aborted) {
         setBusy(false)
         setPassword('')
+        setRepeated('')
       }
       pending.current = null
     }
@@ -631,6 +656,18 @@ export function AccountCreatePage() {
               {t('accounts.passwordRules')}
             </p>
           </div>
+          <AccountField
+            id="account-repeat-password"
+            label="accounts.repeatPassword"
+            type="password"
+            autoComplete="new-password"
+            invalid={error === 'acct.mismatch'}
+            value={repeated}
+            onValue={(value) => {
+              setRepeated(value)
+              if (error === 'acct.mismatch') setError('')
+            }}
+          />
           <div className="form-columns">
             <div className="field">
               <label htmlFor="account-role">{t('accounts.role')}</label>

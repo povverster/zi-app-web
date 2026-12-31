@@ -14,6 +14,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Trade entry and correction tests use invented prices. The README preview uses an isolated demo account with synthetic returns. No changes to the application bundle or API contract.
 - Added ignore rules and a CI check for common private files. Contributor guidance covers safe examples and fresh clones after the public history cleanup.
 
+### Fixed
+
+- Dropdown arrows no longer sit against the border. All dropdowns now use the same arrow with space around it.
+
 ### Changed
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
@@ -23,6 +27,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Added
+
+- Creating an account and resetting someone's password now ask for the password twice. A typing mistake no longer leaves the person unable to sign in.
 
 - Super administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the exchange and type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
 

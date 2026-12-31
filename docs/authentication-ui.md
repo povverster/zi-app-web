@@ -43,6 +43,8 @@ workbooks were not accessed or changed.
 - Only super admins provision `User` or `SuperAdmin` accounts. The latter requires
   explicit privilege confirmation. Names/emails are trimmed; passwords are not.
   Native field validation and password guidance match current bounds/policy.
+  Creating an account and resetting a password ask for the password twice. Only the
+  browser compares them, so the API still receives one value.
   Submission is single-flight and canceled on unmount. Password fields clear after
   server attempts; a success shows the created name/email without the password,
   and does not replace the administrator's session.

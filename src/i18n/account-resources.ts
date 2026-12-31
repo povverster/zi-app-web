@@ -12,7 +12,7 @@ const en = {
   'acct.password': 'Change password',
   'acct.newPassword': 'New password',
   'acct.repeatPassword': 'Repeat new password',
-  'acct.mismatch': 'The new passwords do not match.',
+  'acct.mismatch': 'The passwords do not match.',
   'acct.passwordHelp':
     'You stay signed in here. Your other devices will be signed out.',
   'acct.passwordSaved': 'Password changed. Your other devices were signed out.',
@@ -80,7 +80,7 @@ const uk: AccountTranslation = {
   'acct.password': 'Змінити пароль',
   'acct.newPassword': 'Новий пароль',
   'acct.repeatPassword': 'Повторіть новий пароль',
-  'acct.mismatch': 'Нові паролі не збігаються.',
+  'acct.mismatch': 'Паролі не збігаються.',
   'acct.passwordHelp':
     'Тут ви залишитеся в системі. На інших пристроях сеанси буде завершено.',
   'acct.passwordSaved': 'Пароль змінено. На інших пристроях сеанси завершено.',
@@ -148,7 +148,7 @@ const ru: AccountTranslation = {
   'acct.password': 'Изменить пароль',
   'acct.newPassword': 'Новый пароль',
   'acct.repeatPassword': 'Повторите новый пароль',
-  'acct.mismatch': 'Новые пароли не совпадают.',
+  'acct.mismatch': 'Пароли не совпадают.',
   'acct.passwordHelp':
     'Здесь вы останетесь в системе. На других устройствах сеансы будут завершены.',
   'acct.passwordSaved':

@@ -133,3 +133,43 @@ test('account list and management are translated and accessible', async ({
     .click()
   await expectUsable(page)
 })
+
+test('creating an account needs the password twice and leaves room beside dropdown arrows', async ({
+  page,
+}, info) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAdmin }),
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/admin/accounts/new')
+  for (const language of languages) {
+    const t = resources[language.code].translation
+    await page.locator('#language').selectOption(language.code)
+    await page.locator('#account-name').fill('Olena Example')
+    await page.locator('#account-email').fill('olena@example.test')
+    await page
+      .getByLabel(t['auth.password'], { exact: true })
+      .fill('Investor!Password123')
+    await page
+      .getByLabel(t['accounts.repeatPassword'], { exact: true })
+      .fill('Investor!Password12')
+    await page.getByRole('button', { name: t['accounts.create'] }).click()
+    await expect(page.getByRole('alert')).toHaveText(t['acct.mismatch'])
+    await expectUsable(page)
+    // The arrow is a background image, so its position and the padding are ours.
+    for (const id of ['#account-role', '#account-language']) {
+      await expect(page.locator(id)).toHaveCSS('appearance', 'none')
+      await expect(page.locator(id)).toHaveCSS('padding-right', '40px')
+      await expect(page.locator(id)).toHaveCSS(
+        'background-position',
+        'calc(100% - 12px) 50%',
+      )
+    }
+    await page.screenshot({
+      path: info.outputPath('create-account-' + language.code + '.png'),
+      fullPage: true,
+    })
+  }
+  await page.setViewportSize({ width: 320, height: 850 })
+  await expectUsable(page)
+})

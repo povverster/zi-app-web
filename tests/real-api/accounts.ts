@@ -39,6 +39,7 @@ export async function createAccount(
   await page.getByLabel('Display name').fill('Acceptance Investor')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Repeat password').fill(password)
   await page.getByLabel('Preferred language').selectOption(language)
   await page.getByLabel('Role', { exact: true }).selectOption(role)
   if (role === 'SuperAdmin') await page.getByRole('checkbox').check()
