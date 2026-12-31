@@ -98,6 +98,7 @@ test('new super admin can provision; preferred language applies; duplicate email
   await page.getByLabel('Display name').fill('Duplicate')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Repeat password').fill(password)
   await page
     .getByRole('button', { name: 'Create account', exact: true })
     .click()

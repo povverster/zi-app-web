@@ -342,6 +342,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2026-12-31 dropdowns got one shared arrow with space around it, and creating an account or resetting a password now asks for the password twice. The arrow is set for every `select` in the base layer of `src/styles.css`. Use `background-color` on a select, because the `background` shorthand removes the arrow. `npm run check` passed with 134 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
+
 On 2026-12-31 the admin page for adding assets from broker files was added. `npm run check` passed with 134 unit/component tests. All 76 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. Tests use invented workbooks. No changes to the development database.
 
 On 2026-12-31 the **My account** and **Accounts** pages were added. `npm run check` passed with 123 unit/component tests. All 74 stub browser cases passed on development and on the built preview, and all 17 real API cases passed on development. No changes to the development database.

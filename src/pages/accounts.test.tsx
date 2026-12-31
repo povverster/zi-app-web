@@ -215,12 +215,19 @@ describe('account management', () => {
     const reset = within(
       await screen.findByRole('form', { name: 'Reset password' }),
     )
+    const repeat = reset.getByLabelText('Repeat new password')
     await userEvent.type(reset.getByLabelText('New password'), strong)
+    await userEvent.type(repeat, strong + 'x')
+    await userEvent.click(reset.getByRole('button', { name: 'Reset password' }))
+    expect(reset.getByRole('alert')).toHaveTextContent('do not match')
+    expect(writes).toEqual([])
+    await retype(repeat, strong)
     await userEvent.click(reset.getByRole('button', { name: 'Reset password' }))
     expect(await reset.findByRole('status')).toHaveTextContent(
       'New password saved',
     )
     expect(reset.getByLabelText('New password')).toHaveValue('')
+    expect(repeat).toHaveValue('')
 
     const zone = within(screen.getByRole('region', { name: 'Danger zone' }))
     await userEvent.click(zone.getByRole('button', { name: 'Disable account' }))

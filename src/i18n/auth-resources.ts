@@ -47,6 +47,7 @@ const en = {
   'accounts.creating': 'Creating account…',
   'accounts.confirmAdmin':
     'I confirm this account is only for administration: it can create other accounts, including super administrators, and has no portfolios.',
+  'accounts.repeatPassword': 'Repeat password',
   'accounts.passwordRules':
     'Use 12–256 characters, including uppercase and lowercase Latin letters, a digit and a symbol.',
   'accounts.required': 'Enter a display name and email address.',
@@ -123,6 +124,7 @@ const uk: AuthTranslation = {
   'accounts.creating': 'Створення…',
   'accounts.confirmAdmin':
     'Підтверджую, що цей обліковий запис лише для адміністрування: він може створювати інші облікові записи, зокрема суперадміністраторів, і не має портфелів.',
+  'accounts.repeatPassword': 'Повторіть пароль',
   'accounts.passwordRules':
     'Від 12 до 256 символів: великі й малі латинські літери, цифра та спеціальний символ.',
   'accounts.required': 'Вкажіть ім’я та електронну пошту.',
@@ -198,6 +200,7 @@ const ru: AuthTranslation = {
   'accounts.creating': 'Создание…',
   'accounts.confirmAdmin':
     'Подтверждаю, что эта учётная запись только для администрирования: она может создавать другие учётные записи, включая суперадминистраторов, и не имеет портфелей.',
+  'accounts.repeatPassword': 'Повторите пароль',
   'accounts.passwordRules':
     'От 12 до 256 символов: прописные и строчные латинские буквы, цифра и специальный символ.',
   'accounts.required': 'Укажите имя и электронную почту.',

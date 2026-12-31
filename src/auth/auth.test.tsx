@@ -231,17 +231,30 @@ describe('authentication screens', () => {
       screen.getByLabelText('Password'),
       'Investor!Password123',
     )
+    await userEvent.type(
+      screen.getByLabelText('Repeat password'),
+      'Investor!Password12',
+    )
     await userEvent.selectOptions(
       screen.getByLabelText('Preferred language'),
       'uk',
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Create account' }),
+    const submit = screen.getByRole('button', { name: 'Create account' })
+    await userEvent.click(submit)
+    expect(screen.getByRole('alert')).toHaveTextContent('do not match')
+    expect(screen.getByLabelText('Repeat password')).toHaveFocus()
+    expect(fetcher).not.toHaveBeenCalledWith(
+      '/api/admin/accounts',
+      expect.anything(),
     )
+    await userEvent.type(screen.getByLabelText('Repeat password'), '3')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await userEvent.click(submit)
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Account created',
     )
     expect(screen.getByLabelText('Password')).toHaveValue('')
+    expect(screen.getByLabelText('Repeat password')).toHaveValue('')
     expect(screen.getByText(testAdmin.displayName)).toBeVisible()
     expect(fetcher).toHaveBeenCalledWith(
       '/api/admin/accounts',
@@ -284,10 +297,8 @@ describe('authentication screens', () => {
       screen.getByLabelText('Email address'),
       'private@example.test',
     )
-    await userEvent.type(
-      screen.getByLabelText('Password'),
-      'Investor!Password123',
-    )
+    for (const label of ['Password', 'Repeat password'])
+      await userEvent.type(screen.getByLabelText(label), 'Investor!Password123')
     await userEvent.click(
       screen.getByRole('button', { name: 'Create account' }),
     )

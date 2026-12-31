@@ -134,7 +134,8 @@ test('a super administrator edits, resets, disables and enables another account'
   await signIn(user, email)
 
   const reset = form(page, 'Reset password')
-  await reset.getByLabel('New password').fill(newPassword)
+  await reset.getByLabel('New password', { exact: true }).fill(newPassword)
+  await reset.getByLabel('Repeat new password').fill(newPassword)
   await reset.getByRole('button', { name: 'Reset password' }).click()
   await expect(reset.getByRole('status')).toContainText('New password saved')
   await user.reload()
@@ -190,6 +191,7 @@ test('deleting an account removes the person and their portfolios for good', asy
   await page.getByLabel('Display name').fill('New Investor')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Repeat password').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('status')).toContainText(email)
   const newContext = await browser.newContext()
