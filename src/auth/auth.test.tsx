@@ -95,7 +95,7 @@ describe('authentication screens', () => {
       await screen.findByRole('heading', { name: 'Access restricted' }),
     ).toBeVisible()
     expect(
-      screen.queryByRole('link', { name: 'Create account' }),
+      screen.queryByRole('link', { name: 'Accounts' }),
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
   })
@@ -118,6 +118,7 @@ describe('authentication screens', () => {
       expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
         t['nav.overview'],
         t['hs.splits'],
+        t['acct.title'],
         t['nav.system'],
         t['accounts.nav'],
       ])
@@ -191,7 +192,7 @@ describe('authentication screens', () => {
         return Response.json(testAccount)
       }),
     )
-    renderApp('/admin/accounts')
+    renderApp('/admin/accounts/new')
     await screen.findByRole('form')
     await userEvent.type(
       screen.getByLabelText('Email address'),
@@ -219,7 +220,7 @@ describe('authentication screens', () => {
       )
     })
     vi.stubGlobal('fetch', fetcher)
-    renderApp('/admin/accounts')
+    renderApp('/admin/accounts/new')
     await screen.findByRole('form')
     await userEvent.type(screen.getByLabelText('Display name'), 'Test Investor')
     await userEvent.type(
@@ -261,7 +262,7 @@ describe('authentication screens', () => {
       'fetch',
       vi.fn(async () => Response.json(testAdmin)),
     )
-    renderApp('/admin/accounts')
+    renderApp('/admin/accounts/new')
     await screen.findByRole('form')
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'SuperAdmin')
     expect(screen.getByRole('checkbox')).toBeRequired()
@@ -276,7 +277,7 @@ describe('authentication screens', () => {
         return new Response(null, { status: 401 })
       }),
     )
-    renderApp('/admin/accounts')
+    renderApp('/admin/accounts/new')
     await screen.findByRole('form')
     await userEvent.type(screen.getByLabelText('Display name'), 'Private Draft')
     await userEvent.type(

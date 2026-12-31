@@ -115,6 +115,12 @@ export function createAuthStore() {
       return true
     }
   }
+  // The server confirmed a change to the signed-in account. Its ID stays the same.
+  function accountSaved(account: Account) {
+    if (state.account?.id !== account.id) return
+    begin() // An older session check must not bring back the previous name.
+    publish({ ...state, account })
+  }
   function start() {
     const unsubscribe = onUnauthorized(expire)
     const onFocus = () => {
@@ -149,6 +155,7 @@ export function createAuthStore() {
     restore,
     login,
     logout,
+    accountSaved,
   }
 }
 export type AuthStore = ReturnType<typeof createAuthStore>

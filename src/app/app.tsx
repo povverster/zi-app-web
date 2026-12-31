@@ -16,9 +16,11 @@ import {
   X,
   LockKeyhole,
   Wallet,
-  UserPlus,
+  UserRound,
+  Users,
 } from 'lucide-react'
 import {
+  Link,
   NavLink,
   Outlet,
   Route,
@@ -37,7 +39,12 @@ import { OverviewPage } from '../pages/overview'
 import { ConnectionPage } from '../pages/connection'
 import { NotFoundPage } from '../pages/not-found'
 import { LoginPage } from '../pages/login'
-import { AccountsPage } from '../pages/accounts'
+import {
+  AccountCreatePage,
+  AccountDetailPage,
+  AccountsPage,
+} from '../pages/accounts'
+import { MyAccountPage } from '../pages/my-account'
 import {
   PortfoliosPage,
   PortfolioDetailPage,
@@ -134,29 +141,35 @@ function Layout() {
           ? 'auth.signIn'
           : pathname === '/admin/accounts'
             ? 'accounts.nav'
-            : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
-              ? 'nav.portfolios'
-              : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
-                ? 'nav.trades'
-                : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
-                  ? 'perf.title'
-                  : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
-                    ? 'hs.holdings'
-                    : /^\/instruments(?:\/|$)/.test(pathname)
-                      ? 'hs.splits'
-                      : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
-                            pathname,
-                          )
-                        ? 'rp.title'
-                        : /^\/tax-settings(?:\/|$)/.test(pathname)
-                          ? 'rp.settings'
-                          : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
-                                pathname,
-                              )
-                            ? 'tx.title'
-                            : /^\/annual-summaries(?:\/|$)/.test(pathname)
-                              ? 'tx.annual'
-                              : 'notFound.title'
+            : pathname === '/account'
+              ? 'acct.title'
+              : pathname === '/admin/accounts/new'
+                ? 'accounts.create'
+                : /^\/admin\/accounts\/[^/]+\/?$/.test(pathname)
+                  ? 'acct.manage'
+                  : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
+                    ? 'nav.portfolios'
+                    : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
+                      ? 'nav.trades'
+                      : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
+                        ? 'perf.title'
+                        : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
+                          ? 'hs.holdings'
+                          : /^\/instruments(?:\/|$)/.test(pathname)
+                            ? 'hs.splits'
+                            : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
+                                  pathname,
+                                )
+                              ? 'rp.title'
+                              : /^\/tax-settings(?:\/|$)/.test(pathname)
+                                ? 'rp.settings'
+                                : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
+                                      pathname,
+                                    )
+                                  ? 'tx.title'
+                                  : /^\/annual-summaries(?:\/|$)/.test(pathname)
+                                    ? 'tx.annual'
+                                    : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -214,13 +227,19 @@ function Layout() {
               {t('tx.annual')}
             </NavLink>
           )}
+          {account && (
+            <NavLink to="/account" className="nav-item">
+              <UserRound size={19} aria-hidden="true" />
+              {t('acct.title')}
+            </NavLink>
+          )}
           <NavLink to="/connection" className="nav-item">
             <Activity size={19} aria-hidden="true" />
             {t('nav.system')}
           </NavLink>
           {account?.role === 'SuperAdmin' && (
             <NavLink to="/admin/accounts" className="nav-item">
-              <UserPlus size={19} aria-hidden="true" />
+              <Users size={19} aria-hidden="true" />
               {t('accounts.nav')}
             </NavLink>
           )}
@@ -270,7 +289,10 @@ function Layout() {
         {account && (
           <div className="session-strip">
             <span>
-              {t('auth.signedIn')} <strong>{account.displayName}</strong>
+              {t('auth.signedIn')}{' '}
+              <Link to="/account" title={t('acct.title')}>
+                {account.displayName}
+              </Link>
             </span>
             <span>
               {t(
@@ -306,6 +328,7 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<OverviewPage />} />
+          <Route path="account" element={<MyAccountPage />} />
           <Route path="instruments" element={<SplitCatalogPage />} />
           <Route
             path="instruments/:instrumentId/splits/*"
@@ -338,6 +361,8 @@ export function App() {
         </Route>
         <Route element={<RequireSession role="SuperAdmin" />}>
           <Route path="admin/accounts" element={<AccountsPage />} />
+          <Route path="admin/accounts/new" element={<AccountCreatePage />} />
+          <Route path="admin/accounts/:id" element={<AccountDetailPage />} />
         </Route>
         <Route path="connection" element={<ConnectionPage />} />
         <Route path="*" element={<NotFoundPage />} />

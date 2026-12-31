@@ -5,6 +5,7 @@ import { taxResources } from './tax-resources'
 import { annualResources } from './annual-resources'
 import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
+import { accountResources } from './account-resources'
 import { portfolioResources } from './portfolio-resources'
 const en = {
   'brand.subtitle': 'Investment workspace',
@@ -286,6 +287,7 @@ export const resources = {
     translation: {
       ...en,
       ...authResources.en,
+      ...accountResources.en,
       ...portfolioResources.en,
       ...tradingResources.en,
       ...holdingsResources.en,
@@ -299,6 +301,7 @@ export const resources = {
     translation: {
       ...uk,
       ...authResources.uk,
+      ...accountResources.uk,
       ...portfolioResources.uk,
       ...tradingResources.uk,
       ...holdingsResources.uk,
@@ -312,6 +315,7 @@ export const resources = {
     translation: {
       ...ru,
       ...authResources.ru,
+      ...accountResources.ru,
       ...portfolioResources.ru,
       ...tradingResources.ru,
       ...holdingsResources.ru,
