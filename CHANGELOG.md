@@ -16,6 +16,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- **Request staging** no longer turns red when GitHub is slow to show the deployment it has just started. It waits 10 seconds before the first check and tries again if a check fails. A failed deployment is still reported.
+
 - Dropdown arrows no longer sit against the border. All dropdowns now use the same arrow with space around it.
 
 ### Changed
