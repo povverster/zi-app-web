@@ -51,9 +51,7 @@ export function ReportDetail({
   const [check, setCheck] = useState(0)
   const path = '/api' + base + '/' + d.id
   const decimal = (v: string) => displayDecimal(v, i18n.resolvedLanguage)
-  const instruments = new Map(
-    d.instruments.map((i) => [i.id, i.symbol + ' · ' + i.exchangeCode]),
-  )
+  const instruments = new Map(d.instruments.map((i) => [i.id, i.symbol]))
   const rates = new Map(d.rates.map((r) => [r.id, r]))
   const trades = new Map(d.trades.map((r) => [r.id, r]))
   function source(tradeId: string, rateId: string) {

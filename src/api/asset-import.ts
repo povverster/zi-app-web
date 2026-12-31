@@ -1,18 +1,20 @@
 import { ApiError } from './client'
 import { readInstrument, tradingError, type Instrument } from './trading'
 
+export type AssetUsage = {
+  id: string
+  symbol: string
+  name: string
+  /** Someone's trades or dividends use the asset, so it cannot be deleted. */
+  isUsed: boolean
+  splits: number
+}
 export type AssetPreview = {
   missing: { symbol: string; name: string | null }[]
   existing: Instrument[]
   unsupportedTickers: string[]
   renamed: { id: string; symbol: string; name: string; fileName: string }[]
-  notInFiles: {
-    id: string
-    symbol: string
-    name: string
-    isUsed: boolean
-    splits: number
-  }[]
+  notInFiles: AssetUsage[]
 }
 export type AssetImportResult = {
   added: Instrument[]
@@ -25,6 +27,11 @@ const areAssets = (rows: { id: string; symbol: string; name: string }[]) =>
     (row) =>
       row &&
       [row.id, row.symbol, row.name].every((text) => typeof text === 'string'),
+  )
+const areUsages = (rows: AssetUsage[]) =>
+  areAssets(rows) &&
+  rows.every(
+    (row) => typeof row.isUsed === 'boolean' && Number.isInteger(row.splits),
   )
 // The API and the public proxy both stop at 2 MB. Leave room for the form around the files.
 export const maximumUploadBytes = 2 * 1024 * 1024 - 16 * 1024
@@ -46,13 +53,15 @@ export function readAssetPreview(raw: unknown): AssetPreview {
     !r.unsupportedTickers.every((ticker) => typeof ticker === 'string') ||
     !areAssets(r.renamed) ||
     !r.renamed.every((row) => typeof row.fileName === 'string') ||
-    !areAssets(r.notInFiles) ||
-    !r.notInFiles.every(
-      (row) => typeof row.isUsed === 'boolean' && Number.isInteger(row.splits),
-    )
+    !areUsages(r.notInFiles)
   )
     throw new Error('Invalid asset preview')
   return { ...r, existing: r.existing.map(readInstrument) }
+}
+export function readAssetUsage(raw: unknown) {
+  const rows = raw as AssetUsage[]
+  if (!areUsages(rows)) throw new Error('Invalid asset list')
+  return rows
 }
 export function readAssetImport(raw: unknown): AssetImportResult {
   const r = raw as AssetImportResult | null
@@ -85,4 +94,9 @@ export function assetImportError(error: unknown) {
     if (error.status === 400) return 'ai.invalid'
   }
   return 'ai.failed'
+}
+export function assetDeleteError(error: unknown) {
+  const key = assetImportError(error)
+  if (key === 'ai.changed') return 'ac.changed'
+  return key === 'ai.inUse' || key.startsWith('tr.') ? key : 'ac.failed'
 }

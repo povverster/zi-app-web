@@ -17,7 +17,6 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await followNavigation(page, 'Stock and ETF splits')
   await page.getByRole('button', { name: 'Add catalog instrument' }).click()
   await page.getByLabel('Symbol', { exact: true }).fill(symbol)
-  await page.getByLabel('Exchange code').selectOption('NASDAQ')
   await page.getByLabel('Instrument name').fill('Acceptance fund')
   await page.getByLabel('Instrument type').selectOption('Etf')
   await page.getByRole('button', { name: 'Save and select instrument' }).click()
@@ -35,7 +34,7 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await expect(
     page.getByRole('button', { name: 'Add catalog instrument' }),
   ).toHaveCount(0)
-  await page.getByLabel('Symbol, exchange or name').fill(symbol)
+  await page.getByLabel('Symbol or name').fill(symbol)
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByRole('button', { name: new RegExp(symbol) }).click()
   await expect(
@@ -57,7 +56,7 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await expect(page.getByText('12.123456789123', { exact: true })).toBeVisible()
   await expect(page.getByText('Rate pending', { exact: true })).toBeVisible()
   await page.goto(base + '/new')
-  await page.getByLabel('Symbol, exchange or name').fill(symbol)
+  await page.getByLabel('Symbol or name').fill(symbol)
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByRole('button', { name: new RegExp(symbol) }).click()
   await page.getByLabel('Trade side').selectOption('Sell')

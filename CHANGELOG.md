@@ -26,8 +26,6 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - The trade history now says **Replaced or deleted** instead of **Superseded**.
 
-- The exchange of a stock or ETF is now chosen from a list when adding or importing it, so one exchange cannot be spelled in two ways.
-
 - The **Super administrator** role is now called **Administrator** in English, Ukrainian and Russian. Its permissions are unchanged, and the API still uses `SuperAdmin`.
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
@@ -36,7 +34,13 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
+### Removed
+
+- Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
+
 ### Added
+
+- Administrators can [delete one or several assets](docs/trading-ui.md#delete-assets-as-an-administrator) under **Stock and ETF splits**. Assets with trades or dividends are marked **In use** and cannot be selected. The page lists the chosen assets and their splits and asks for a typed confirmation. Deploy the matching API first.
 
 - Trades can be [imported from a Freedom24 file](docs/trading-ui.md#import-trades-from-freedom24) on the portfolio page. Every change is shown before it is saved. The normal import adds and updates trades. The danger zone replacement also deletes trades that are not in the file, and asks for the portfolio name first. Deploy the matching API first.
 
@@ -46,7 +50,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Creating an account and resetting someone's password now ask for the password twice. A typing mistake no longer leaves the person unable to sign in.
 
-- Super administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the exchange and type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
+- Super administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
 
 - Added **My account** in English, Ukrainian and Russian. Select your name at the top to change your name, email address or password. Changing the email or password signs out your other devices. This needs the matching API change.
 

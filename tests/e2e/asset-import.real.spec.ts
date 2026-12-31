@@ -99,11 +99,9 @@ test('an administrator adds assets from broker files and corrects one, and users
   await expect(first.getByLabel('Instrument name')).toHaveValue(
     'Invented Fund ETF',
   )
-  await first.getByLabel('Exchange code').selectOption('ARCA')
   await first.getByLabel('Instrument type').selectOption('Etf')
   const second = page.getByRole('group', { name: company })
   await second.getByLabel('Instrument name').fill('Invented Company')
-  await second.getByLabel('Exchange code').selectOption('NYSE')
   await second.getByLabel('Instrument type').selectOption('Stock')
   await page.getByRole('button', { name: 'Save selected assets: 2' }).click()
   await expect(page.getByRole('status')).toHaveText(
@@ -117,16 +115,13 @@ test('an administrator adds assets from broker files and corrects one, and users
     'The catalog already has every US asset from these files.',
   )
   await page.getByText('Already in the catalog: 2').click()
-  await expect(
-    page.getByText(`${fund} · ARCA · Invented Fund ETF`),
-  ).toBeVisible()
+  await expect(page.getByText(`${fund} · Invented Fund ETF`)).toBeVisible()
 
   // Replacing deletes only the assets that the files leave out.
   const spare = 'X' + id
   const replace = page.getByRole('button', { name: 'Replace the catalog' })
   const added = await post(page, '/instruments', {
     symbol: spare,
-    exchangeCode: 'NYSE',
     name: 'Unused asset',
     type: 'Etf',
   })
@@ -156,9 +151,29 @@ test('an administrator adds assets from broker files and corrects one, and users
   ).toBe(404)
 
   await followNavigation(page, 'Stock and ETF splits')
-  await page.getByLabel('Symbol, exchange or name').fill(company)
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await page.getByRole('button', { name: new RegExp(company) }).click()
+  // Several assets can be deleted at once, but only when all of them are unused.
+  const unwanted = ['Y' + id, 'Z' + id]
+  for (const symbol of unwanted)
+    expect(
+      (
+        await post(page, '/instruments', {
+          symbol,
+          name: 'Unwanted asset',
+          type: 'Etf',
+        })
+      ).status,
+    ).toBe(201)
+  await page.reload()
+  await page.getByLabel('Symbol or name').fill(id)
+  for (const symbol of unwanted)
+    await page.getByLabel('Select ' + symbol).check()
+  const remove = page.getByRole('button', { name: 'Delete selected assets: 2' })
+  await remove.click()
+  await page.getByLabel('Type “delete assets” to confirm').fill('delete assets')
+  await remove.click()
+  await expect(page.getByRole('status')).toHaveText('Assets deleted: 2.')
+  await expect(page.getByLabel(/^Select [FSYZ]/)).toHaveCount(2)
+  await page.getByRole('link', { name: new RegExp(company) }).click()
   await page.getByRole('link', { name: 'Edit asset' }).click()
   const edit = new URL(page.url()).pathname
   const save = page.getByRole('button', { name: 'Save asset' })
@@ -169,11 +184,8 @@ test('an administrator adds assets from broker files and corrects one, and users
   )
   await page.getByLabel('Symbol').fill(company.toLowerCase() + '.b')
   await page.getByLabel('Instrument name').fill('Corrected   Company')
-  await page.getByLabel('Exchange code').selectOption('NASDAQ')
   await save.click()
-  await expect(
-    page.getByText(`${company}.B · NASDAQ · Corrected Company`),
-  ).toBeVisible()
+  await expect(page.getByText(`${company}.B · Corrected Company`)).toBeVisible()
 
   await switchTo(page, email)
   await page.goto(edit)

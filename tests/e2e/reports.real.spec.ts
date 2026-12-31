@@ -24,7 +24,6 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
   const email = await createAccount(page)
   const instrument = await post(page, '/instruments', {
     symbol: 'R' + randomUUID().slice(0, 8).toUpperCase(),
-    exchangeCode: 'TEST',
     name: 'Annual sales fixture',
     type: 'Etf',
   })

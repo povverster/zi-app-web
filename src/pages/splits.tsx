@@ -19,6 +19,7 @@ import {
   validRatio,
   type Split,
 } from '../api/holdings'
+import { AssetCatalog } from './trading/asset-catalog'
 import { Field, Message, Pager } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
 import { useTradePost } from './trading/use-trade-post'
@@ -27,24 +28,25 @@ export function SplitCatalogPage() {
   const navigate = useNavigate(),
     { t } = useTranslation(),
     { account } = useAuth()
+  const open = (row: Instrument) =>
+    void navigate('/instruments/' + row.id + '/splits')
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
       <h1>{t('hs.splits')}</h1>
-      {account?.role === 'SuperAdmin' && (
-        <div className="portfolio-actions">
-          <Button asChild>
-            <Link to="/instruments/import">{t('ai.title')}</Link>
-          </Button>
+      {account?.role === 'SuperAdmin' ? (
+        <>
+          <div className="portfolio-actions">
+            <Button asChild>
+              <Link to="/instruments/import">{t('ai.title')}</Link>
+            </Button>
+          </div>
+          <AssetCatalog onAdded={open} />
+        </>
+      ) : (
+        <div className="portfolio-panel">
+          <InstrumentPicker selected={null} onSelect={open} />
         </div>
       )}
-      <div className="portfolio-panel">
-        <InstrumentPicker
-          selected={null}
-          onSelect={(row) =>
-            void navigate('/instruments/' + row.id + '/splits')
-          }
-        />
-      </div>
     </section>
   )
 }
@@ -234,8 +236,7 @@ function SplitEditor({
             <h2>{t('hs.review')}</h2>
             <p>
               <strong>
-                {instrument.symbol} · {instrument.exchangeCode} ·{' '}
-                {instrument.name}
+                {instrument.symbol} · {instrument.name}
               </strong>
             </p>
             <dl className="trade-facts">
@@ -398,7 +399,7 @@ function InstrumentSplits({ instrument }: { instrument: Instrument }) {
         {t('hs.catalog')}
       </Link>
       <p>
-        {instrument.symbol} · {instrument.exchangeCode} · {instrument.name}
+        {instrument.symbol} · {instrument.name}
       </p>
       {admin && (
         <div className="portfolio-actions">

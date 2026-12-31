@@ -1,6 +1,6 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Import assets from broker files**](#import-assets-as-an-administrator). See the [asset import contract](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset, even if it trades on several exchanges. To correct a symbol, name, exchange, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Import assets from broker files**](#import-assets-as-an-administrator). See the [asset import contract](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset. To correct a symbol, name, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
 
 ## Records, corrections and rates
 
@@ -29,6 +29,10 @@ Deposits, withdrawals and dividends are not imported yet. An imported or updated
 Open **Stock and ETF splits → Import assets from broker files** and choose the Trades and cash_flow files. Complete the missing assets, clear the box next to any new name you do not want, then select **Save selected assets**.
 
 **Danger zone → Replace the catalog** also deletes every asset that is not in the files, with its splits and stored prices, for all users. It asks you to type a confirmation. If trades or dividends use any of these assets, the page lists them and offers no replacement. The API enforces the same rule.
+
+## Delete assets as an administrator
+
+Open **Stock and ETF splits**, tick one or more assets and select **Danger zone → Delete selected assets**. **Select all unused assets in this list** ticks everything the search shows. The page lists what will be deleted, with recorded splits, and asks you to type a confirmation. Assets marked **In use** have trades or dividends and cannot be ticked. If someone starts to use a chosen asset in the meantime, the API deletes nothing and the page says which one.
 
 ## Code and verification
 

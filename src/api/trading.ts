@@ -4,7 +4,6 @@ import { isPortfolioId, pageSize } from './portfolios'
 export type Instrument = {
   id: string
   symbol: string
-  exchangeCode: string
   name: string
   type: 'Stock' | 'Etf'
   currencyCode: string
@@ -82,7 +81,6 @@ export function readInstrument(raw: unknown): Instrument {
     !guid(r.id) ||
     !text(r.symbol) ||
     !text(r.name) ||
-    !text(r.exchangeCode) ||
     r.currencyCode !== 'USD' ||
     !['Stock', 'Etf'].includes(r.type) ||
     !optionalText(r.isin)

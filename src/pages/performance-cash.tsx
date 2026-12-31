@@ -221,11 +221,7 @@ function CashForm({
                     path={'/api/instruments/' + m.instrumentId}
                     parse={readInstrument}
                   >
-                    {(instrument) => (
-                      <strong>
-                        {instrument.symbol} · {instrument.exchangeCode}
-                      </strong>
-                    )}
+                    {(instrument) => <strong>{instrument.symbol}</strong>}
                   </TradeRead>
                 )}
                 {m.kind === 'NetDividend' && !archived && (

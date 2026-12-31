@@ -11,7 +11,6 @@ import { testAccount, testAdmin } from '../test/accounts'
 const asset = {
   id: '019a0000-0000-7000-8000-000000000003',
   symbol: 'DEMO',
-  exchangeCode: 'TEST',
   name: 'Demo Company',
   type: 'Stock',
   currencyCode: 'USD',
@@ -71,15 +70,9 @@ describe('asset editing', () => {
     )
     expect(await screen.findByLabelText('Symbol')).toHaveValue('DEMO')
     expect(document.title).toBe('Edit asset · ZiApp')
-    // A code outside the list stays selected until the administrator changes it.
-    expect(screen.getByLabelText('Exchange code')).toHaveValue('TEST')
     expect(screen.getByLabelText('Instrument type')).toHaveValue('Stock')
     await replace('Symbol', ' brk.b ')
     await replace('Instrument name', 'Corrected Fund')
-    await userEvent.selectOptions(
-      screen.getByLabelText('Exchange code'),
-      'NYSE',
-    )
     await userEvent.selectOptions(
       screen.getByLabelText('Instrument type'),
       'Etf',
@@ -95,7 +88,6 @@ describe('asset editing', () => {
         method: 'PUT',
         body: {
           symbol: 'brk.b',
-          exchangeCode: 'NYSE',
           name: 'Corrected Fund',
           type: 'Etf',
           isin: 'US0378331005',
@@ -130,7 +122,7 @@ describe('asset editing', () => {
     [
       { code: 'InvalidInput' },
       400,
-      'Check the symbol, name, exchange, type and ISIN. Nothing was saved.',
+      'Check the symbol, name, type and ISIN. Nothing was saved.',
     ],
     [
       {},

@@ -136,6 +136,7 @@ Users import trades at `/portfolios/:id/trades/import`. Read the
 `version` of its preview. Every action that deletes data belongs in a `danger-zone` panel, lists what
 will be deleted and uses `TypedConfirmation`.
 
+Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
@@ -349,6 +350,8 @@ Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-31 the exchange of an asset was removed and administrators got a list that deletes one or several unused assets. `npm run check` passed with 192 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. Older saved reports still contain an exchange, which the screens ignore. No changes to the development database.
 
 On 2026-12-31 the portfolio page buttons were grouped. Use one primary button per page and `variant="secondary"` for the others. `npm run check` passed with 185 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. No changes to the development database.
 

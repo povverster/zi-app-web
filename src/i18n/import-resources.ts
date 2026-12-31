@@ -14,7 +14,7 @@ const en = {
   'ai.unsupported':
     'These tickers are not US market assets, so they cannot be added: {{tickers}}',
   'ai.fillIn':
-    'The files do not say which exchange an asset trades on, its ISIN or a reliable type. Fill these in and check each name.',
+    'The files do not include a reliable type or the ISIN of an asset. Fill these in and check each name.',
   'ai.include': 'Add {{symbol}}',
   'ai.save': 'Save selected assets: {{total}}',
   'ai.saved': 'Added: {{added}}. Renamed: {{renamed}}. Deleted: {{deleted}}.',
@@ -25,9 +25,9 @@ const en = {
   'ai.unsupportedFile':
     '“{{subject}}” is not a Freedom24 Trades or cash flow export in English. No files were used.',
   'ai.invalid':
-    'Check the files, or the name, exchange, type and ISIN of each asset. Nothing was changed.',
+    'Check the files, or the name, type and ISIN of each asset. Nothing was changed.',
   'ai.invalidAsset':
-    'Check the name, exchange, type and ISIN of {{subject}}. Nothing was changed.',
+    'Check the name, type and ISIN of {{subject}}. Nothing was changed.',
   'ai.duplicateAsset':
     '{{subject}} or its ISIN is already in the catalog, or repeats in this list. Nothing was changed. Check the files again to see what is still missing.',
   'ai.failed':
@@ -52,6 +52,21 @@ const en = {
     'Trades or dividends already use {{subject}}. Nothing was changed.',
   'ai.changed':
     'The catalog changed after the check. Nothing was saved. Check the files again.',
+  'ac.title': 'Assets: {{total}}',
+  'ac.selectAll': 'Select all unused assets in this list',
+  'ac.select': 'Select {{symbol}}',
+  'ac.used': 'In use',
+  'ac.delete': 'Delete assets',
+  'ac.deleteHelp':
+    'Select one or more assets in the list above. Assets marked “In use” have trades or dividends, so they cannot be deleted.',
+  'ac.deleteSelected': 'Delete selected assets: {{total}}',
+  'ac.deleteWarning':
+    'These assets will be deleted for everyone, with their splits and stored prices. This cannot be undone.',
+  'ac.deleted': 'Assets deleted: {{total}}.',
+  'ac.changed':
+    'The asset list has changed in the meantime. Nothing was deleted. Check your selection and try again.',
+  'ac.failed':
+    'The request could not be confirmed. Check the list to see which assets are still there.',
   'ti.title': 'Import trades from Freedom24',
   'ti.unknown':
     'If the file has assets that ZiApp does not know yet, the check lists them for your administrator.',
@@ -122,7 +137,7 @@ const uk: Record<keyof typeof en, string> = {
   'ai.unsupported':
     'Ці тікери не належать до ринку США, тому їх не можна додати: {{tickers}}',
   'ai.fillIn':
-    'У файлах немає біржі, ISIN і надійного типу активу. Заповніть ці поля та перевірте кожну назву.',
+    'У файлах немає ISIN і надійного типу активу. Заповніть ці поля та перевірте кожну назву.',
   'ai.include': 'Додати {{symbol}}',
   'ai.save': 'Зберегти вибрані активи: {{total}}',
   'ai.saved':
@@ -134,9 +149,9 @@ const uk: Record<keyof typeof en, string> = {
   'ai.unsupportedFile':
     '«{{subject}}» не є файлом Trades або cash_flow із Freedom24 англійською мовою. Жоден файл не використано.',
   'ai.invalid':
-    'Перевірте файли або назву, біржу, тип та ISIN кожного активу. Нічого не змінено.',
+    'Перевірте файли або назву, тип та ISIN кожного активу. Нічого не змінено.',
   'ai.invalidAsset':
-    'Перевірте назву, біржу, тип та ISIN активу {{subject}}. Нічого не змінено.',
+    'Перевірте назву, тип та ISIN активу {{subject}}. Нічого не змінено.',
   'ai.duplicateAsset':
     '{{subject}} або його ISIN уже є в каталозі чи повторюється в цьому списку. Нічого не змінено. Перевірте файли ще раз, щоб побачити, чого бракує.',
   'ai.failed':
@@ -159,6 +174,21 @@ const uk: Record<keyof typeof en, string> = {
   'ai.inUse': '{{subject}} уже є в угодах або дивідендах. Нічого не змінено.',
   'ai.changed':
     'Каталог змінився після перевірки. Нічого не збережено. Перевірте файли ще раз.',
+  'ac.title': 'Активи: {{total}}',
+  'ac.selectAll': 'Вибрати всі невикористані активи в цьому списку',
+  'ac.select': 'Вибрати {{symbol}}',
+  'ac.used': 'Використовується',
+  'ac.delete': 'Видалити активи',
+  'ac.deleteHelp':
+    'Виберіть один або кілька активів у списку вище. Активи з позначкою «Використовується» мають угоди або дивіденди, тому їх не можна видалити.',
+  'ac.deleteSelected': 'Видалити вибрані активи: {{total}}',
+  'ac.deleteWarning':
+    'Ці активи буде видалено для всіх разом із їхніми сплітами та збереженими цінами. Цю дію не можна скасувати.',
+  'ac.deleted': 'Видалено активів: {{total}}.',
+  'ac.changed':
+    'Список активів тим часом змінився. Нічого не видалено. Перевірте вибір і спробуйте ще раз.',
+  'ac.failed':
+    'Не вдалося підтвердити запит. Перевірте список, щоб побачити, які активи залишилися.',
   'ti.title': 'Імпорт угод із Freedom24',
   'ti.unknown':
     'Якщо у файлі є активи, яких ZiApp ще не знає, перевірка покаже їхній список для адміністратора.',
@@ -230,7 +260,7 @@ const ru: Record<keyof typeof en, string> = {
   'ai.unsupported':
     'Эти тикеры не относятся к рынку США, поэтому их нельзя добавить: {{tickers}}',
   'ai.fillIn':
-    'В файлах нет биржи, ISIN и надёжного типа актива. Заполните эти поля и проверьте каждое название.',
+    'В файлах нет ISIN и надёжного типа актива. Заполните эти поля и проверьте каждое название.',
   'ai.include': 'Добавить {{symbol}}',
   'ai.save': 'Сохранить выбранные активы: {{total}}',
   'ai.saved':
@@ -242,9 +272,9 @@ const ru: Record<keyof typeof en, string> = {
   'ai.unsupportedFile':
     '«{{subject}}» не является файлом Trades или cash_flow из Freedom24 на английском языке. Ни один файл не использован.',
   'ai.invalid':
-    'Проверьте файлы или название, биржу, тип и ISIN каждого актива. Ничего не изменено.',
+    'Проверьте файлы или название, тип и ISIN каждого актива. Ничего не изменено.',
   'ai.invalidAsset':
-    'Проверьте название, биржу, тип и ISIN актива {{subject}}. Ничего не изменено.',
+    'Проверьте название, тип и ISIN актива {{subject}}. Ничего не изменено.',
   'ai.duplicateAsset':
     '{{subject}} или его ISIN уже есть в каталоге либо повторяется в этом списке. Ничего не изменено. Проверьте файлы ещё раз, чтобы увидеть, чего не хватает.',
   'ai.failed':
@@ -269,6 +299,21 @@ const ru: Record<keyof typeof en, string> = {
     '{{subject}} уже есть в сделках или дивидендах. Ничего не изменено.',
   'ai.changed':
     'Каталог изменился после проверки. Ничего не сохранено. Проверьте файлы ещё раз.',
+  'ac.title': 'Активы: {{total}}',
+  'ac.selectAll': 'Выбрать все неиспользуемые активы в этом списке',
+  'ac.select': 'Выбрать {{symbol}}',
+  'ac.used': 'Используется',
+  'ac.delete': 'Удалить активы',
+  'ac.deleteHelp':
+    'Выберите один или несколько активов в списке выше. У активов с пометкой «Используется» есть сделки или дивиденды, поэтому их нельзя удалить.',
+  'ac.deleteSelected': 'Удалить выбранные активы: {{total}}',
+  'ac.deleteWarning':
+    'Эти активы будут удалены для всех вместе с их сплитами и сохранёнными ценами. Это действие нельзя отменить.',
+  'ac.deleted': 'Удалено активов: {{total}}.',
+  'ac.changed':
+    'Список активов тем временем изменился. Ничего не удалено. Проверьте выбор и попробуйте ещё раз.',
+  'ac.failed':
+    'Не удалось подтвердить запрос. Проверьте список, чтобы увидеть, какие активы остались.',
   'ti.title': 'Импорт сделок из Freedom24',
   'ti.unknown':
     'Если в файле есть активы, которых ZiApp ещё не знает, проверка покажет их список для администратора.',

@@ -88,9 +88,7 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
                       </strong>
                       <span>{row.executedAtOriginal ?? row.executedAtUtc}</span>
                     </Link>
-                    <span>
-                      {row.instrument.symbol} · {row.instrument.exchangeCode}
-                    </span>
+                    <span>{row.instrument.symbol}</span>
                     <span>
                       {t('tr.' + row.rateStatus)}
                       {row.isSuperseded && ' · ' + t('tr.notUsed')}
@@ -184,7 +182,7 @@ function Details({
         >
           {(i) => (
             <h2>
-              {i.symbol} · {i.exchangeCode} · {i.name}
+              {i.symbol} · {i.name}
             </h2>
           )}
         </TradeRead>

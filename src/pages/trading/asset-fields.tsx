@@ -1,10 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  exchangeCodes,
-  isIsin,
-  namePattern,
-  symbolPattern,
-} from '../../api/assets'
+import { isIsin, namePattern, symbolPattern } from '../../api/assets'
 import type { Instrument } from '../../api/trading'
 import { Field } from './controls'
 
@@ -18,7 +13,6 @@ export function AssetFields({
   fixedSymbol?: boolean
 }) {
   const { t } = useTranslation()
-  const current = asset.exchangeCode
   return (
     <>
       {!fixedSymbol && (
@@ -43,27 +37,6 @@ export function AssetFields({
         autoComplete="off"
         required
       />
-      <label className="field">
-        <span>{t('tr.exchange')}</span>
-        <select
-          name={'exchange' + suffix}
-          defaultValue={current ?? ''}
-          required
-        >
-          <option value="" disabled>
-            {t('tr.chooseExchange')}
-          </option>
-          {/* An older asset can have a code outside the list. Do not change it silently. */}
-          {current && !exchangeCodes.includes(current) && (
-            <option value={current}>{current}</option>
-          )}
-          {exchangeCodes.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </select>
-      </label>
       <label className="field">
         <span>{t('tr.type')}</span>
         <select name={'type' + suffix} defaultValue={asset.type ?? ''} required>

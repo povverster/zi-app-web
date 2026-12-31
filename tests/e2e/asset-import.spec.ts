@@ -6,7 +6,6 @@ import { resources } from '../../src/i18n/resources'
 const asset = {
   id: '00000000-0000-4000-8000-000000000001',
   symbol: 'DEMO',
-  exchangeCode: 'NYSE',
   name: 'Invented company with a rather long name for a narrow screen',
   type: 'Stock',
   isin: null,
@@ -54,6 +53,30 @@ test('asset import and editing fit every language and screen and stay accessible
   )
   await page.route('**/api/instruments/import', (r) =>
     r.fulfill({ json: { added: [asset], renamed: 1, deleted: 0 } }),
+  )
+  await page.route('**/api/instruments/usage', (r) =>
+    r.fulfill({
+      json: [
+        { ...asset, isUsed: true, splits: 0 },
+        {
+          id: '00000000-0000-4000-8000-000000000002',
+          symbol: 'EXTRA',
+          name: 'Invented bond fund that nobody holds any more',
+          isUsed: false,
+          splits: 2,
+        },
+        {
+          id: '00000000-0000-4000-8000-000000000003',
+          symbol: 'SPARE',
+          name: 'Invented fund',
+          isUsed: false,
+          splits: 0,
+        },
+      ],
+    }),
+  )
+  await page.route('**/api/instruments/delete', (r) =>
+    r.fulfill({ status: 409, json: { code: 'InUse', subject: 'EXTRA' } }),
   )
   await page.route('**/api/instruments/' + asset.id, (r) =>
     r.request().method() === 'PUT'
@@ -110,7 +133,6 @@ test('asset import and editing fit every language and screen and stay accessible
     await page.getByRole('checkbox').first().uncheck()
     const group = page.getByRole('group', { name: 'BRK.B' })
     await group.getByLabel(t['tr.instrumentName']).fill('Invented Holdings')
-    await group.getByLabel(t['tr.exchange']).selectOption('NYSE')
     await group.getByLabel(t['tr.type']).selectOption('Stock')
     await page
       .getByRole('button', { name: t['ai.save'].replace('{{total}}', '2') })
@@ -135,6 +157,24 @@ test('asset import and editing fit every language and screen and stay accessible
     await expect(zone.getByRole('button')).toHaveCount(0)
     await verify(language + '-in-use')
     inUse = false
+
+    await page.goto('/instruments')
+    await expect(
+      page.getByLabel(t['ac.select'].replace('{{symbol}}', 'DEMO')),
+    ).toBeDisabled()
+    await page.getByLabel(t['ac.selectAll']).check()
+    await verify(language + '-list')
+    const remove = page.getByRole('button', {
+      name: t['ac.deleteSelected'].replace('{{total}}', '2'),
+    })
+    await remove.click()
+    await typed.fill(t['ai.replacePhrase'])
+    await verify(language + '-delete')
+    await remove.click()
+    await expect(page.getByRole('alert')).toHaveText(
+      t['ai.inUse'].replace('{{subject}}', 'EXTRA'),
+    )
+    await verify(language + '-refused')
 
     await page.goto('/instruments/' + asset.id + '/edit')
     await expect(

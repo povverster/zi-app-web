@@ -14,7 +14,6 @@ test('a Freedom24 file adds, updates and replaces the trades of one portfolio', 
   const add = (symbol: string) =>
     post(page, '/instruments', {
       symbol,
-      exchangeCode: 'NYSE',
       name: 'Invented asset',
       type: 'Etf',
     })

@@ -14,7 +14,6 @@ const path = '/portfolios/' + pid + '/holdings',
 const instrument = {
   id: iid,
   symbol: 'MIX',
-  exchangeCode: 'TEST',
   name: 'Holdings fixture',
   type: 'Etf',
   isin: null,

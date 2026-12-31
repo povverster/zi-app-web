@@ -33,7 +33,6 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
   const stock = await post(page, '/instruments', {
     name: 'Annual fixture',
     symbol: 'AS' + randomUUID().slice(0, 7),
-    exchangeCode: 'TEST',
     type: 'Stock',
   })
   expect(stock.status).toBe(201)

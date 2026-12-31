@@ -63,7 +63,6 @@ test('year-specific settings preserve signed losses and immutable tax amounts fo
   const stock = await post(page, '/instruments', {
     name: 'Tax fixture',
     symbol: 'CT' + randomUUID().slice(0, 7).toUpperCase(),
-    exchangeCode: 'TEST',
     type: 'Stock',
   })
   expect(stock.status).toBe(201)

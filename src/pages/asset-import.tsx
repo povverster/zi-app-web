@@ -13,6 +13,7 @@ import { readAssetForm } from '../api/assets'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
 import { AssetFields } from './trading/asset-fields'
+import { AssetsToDelete } from './trading/assets-to-delete'
 import { Field } from './trading/controls'
 import { useImportPost } from './trading/use-import-post'
 
@@ -86,7 +87,7 @@ function Results({
             <ul className="trade-list">
               {existing.map((row) => (
                 <li key={row.id}>
-                  {row.symbol} · {row.exchangeCode} · {row.name}
+                  {row.symbol} · {row.name}
                 </li>
               ))}
             </ul>
@@ -174,18 +175,7 @@ function Results({
                   <summary>
                     {t('ai.toDelete', { total: notInFiles.length })}
                   </summary>
-                  <ul className="trade-list">
-                    {notInFiles.map((row) => (
-                      <li key={row.id}>
-                        <strong>
-                          {row.symbol} · {row.name}
-                        </strong>
-                        {!!row.splits && (
-                          <span>{t('ai.splits', { total: row.splits })}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  <AssetsToDelete rows={notInFiles} />
                 </details>
                 {replacing ? (
                   <TypedConfirmation
@@ -248,7 +238,7 @@ export function AssetImportPage() {
                 {saved.added.map((row) => (
                   <li key={row.id}>
                     <Link to={'/instruments/' + row.id + '/splits'}>
-                      {row.symbol} · {row.exchangeCode} · {row.name}
+                      {row.symbol} · {row.name}
                     </Link>
                   </li>
                 ))}
