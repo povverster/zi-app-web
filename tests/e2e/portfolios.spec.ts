@@ -64,9 +64,9 @@ test('portfolio forms and details fit all locales and pass accessibility checks'
             .analyze()
         ).violations,
       ).toEqual([])
-      if (code === 'uk' && (screen === 'list' || screen === 'details'))
+      if (screen === 'details' || (code === 'uk' && screen === 'list'))
         await page.screenshot({
-          path: info.outputPath(screen + '.png'),
+          path: info.outputPath(code + '-' + screen + '.png'),
           fullPage: true,
         })
     }

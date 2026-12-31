@@ -53,6 +53,8 @@ const en = {
   'ai.changed':
     'The catalog changed after the check. Nothing was saved. Check the files again.',
   'ti.title': 'Import trades from Freedom24',
+  'ti.unknown':
+    'If the file has assets that ZiApp does not know yet, the check lists them for your administrator.',
   'ti.intro':
     'Upload your Freedom24 Trades file. You see every change before it is saved. Deposits, withdrawals and dividends are not imported yet.',
   'ti.file': 'Trades file (.xlsx)',
@@ -158,6 +160,8 @@ const uk: Record<keyof typeof en, string> = {
   'ai.changed':
     'Каталог змінився після перевірки. Нічого не збережено. Перевірте файли ще раз.',
   'ti.title': 'Імпорт угод із Freedom24',
+  'ti.unknown':
+    'Якщо у файлі є активи, яких ZiApp ще не знає, перевірка покаже їхній список для адміністратора.',
   'ti.intro':
     'Завантажте файл Trades із Freedom24. Ви побачите кожну зміну до збереження. Поповнення, виведення коштів і дивіденди поки не імпортуються.',
   'ti.file': 'Файл Trades (.xlsx)',
@@ -266,6 +270,8 @@ const ru: Record<keyof typeof en, string> = {
   'ai.changed':
     'Каталог изменился после проверки. Ничего не сохранено. Проверьте файлы ещё раз.',
   'ti.title': 'Импорт сделок из Freedom24',
+  'ti.unknown':
+    'Если в файле есть активы, которых ZiApp ещё не знает, проверка покажет их список для администратора.',
   'ti.intro':
     'Загрузите файл Trades из Freedom24. Вы увидите каждое изменение до сохранения. Пополнения, вывод средств и дивиденды пока не импортируются.',
   'ti.file': 'Файл Trades (.xlsx)',
