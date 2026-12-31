@@ -45,6 +45,7 @@ function safeInstrumentPath(path: string) {
 }
 
 function safeAdminPath(path: string) {
+  if (path === '/instruments/import') return true
   const [root, admin, accounts, id, ...rest] = path.split('/')
   return (
     root === '' &&

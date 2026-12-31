@@ -3,6 +3,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code?: string,
     readonly rateBlockers?: unknown,
+    readonly subject?: string,
   ) {
     super('The API request failed.')
     this.name = 'ApiError'
@@ -74,10 +75,19 @@ async function requestResponse(
       'rateBlockers' in problem
         ? problem.rateBlockers
         : undefined
+    // The file name or symbol a broker import error is about. Render it as text only.
+    const subject =
+      problem &&
+      typeof problem === 'object' &&
+      'subject' in problem &&
+      typeof problem.subject === 'string'
+        ? problem.subject
+        : undefined
     throw new ApiError(
       response.status,
       csrf ? 'InvalidCsrfToken' : code,
       blockers,
+      subject,
     )
   }
   return response
@@ -143,12 +153,19 @@ export async function writeApiJson<T>(
 ): Promise<T> {
   // Fetch for every mutation: no stale identity-bound tokens or persistent token storage.
   const token = await freshCsrf(options.signal)
+  const isForm = body instanceof FormData
   return request<T>(
     path,
     {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: {
+        // The browser sets the multipart boundary for an upload itself.
+        ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+        'X-CSRF-TOKEN': token,
+      },
+      ...(body === undefined
+        ? {}
+        : { body: isForm ? body : JSON.stringify(body) }),
     },
     options,
   )

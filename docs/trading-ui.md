@@ -1,6 +1,6 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, a super admin can add it under **Stock and ETF splits → Add catalog instrument**. Use the exchange code to distinguish listings with the same symbol.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, a super admin can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Use the exchange code to distinguish listings with the same symbol.
 
 ## Records, corrections and rates
 
