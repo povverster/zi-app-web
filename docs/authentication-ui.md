@@ -11,7 +11,7 @@ workbooks were not accessed or changed.
   `/account` is for both roles. `/admin/accounts`, `/admin/accounts/new` and
   `/admin/accounts/:id` additionally require `SuperAdmin`. Portfolio, tax settings and
   annual summary routes require `User`. `/instruments` is open to both roles, and
-  super administrators get their own overview. `/connection` and
+  administrators get their own overview. `/connection` and
   unknown-route screens remain public. The backend remains the authority:
   hiding links or redirecting is not authorization.
 - `AuthProvider` starts the external session store in `src/auth/store.ts`.
@@ -40,7 +40,7 @@ workbooks were not accessed or changed.
   generic localized rejection rather than exposing database/Identity diagnostics.
   The current CSRF ProblemDetails title is mapped to a local error key; if the API
   adds a stable machine code, update the helper and regression test together.
-- Only super admins provision `User` or `SuperAdmin` accounts. The latter requires
+- Only administrators provision `User` or `SuperAdmin` accounts. The latter requires
   explicit privilege confirmation. Names/emails are trimmed; passwords are not.
   Native field validation and password guidance match current bounds/policy.
   Creating an account and resetting a password ask for the password twice. Only the
@@ -54,7 +54,7 @@ workbooks were not accessed or changed.
   sessions end.
 - **Accounts** lists everyone except the signed-in administrator. A person's page changes
   the name, email and role, resets the password, and disables, enables or deletes the account.
-  Making someone a super administrator needs a confirmation. Disabling and deleting need the
+  Making someone an administrator needs a confirmation. Disabling and deleting need the
   person's name typed by hand: the red button stays off until it matches, and pasting or
   dropping text is blocked. The API checks the name again before deleting. Deleting also
   removes the person's portfolios and records and cannot be undone.
@@ -145,7 +145,7 @@ implementation. The [annual preparation guide](annual-preparation-ui.md) covers 
 5. Cover loading, empty, retry, validation, conflict, 401/403/404 and busy states
    in all three locales. Verify create/rename/archive/restore persistence after
    reload with the actual API and isolated DB. Use two accounts to prove isolation,
-   including a super admin, who cannot open portfolios at all.
+   including an administrator, who cannot open portfolios at all.
 6. Extend/reuse the disposable harness, not personal fixtures. Preserve default
    ports 5050/5051 and existing migrations. Run check/dev/preview browser suites
    and real acceptance; update all affected docs/changelogs with actual results.

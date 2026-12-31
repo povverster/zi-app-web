@@ -26,9 +26,9 @@ const en = {
   'auth.csrfError':
     'The security check failed. Try again to request a new security token.',
   'auth.forbidden': 'Access restricted',
-  'auth.forbiddenBody': 'Only a super administrator can manage accounts.',
+  'auth.forbiddenBody': 'Only an administrator can manage accounts.',
   'auth.userOnlyBody':
-    'Super administrators do not have portfolios. Sign in with a regular user account to open this page.',
+    'Administrators do not have portfolios. Sign in with a regular user account to open this page.',
   'auth.rateLimited': 'Too many attempts. Wait before trying again.',
   'auth.signedIn': 'Signed in as',
   'auth.account': 'Account',
@@ -36,17 +36,17 @@ const en = {
   'accounts.eyebrow': 'ADMINISTRATION',
   'accounts.title': 'Give someone access.',
   'accounts.subtitle':
-    'Create an active account. Users have their own private portfolios; super administrators only manage the app.',
+    'Create an active account. Users have their own private portfolios; administrators only manage the app.',
   'accounts.details': 'New account details',
   'accounts.name': 'Display name',
   'accounts.role': 'Role',
   'accounts.user': 'User',
-  'accounts.admin': 'Super administrator',
+  'accounts.admin': 'Administrator',
   'accounts.language': 'Preferred language',
   'accounts.create': 'Create account',
   'accounts.creating': 'Creating account…',
   'accounts.confirmAdmin':
-    'I confirm this account is only for administration: it can create other accounts, including super administrators, and has no portfolios.',
+    'I confirm this account is only for administration: it can create other accounts, including administrators, and has no portfolios.',
   'accounts.repeatPassword': 'Repeat password',
   'accounts.passwordRules':
     'Use 12–256 characters, including uppercase and lowercase Latin letters, a digit and a symbol.',
@@ -102,10 +102,9 @@ const uk: AuthTranslation = {
   'auth.csrfError':
     'Перевірка безпеки не пройдена. Повторіть спробу, щоб отримати новий токен безпеки.',
   'auth.forbidden': 'Доступ обмежено',
-  'auth.forbiddenBody':
-    'Керувати обліковими записами може лише суперадміністратор.',
+  'auth.forbiddenBody': 'Керувати обліковими записами може лише адміністратор.',
   'auth.userOnlyBody':
-    'Суперадміністратори не мають портфелів. Щоб відкрити цю сторінку, увійдіть зі звичайним обліковим записом користувача.',
+    'Адміністратори не мають портфелів. Щоб відкрити цю сторінку, увійдіть зі звичайним обліковим записом користувача.',
   'auth.rateLimited': 'Забагато спроб. Зачекайте перед наступною спробою.',
   'auth.signedIn': 'Ви увійшли як',
   'auth.account': 'Обліковий запис',
@@ -113,17 +112,17 @@ const uk: AuthTranslation = {
   'accounts.eyebrow': 'АДМІНІСТРУВАННЯ',
   'accounts.title': 'Надайте доступ.',
   'accounts.subtitle':
-    'Створіть активний обліковий запис. Користувачі мають власні приватні портфелі, а суперадміністратори лише керують застосунком.',
+    'Створіть активний обліковий запис. Користувачі мають власні приватні портфелі, а адміністратори лише керують застосунком.',
   'accounts.details': 'Дані нового облікового запису',
   'accounts.name': 'Ім’я для відображення',
   'accounts.role': 'Роль',
   'accounts.user': 'Користувач',
-  'accounts.admin': 'Суперадміністратор',
+  'accounts.admin': 'Адміністратор',
   'accounts.language': 'Бажана мова',
   'accounts.create': 'Створити обліковий запис',
   'accounts.creating': 'Створення…',
   'accounts.confirmAdmin':
-    'Підтверджую, що цей обліковий запис лише для адміністрування: він може створювати інші облікові записи, зокрема суперадміністраторів, і не має портфелів.',
+    'Підтверджую, що цей обліковий запис лише для адміністрування: він може створювати інші облікові записи, зокрема адміністраторів, і не має портфелів.',
   'accounts.repeatPassword': 'Повторіть пароль',
   'accounts.passwordRules':
     'Від 12 до 256 символів: великі й малі латинські літери, цифра та спеціальний символ.',
@@ -178,9 +177,9 @@ const ru: AuthTranslation = {
     'Проверка безопасности не пройдена. Повторите попытку, чтобы получить новый токен безопасности.',
   'auth.forbidden': 'Доступ ограничен',
   'auth.forbiddenBody':
-    'Управлять учётными записями может только суперадминистратор.',
+    'Управлять учётными записями может только администратор.',
   'auth.userOnlyBody':
-    'У суперадминистраторов нет портфелей. Чтобы открыть эту страницу, войдите с обычной учётной записью пользователя.',
+    'У администраторов нет портфелей. Чтобы открыть эту страницу, войдите с обычной учётной записью пользователя.',
   'auth.rateLimited':
     'Слишком много попыток. Подождите перед следующей попыткой.',
   'auth.signedIn': 'Вы вошли как',
@@ -189,17 +188,17 @@ const ru: AuthTranslation = {
   'accounts.eyebrow': 'АДМИНИСТРИРОВАНИЕ',
   'accounts.title': 'Предоставьте доступ.',
   'accounts.subtitle':
-    'Создайте активную учётную запись. У пользователей есть собственные личные портфели, а суперадминистраторы только управляют приложением.',
+    'Создайте активную учётную запись. У пользователей есть собственные личные портфели, а администраторы только управляют приложением.',
   'accounts.details': 'Данные новой учётной записи',
   'accounts.name': 'Отображаемое имя',
   'accounts.role': 'Роль',
   'accounts.user': 'Пользователь',
-  'accounts.admin': 'Суперадминистратор',
+  'accounts.admin': 'Администратор',
   'accounts.language': 'Предпочитаемый язык',
   'accounts.create': 'Создать учётную запись',
   'accounts.creating': 'Создание…',
   'accounts.confirmAdmin':
-    'Подтверждаю, что эта учётная запись только для администрирования: она может создавать другие учётные записи, включая суперадминистраторов, и не имеет портфелей.',
+    'Подтверждаю, что эта учётная запись только для администрирования: она может создавать другие учётные записи, включая администраторов, и не имеет портфелей.',
   'accounts.repeatPassword': 'Повторите пароль',
   'accounts.passwordRules':
     'От 12 до 256 символов: прописные и строчные латинские буквы, цифра и специальный символ.',

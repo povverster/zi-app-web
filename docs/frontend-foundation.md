@@ -89,7 +89,7 @@ to the configured-report stage and is not a fresh backend run.
    Fetch CSRF before login, renew it after login and send it on all mutations.
    Handle initial loading, invalid credentials, inactive/locked accounts, session
    expiry, unauthorized and forbidden responses without exposing diagnostics.
-3. Add super-admin account provisioning using the existing API and role checks.
+3. Add administrator account provisioning using the existing API and role checks.
    There is no public registration. The backend remains the authorization boundary.
    Coordinate the browser preference with the API language enum explicitly.
 4. Test the real API cookie/CSRF flow through the Vite proxy, including login,

@@ -20,6 +20,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The **Super administrator** role is now called **Administrator** in English, Ukrainian and Russian. Its permissions are unchanged, and the API still uses `SuperAdmin`.
+
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
 
 - Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and annual summary pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.

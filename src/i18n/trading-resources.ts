@@ -12,7 +12,7 @@ const en = {
   'tr.searchLabel': 'Symbol, exchange or name',
   'tr.search': 'Search',
   'tr.noInstruments':
-    'No matching instruments. A super admin can add one to the catalog.',
+    'No matching instruments. An administrator can add one to the catalog.',
   'tr.addInstrument': 'Add catalog instrument',
   'tr.saveInstrument': 'Save and select instrument',
   'tr.symbol': 'Symbol',
@@ -100,7 +100,7 @@ const uk: Record<keyof typeof en, string> = {
   'tr.searchLabel': 'Тикер, біржа або назва',
   'tr.search': 'Знайти',
   'tr.noInstruments':
-    'Інструментів не знайдено. Суперадміністратор може додати інструмент до каталогу.',
+    'Інструментів не знайдено. Адміністратор може додати інструмент до каталогу.',
   'tr.addInstrument': 'Додати інструмент до каталогу',
   'tr.saveInstrument': 'Зберегти й вибрати інструмент',
   'tr.symbol': 'Тикер',
@@ -186,7 +186,7 @@ const ru: Record<keyof typeof en, string> = {
   'tr.searchLabel': 'Тикер, биржа или название',
   'tr.search': 'Найти',
   'tr.noInstruments':
-    'Инструменты не найдены. Суперадминистратор может добавить инструмент в каталог.',
+    'Инструменты не найдены. Администратор может добавить инструмент в каталог.',
   'tr.addInstrument': 'Добавить инструмент в каталог',
   'tr.saveInstrument': 'Сохранить и выбрать инструмент',
   'tr.symbol': 'Тикер',

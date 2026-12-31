@@ -12,7 +12,7 @@ A missing or unverified exchange rate leaves the instrument quantity visible and
 
 ## Recording a shared split
 
-Choose the instrument and exchange, then select **Record a split**. For a two-for-one split enter **2 new units for 1 old unit**. For a one-for-three reverse split enter **1 for 3**. Enter the source notice's effective timestamp with its offset and a source reference. Super admins review the instrument, ratio and effective time before confirming. The change applies to every affected portfolio, including archived portfolios and those owned by other users.
+Choose the instrument and exchange, then select **Record a split**. For a two-for-one split enter **2 new units for 1 old unit**. For a one-for-three reverse split enter **1 for 3**. Enter the source notice's effective timestamp with its offset and a source reference. Administrators review the instrument, ratio and effective time before confirming. The change applies to every affected portfolio, including archived portfolios and those owned by other users.
 
 To correct a current split, open it, choose **Correct split**, enter a reason, and review the replacement. **Include superseded split revisions** shows both records. The replacement links back to its predecessor. Legacy records show which provenance fields were unrecorded. Source references display as text. The API checks for duplicate effective times and rejects changes that would invalidate later sales.
 

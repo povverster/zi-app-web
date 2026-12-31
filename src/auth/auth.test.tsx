@@ -100,7 +100,7 @@ describe('authentication screens', () => {
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
   })
   it.each(languages)(
-    'gives a super administrator only administration links in $code',
+    'gives an administrator only administration links in $code',
     async ({ code }) => {
       const t = resources[code].translation
       vi.stubGlobal(
@@ -135,7 +135,7 @@ describe('authentication screens', () => {
     '/portfolios/' + testAccount.id + '/configured-tax-reports',
     '/tax-settings',
     '/annual-summaries',
-  ])('refuses %s for a super administrator', async (path) => {
+  ])('refuses %s for an administrator', async (path) => {
     const fetcher = vi.fn(async () => Response.json(testAdmin))
     vi.stubGlobal('fetch', fetcher)
     renderApp(path)
@@ -143,7 +143,7 @@ describe('authentication screens', () => {
       await screen.findByRole('heading', { name: 'Access restricted' }),
     ).toBeVisible()
     expect(
-      screen.getByText(/Super administrators do not have portfolios/),
+      screen.getByText(/Administrators do not have portfolios/),
     ).toBeVisible()
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
@@ -270,7 +270,7 @@ describe('authentication screens', () => {
       }),
     )
   })
-  it('shows explicit confirmation for creating a super administrator', async () => {
+  it('shows explicit confirmation for creating an administrator', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Response.json(testAdmin)),
