@@ -13,7 +13,6 @@ import { testAccount, testAdmin } from '../test/accounts'
 const asset = {
   id: '019a0000-0000-7000-8000-000000000003',
   symbol: 'KNOWN',
-  exchangeCode: 'NYSE',
   name: 'Known Company',
   type: 'Stock',
   currencyCode: 'USD',
@@ -82,7 +81,6 @@ async function check(...files: File[]) {
 async function complete(symbol: string, type: string, name?: string) {
   const group = within(screen.getByRole('group', { name: symbol }))
   if (name) await userEvent.type(group.getByLabelText('Instrument name'), name)
-  await userEvent.selectOptions(group.getByLabelText('Exchange code'), 'ARCA')
   await userEvent.selectOptions(group.getByLabelText('Instrument type'), type)
 }
 
@@ -135,7 +133,6 @@ describe('asset import', () => {
       instruments: [
         {
           symbol: 'BBB',
-          exchangeCode: 'ARCA',
           name: 'Second Company',
           type: 'Stock',
           isin: null,

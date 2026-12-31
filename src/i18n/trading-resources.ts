@@ -9,19 +9,17 @@ const en = {
   'tr.noCorrections': 'No corrections on this page.',
   'tr.instrument': 'Instrument',
   'tr.change': 'Change instrument',
-  'tr.searchLabel': 'Symbol, exchange or name',
+  'tr.searchLabel': 'Symbol or name',
   'tr.search': 'Search',
   'tr.noInstruments':
     'No matching instruments. An administrator can add one to the catalog.',
   'tr.addInstrument': 'Add catalog instrument',
   'tr.saveInstrument': 'Save and select instrument',
   'tr.symbol': 'Symbol',
-  'tr.exchange': 'Exchange code',
   'tr.instrumentName': 'Instrument name',
   'tr.type': 'Instrument type',
   'tr.Stock': 'Stock',
   'tr.isin': 'ISIN (optional)',
-  'tr.chooseExchange': 'Choose an exchange',
   'tr.chooseType': 'Choose a type',
   'tr.symbolHelp':
     'Use Latin letters and digits. A dot or hyphen can separate them, as in ABC.B.',
@@ -34,7 +32,7 @@ const en = {
     'The change applies to everyone, including trades already recorded. Saved reports keep the earlier details.',
   'tr.saveAsset': 'Save asset',
   'tr.assetInvalid':
-    'Check the symbol, name, exchange, type and ISIN. Nothing was saved.',
+    'Check the symbol, name, type and ISIN. Nothing was saved.',
   'tr.assetDuplicate':
     'Another asset already has this symbol or ISIN. Nothing was saved.',
   'tr.assetFailed':
@@ -116,19 +114,17 @@ const uk: Record<keyof typeof en, string> = {
   'tr.noCorrections': 'На цій сторінці немає виправлень.',
   'tr.instrument': 'Інструмент',
   'tr.change': 'Змінити інструмент',
-  'tr.searchLabel': 'Тикер, біржа або назва',
+  'tr.searchLabel': 'Тикер або назва',
   'tr.search': 'Знайти',
   'tr.noInstruments':
     'Інструментів не знайдено. Адміністратор може додати інструмент до каталогу.',
   'tr.addInstrument': 'Додати інструмент до каталогу',
   'tr.saveInstrument': 'Зберегти й вибрати інструмент',
   'tr.symbol': 'Тикер',
-  'tr.exchange': 'Код біржі',
   'tr.instrumentName': 'Назва інструмента',
   'tr.type': 'Тип інструмента',
   'tr.Stock': 'Акція',
   'tr.isin': 'ISIN (необов’язково)',
-  'tr.chooseExchange': 'Виберіть біржу',
   'tr.chooseType': 'Виберіть тип',
   'tr.symbolHelp':
     'Використовуйте латинські літери та цифри. Між ними може бути крапка або дефіс, наприклад ABC.B.',
@@ -141,7 +137,7 @@ const uk: Record<keyof typeof en, string> = {
     'Зміни побачать усі, зокрема в уже записаних угодах. У збережених звітах залишаться попередні дані.',
   'tr.saveAsset': 'Зберегти актив',
   'tr.assetInvalid':
-    'Перевірте тикер, назву, біржу, тип та ISIN. Нічого не збережено.',
+    'Перевірте тикер, назву, тип та ISIN. Нічого не збережено.',
   'tr.assetDuplicate':
     'Інший актив уже має такий тикер або ISIN. Нічого не збережено.',
   'tr.assetFailed':
@@ -221,19 +217,17 @@ const ru: Record<keyof typeof en, string> = {
   'tr.noCorrections': 'На этой странице нет исправлений.',
   'tr.instrument': 'Инструмент',
   'tr.change': 'Сменить инструмент',
-  'tr.searchLabel': 'Тикер, биржа или название',
+  'tr.searchLabel': 'Тикер или название',
   'tr.search': 'Найти',
   'tr.noInstruments':
     'Инструменты не найдены. Администратор может добавить инструмент в каталог.',
   'tr.addInstrument': 'Добавить инструмент в каталог',
   'tr.saveInstrument': 'Сохранить и выбрать инструмент',
   'tr.symbol': 'Тикер',
-  'tr.exchange': 'Код биржи',
   'tr.instrumentName': 'Название инструмента',
   'tr.type': 'Тип инструмента',
   'tr.Stock': 'Акция',
   'tr.isin': 'ISIN (необязательно)',
-  'tr.chooseExchange': 'Выберите биржу',
   'tr.chooseType': 'Выберите тип',
   'tr.symbolHelp':
     'Используйте латинские буквы и цифры. Между ними может быть точка или дефис, например ABC.B.',
@@ -246,7 +240,7 @@ const ru: Record<keyof typeof en, string> = {
     'Изменения увидят все, в том числе в уже записанных сделках. В сохранённых отчётах останутся прежние данные.',
   'tr.saveAsset': 'Сохранить актив',
   'tr.assetInvalid':
-    'Проверьте тикер, название, биржу, тип и ISIN. Ничего не сохранено.',
+    'Проверьте тикер, название, тип и ISIN. Ничего не сохранено.',
   'tr.assetDuplicate':
     'У другого актива уже есть такой тикер или ISIN. Ничего не сохранено.',
   'tr.assetFailed':

@@ -27,7 +27,7 @@ async function checkAccessibility(page: Page) {
 }
 async function trade(page: Page, side: 'Buy' | 'Sell', price: string) {
   await link(page, 'Record a trade').click()
-  await page.getByLabel('Symbol, exchange or name').fill('ZPERF')
+  await page.getByLabel('Symbol or name').fill('ZPERF')
   await button(page, 'Search').click()
   await page.getByRole('button', { name: /ZPERF/ }).click()
   await expect(button(page, 'Change instrument')).toBeVisible()

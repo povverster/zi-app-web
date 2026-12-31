@@ -12,7 +12,6 @@ const totals = {
 const instrument = {
   id,
   symbol: 'T',
-  exchangeCode: 'X',
   name: 'Test',
   type: 'Stock',
   currencyCode: 'USD',

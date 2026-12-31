@@ -17,7 +17,6 @@ const portfolio = {
 const security = {
   id: instrument,
   symbol: 'SAMPLE',
-  exchangeCode: 'TEST',
   name: 'Sample fund',
   type: 'Etf',
   currencyCode: 'USD',
@@ -226,7 +225,7 @@ test('catalog search and pagination preserve exact form input through validation
     return r.fulfill({ json: result(n === 2 ? [security] : [], n, 21) })
   })
   await page.goto(base + '/new')
-  await page.getByLabel('Symbol, exchange or name').fill('S&P')
+  await page.getByLabel('Symbol or name').fill('S&P')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByRole('button', { name: 'Next page' }).click()
   await page.getByRole('button', { name: /SAMPLE/ }).click()

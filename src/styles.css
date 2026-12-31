@@ -882,10 +882,12 @@ footer {
 .portfolio-filter {
   cursor: pointer;
   width: fit-content;
+  flex-wrap: nowrap;
   min-height: 44px;
 }
 .portfolio-filter input {
   accent-color: var(--color-forest);
+  flex-shrink: 0;
 }
 .portfolio-list {
   list-style: none;
@@ -1204,6 +1206,44 @@ footer {
   display: grid;
   gap: 4px;
 }
+.asset-list {
+  margin-block: 8px 20px;
+}
+.asset-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  border-top: 1px solid var(--color-line);
+}
+.asset-list label {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -14px;
+}
+.asset-list input {
+  accent-color: var(--color-forest);
+}
+.asset-list a {
+  padding-block: 10px;
+}
+.asset-list span {
+  grid-column: 2;
+  padding-bottom: 10px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+@media (min-width: 761px) {
+  .asset-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .asset-list span {
+    grid-column: 3;
+    padding-bottom: 0;
+  }
+}
 .trade-list a span {
   display: block;
 }
@@ -1362,7 +1402,7 @@ footer {
 @media (min-width: 1100px) {
   /* Fund names are long. The other fields hold short codes. */
   .import-asset fieldset:not([hidden]) {
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr;
   }
 }
 .import-asset .field {

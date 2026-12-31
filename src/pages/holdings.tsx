@@ -29,8 +29,7 @@ function PositionPanel({
         <Link to={splits}>{t('hs.splits')}</Link>
       </div>
       <p>
-        {p.instrument.exchangeCode} · {t('tr.quantity')}{' '}
-        <strong>{local(p.quantity)}</strong>
+        {t('tr.quantity')} <strong>{local(p.quantity)}</strong>
       </p>
       {p.splitIds.length > 0 && (
         <details>

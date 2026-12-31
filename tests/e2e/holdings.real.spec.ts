@@ -13,7 +13,6 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   const instrument = await post(page, '/instruments', {
     name: 'Holdings fixture',
     symbol,
-    exchangeCode: 'TEST',
     type: 'Stock',
   })
   expect(instrument.status).toBe(201)
@@ -43,9 +42,8 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await page.goto(base)
   await page.getByRole('link', { name: 'Holdings', exact: true }).click()
   const position = page.locator('.ledger-position')
-  await expect(
-    position.getByText('TEST · Quantity 2', { exact: true }),
-  ).toBeVisible()
+  const quantity = position.locator('.ledger-heading + p')
+  await expect(quantity).toHaveText('Quantity 2')
   await expect(
     position.getByRole('link', { name: /Rate pending/ }),
   ).toHaveCount(2)
@@ -102,9 +100,10 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     ),
   ).toBe(403)
   await page.goto('/instruments')
-  await page.getByLabel('Symbol, exchange or name').fill(symbol)
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await page.getByRole('button', { name: new RegExp(symbol) }).click()
+  await page.getByLabel('Symbol or name').fill(symbol)
+  // The portfolio above uses this asset, so it can be opened but not deleted.
+  await expect(page.getByLabel('Select ' + symbol)).toBeDisabled()
+  await page.getByRole('link', { name: new RegExp(symbol) }).click()
   await page.getByRole('link', { name: 'Record a split' }).click()
   await page.getByLabel('Original effective timestamp').fill(input.effectiveAt)
   await page.getByLabel('New units').fill('2')
@@ -120,19 +119,13 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   const original = page.url()
   await switchTo(page, email)
   await page.goto(base + '/holdings')
-  await expect(
-    position.getByText('TEST · Quantity 5', { exact: true }),
-  ).toBeVisible()
+  await expect(quantity).toHaveText('Quantity 5')
   await expect(profit.getByRole('cell')).toHaveText(['68.5', '2859'])
   await page.getByLabel('Holdings as of (optional)').fill(buy.executedAt)
   await page.getByRole('button', { name: 'Show holdings', exact: true }).click()
-  await expect(
-    position.getByText('TEST · Quantity 3', { exact: true }),
-  ).toBeVisible()
+  await expect(quantity).toHaveText('Quantity 3')
   await page.reload()
-  await expect(
-    position.getByText('TEST · Quantity 3', { exact: true }),
-  ).toBeVisible()
+  await expect(quantity).toHaveText('Quantity 3')
   await expect(profit.getByRole('cell')).toHaveText(['0', '0'])
   await switchTo(page)
   await page.goto(original)
@@ -156,7 +149,5 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await expect(page.locator('.trade-list li')).toHaveCount(2)
   await switchTo(page, email)
   await page.goto(base + '/holdings')
-  await expect(
-    position.getByText('TEST · Quantity 8', { exact: true }),
-  ).toBeVisible()
+  await expect(quantity).toHaveText('Quantity 8')
 })
