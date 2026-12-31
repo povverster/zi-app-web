@@ -44,6 +44,17 @@ function safeInstrumentPath(path: string) {
   )
 }
 
+function safeAdminPath(path: string) {
+  const [root, admin, accounts, id, ...rest] = path.split('/')
+  return (
+    root === '' &&
+    admin === 'admin' &&
+    accounts === 'accounts' &&
+    (id === undefined || id === 'new' || isPortfolioId(id)) &&
+    !rest.length
+  )
+}
+
 // Portfolio features, which super administrators cannot open.
 function safeUserPath(path: string) {
   return (
@@ -70,9 +81,10 @@ export function LoginPage() {
   const destination =
     typeof from === 'string' &&
     (from === '/connection' ||
+      from === '/account' ||
       from === '/instruments' ||
       safeInstrumentPath(from) ||
-      (account?.role === 'SuperAdmin' && from === '/admin/accounts') ||
+      (account?.role === 'SuperAdmin' && safeAdminPath(from)) ||
       (account?.role === 'User' && safeUserPath(from)))
       ? from
       : '/'

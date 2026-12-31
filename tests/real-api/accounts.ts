@@ -3,10 +3,14 @@ import { randomUUID } from 'node:crypto'
 
 export const adminEmail = 'admin@ziapp-ui.test'
 export const password = process.env.ZIAPP_TEST_PASSWORD!
-export async function signIn(page: Page, email = adminEmail) {
+export async function signIn(
+  page: Page,
+  email = adminEmail,
+  secret = password,
+) {
   await page.goto('/login')
   await page.getByLabel('Email address').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Password', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL('/')
 }
@@ -30,7 +34,8 @@ export async function createAccount(
   role = 'User',
 ) {
   const email = randomUUID() + '@ziapp-ui.test'
-  await followNavigation(page, 'Create account')
+  await followNavigation(page, 'Accounts')
+  await page.getByRole('link', { name: 'Create account', exact: true }).click()
   await page.getByLabel('Display name').fill('Acceptance Investor')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)

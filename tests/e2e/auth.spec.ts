@@ -41,7 +41,7 @@ test('account creation screens are translated, accessible and preserve admin pri
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ json: testAdmin }),
   )
-  await page.goto('/admin/accounts')
+  await page.goto('/admin/accounts/new')
   for (const language of languages) {
     await page.locator('#language').selectOption(language.code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -84,7 +84,7 @@ test('admin start page is translated, accessible and offers only administration'
       t['admin.title'],
     )
     await expect(page.getByRole('main').getByRole('link')).toHaveText([
-      t['accounts.nav'],
+      t['acct.openAll'],
       t['hs.splits'],
     ])
     expect(
@@ -111,7 +111,7 @@ test('non-admin cannot reach the create-account form', async ({ page }) => {
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ json: testAccount }),
   )
-  await page.goto('/admin/accounts')
+  await page.goto('/admin/accounts/new')
   await expect(
     page.getByRole('heading', { name: 'Access restricted' }),
   ).toBeVisible()
@@ -119,9 +119,7 @@ test('non-admin cannot reach the create-account form', async ({ page }) => {
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()
   await expect(page.getByRole('navigation')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Create account' })).toHaveCount(
-    0,
-  )
+  await expect(page.getByRole('link', { name: 'Accounts' })).toHaveCount(0)
 })
 
 test('expired write clears the protected form and rejected logout does not pretend success', async ({
@@ -139,7 +137,7 @@ test('expired write clears the protected form and rejected logout does not prete
   await page.route('**/api/admin/accounts', (route) =>
     route.fulfill({ status: 401 }),
   )
-  await page.goto('/admin/accounts')
+  await page.goto('/admin/accounts/new')
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('alert')).toContainText('could not be confirmed')
   await expect(page.getByText(testAdmin.displayName)).toBeVisible()

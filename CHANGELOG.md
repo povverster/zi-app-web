@@ -24,6 +24,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Added **My account** in English, Ukrainian and Russian. Select your name at the top to change your name, email address or password. Changing the email or password signs out your other devices. This needs the matching API change.
+
+- Super administrators have an **Accounts** page. It lists the other accounts and lets them change a person's name, email or role, reset a password, and disable, enable or permanently delete the account. Disabling and deleting are in a red **Danger zone** and need the person's name typed by hand; pasting is blocked. It replaces **Create account** in the menu, which is now a button on that page. Deploy the matching API first.
+
 - Added a pull request template for review steps, test results and related changes across repositories.
 
 - Added the non-root Caddy web image with deep links, same-origin API routing and HTTPS support. Pull requests test the image. Reviewed merges publish a digest to GitHub Container Registry and can request a verified [staging deployment](docs/ci-cd.md) once enabled.

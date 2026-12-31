@@ -213,7 +213,7 @@ test('logout in another tab clears account access after server revalidation', as
 }) => {
   await signIn(page)
   const other = await context.newPage()
-  await other.goto('/admin/accounts')
+  await other.goto('/admin/accounts/new')
   await expect(other.getByRole('form')).toBeVisible()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(other).toHaveURL('/login')

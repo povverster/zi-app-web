@@ -90,6 +90,11 @@ and inspect current Swagger/API contracts before implementing clients.
 - Fetch a fresh CSRF token after login; send it on state-changing requests.
 - `POST /api/auth/logout`: end the session with CSRF protection.
 - `POST /api/admin/accounts`: super-admin account creation with CSRF protection.
+- `PUT /api/account` and `POST /api/account/password`: change your own account.
+- `GET /api/admin/accounts` and `/{id}`, `PUT /{id}`, `POST /{id}/password`,
+  `/{id}/disable`, `/{id}/enable` and `/{id}/delete`: manage other accounts. Deleting sends
+  the typed name as `confirmName` and returns 204. A wrong current password
+  is `400 WrongPassword`, not 401, so it must not end the session.
 - There is no public registration. Navigation visibility supplements server-side
   authorization; hiding a button is not access control.
 - Authentication uses HTTP-only cookies. Preserve this flow and handle `401`
@@ -271,8 +276,8 @@ Implemented: en/uk/ru login, session restoration, logout, route protection,
 super-admin account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
 The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
-and support rename, archive and restore. Portfolio detail links to the cash editor and comparison charts. No public signup, account list,
-editing, password reset/change, email delivery or profile-language update exists.
+and support rename, archive and restore. Portfolio detail links to the cash editor and comparison charts. No public signup,
+email delivery or profile-language update exists.
 Only explicit login applies the account's preferred language; reload retains the
 browser's choice. Creation maps UI locale codes to API enum names.
 
@@ -330,6 +335,8 @@ Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-31 the **My account** and **Accounts** pages were added. `npm run check` passed with 123 unit/component tests. All 74 stub browser cases passed on development and on the built preview, and all 17 real API cases passed on development. No changes to the development database.
 
 On 2026-12-28 super administrators became administration-only. `npm run check` passed with 105 unit/component tests. All 70 stub browser cases passed on development and on the built preview, and all 14 real API cases passed on development. No changes to the development database.
 

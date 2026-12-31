@@ -7,7 +7,7 @@ import {
   Wallet,
   ArrowLeftRight,
   ChartNoAxesCombined,
-  UserPlus,
+  Users,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,7 @@ function AdminOverview() {
       <div className="feature-grid">
         {(
           [
-            [UserPlus, 'accounts', '/admin/accounts', 'accounts.nav'],
+            [Users, 'accounts', '/admin/accounts', 'acct.openAll'],
             [ChartNoAxesCombined, 'catalog', '/instruments', 'hs.splits'],
           ] as const
         ).map(([Icon, key, path, action]) => (

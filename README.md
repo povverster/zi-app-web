@@ -16,10 +16,12 @@ The `image` check runs in Docker on the CI runner and needs no staging VM. See [
 
 A multilingual investment workspace built with React and TypeScript. The frontend
 includes a responsive overview, English/Ukrainian/Russian selection, login,
-session restoration, logout, super-admin account creation and a read-only
+session restoration, logout, own-account changes, super-admin account management and a read-only
 API/database connection check.
 
 On screens up to 760 CSS pixels wide, use **Menu** to open navigation. Escape closes it and returns keyboard focus to the button. When a financial table is wider than its card, swipe within it or focus it and use the arrow keys to see all columns.
+
+Select your name at the top, or **My account**, to change your name, email address or password. Super administrators open **Accounts** to create an account, change a person's details or role, reset a password, or disable or delete an account. To disable or delete, type the person's name. Deleting also removes their portfolios and records and cannot be undone.
 
 After signing in, open **Portfolios → Create portfolio**, enter a name and save.
 The detail page shows currency, creation date and status. Rename, archive and
@@ -76,7 +78,7 @@ For real sign-in:
    [create-user guide](../zi-app-api/docs/security/authentication.md) against the
    intended database. Never store passwords in Git or browser variables.
 4. Leave both running, open the web UI and sign in with your existing account.
-   Super admins only administer: they see **Create account** and **Stock and ETF
+   Super admins only administer: they see **Accounts** and **Stock and ETF
    splits**, without portfolios. Use a separate user account for your own portfolios.
    There is no public registration or automated email invitation.
 5. Optionally use **Connection → Check connection** for API/database health.
@@ -180,7 +182,7 @@ This opt-in suite is separate from remote CI. It also covers a desktop gain and 
 ## Structure and dependencies
 
 - `src/app`: routes, shell and error boundary.
-- `src/pages`: login, account creation, overview, portfolios, connection and unknown routes.
+- `src/pages`: login, own account, account management, overview, portfolios, connection and unknown routes.
 - `src/auth`: session store/provider, response validation, route guards and errors.
 - `src/components/ui`: local reusable UI primitives.
 - `src/i18n`: translation resources, language persistence and explicit API mapping.
