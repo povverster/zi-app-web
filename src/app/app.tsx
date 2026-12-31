@@ -152,7 +152,9 @@ function Layout() {
                   : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
                     ? 'nav.portfolios'
                     : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
-                      ? 'nav.trades'
+                      ? /\/import\/?$/.test(pathname)
+                        ? 'ti.title'
+                        : 'nav.trades'
                       : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
                         ? 'perf.title'
                         : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)

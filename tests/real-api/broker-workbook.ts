@@ -41,6 +41,44 @@ export const tradesWorkbook = (...tickers: string[]) =>
       'USD',
     ]),
   ])
+type Row = {
+  number: number
+  ticker: string
+  day?: number
+  side?: 'Buy' | 'Sell'
+  quantity?: number
+  price?: number
+  fee?: number
+}
+// Day 0 is 2025-07-01, 14:00 UTC. The European summer needs no time correction.
+export const tradeRows = (...rows: Row[]) =>
+  workbook([
+    trades,
+    ...rows.map(
+      ({
+        number,
+        ticker,
+        day = 0,
+        side = 'Buy',
+        quantity = 2,
+        price = 10,
+        fee = 1,
+      }) => [
+        String(number),
+        String(45839 + day + 14 / 24),
+        String(45840 + day),
+        ticker,
+        ' ' + side + ' ',
+        String(quantity),
+        String(price),
+        String(quantity * price),
+        'USD',
+        '0',
+        String(fee),
+        'USD',
+      ],
+    ),
+  ])
 export const cashWorkbook = (...comments: string[]) =>
   workbook([
     cash,

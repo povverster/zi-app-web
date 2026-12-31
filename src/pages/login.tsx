@@ -22,7 +22,9 @@ function safePortfolioPath(path: string) {
   if (parts[3] !== 'trades') return false
   if (parts.length === 4) return true
   if (parts.length === 5)
-    return ['new', 'audit'].includes(parts[4]!) || isPortfolioId(parts[4]!)
+    return (
+      ['new', 'import', 'audit'].includes(parts[4]!) || isPortfolioId(parts[4]!)
+    )
   return (
     parts.length === 6 && isPortfolioId(parts[4]!) && parts[5] === 'correct'
   )

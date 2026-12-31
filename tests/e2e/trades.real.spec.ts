@@ -94,14 +94,16 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
     page.getByRole('link', { name: 'Replacement trade' }),
   ).toHaveAttribute('href', new URL(replacement).pathname)
   await page.getByRole('link', { name: 'Original trade' }).click()
-  await expect(page.getByText('Superseded', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Replaced or deleted', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByRole('link', { name: 'Correct trade' })).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Resolve rate for broker date' }),
   ).toHaveCount(0)
   await page.getByRole('link', { name: 'All trades' }).click()
   await expect(page.locator('.trade-list li')).toHaveCount(2)
-  await page.getByLabel('Include superseded trades').check()
+  await page.getByLabel('Include replaced and deleted trades').check()
   await expect(page.locator('.trade-list li')).toHaveCount(3)
   await page.getByRole('link', { name: 'Trade acceptance' }).click()
   await page.getByRole('button', { name: 'Archive portfolio' }).click()

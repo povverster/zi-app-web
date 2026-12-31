@@ -1,19 +1,38 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset, even if it trades on several exchanges. To correct a symbol, name, exchange, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Import assets from broker files**](#import-assets-as-an-administrator). See the [asset import contract](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset, even if it trades on several exchanges. To correct a symbol, name, exchange, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
 
 ## Records, corrections and rates
 
 - Enter the broker's original date and time, seconds, and explicit offset, for example `2025-12-31T23:50:00.123456-05:00`. The broker date for this example is December 31 even though its UTC date is January 1. Legacy rows display the stored UTC value under its own label. To correct a legacy row, enter the timestamp from the broker record.
 - Quantity and unit price must be positive. Fees can be zero. The API accepts up to 16 whole digits and 12 fractional digits. Amounts travel as decimal strings, including values outside JavaScript's safe integer range. Ukrainian and Russian allow a decimal comma; the request always uses a period. Grouping separators are unsupported.
 - A broker transaction ID is optional. A duplicate or an oversold position produces a visible error and keeps the form open. If a response is interrupted, check history before resubmitting.
-- **Correct trade** requires a reason and creates a replacement. The API preserves the original, its rate and the FIFO ordering key. The replacement starts with a pending rate. **Correction history** links both records and shows the reason, actor and time. **Include superseded trades** reveals prior versions in the ledger.
+- **Correct trade** requires a reason and creates a replacement. The API preserves the original, its rate and the FIFO ordering key. The replacement starts with a pending rate. **Correction history** links both records and shows the reason, actor and time. **Include replaced and deleted trades** reveals prior versions in the ledger.
 - Opening a trade reads its rate status. **Resolve rate for broker date** explicitly requests the exact-date USD/UAH rate for a current trade. An unavailable date stays pending. The detail shows verified source information supplied by the API, including NBU links when available. Older unverified links remain labeled as such. Resolution alone does not certify a tax report.
 - Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Trades are visible only to the portfolio's owner. Administrators cannot open them.
 
+## Import trades from Freedom24
+
+1. In Freedom24, export **Trades** in English as Excel, for the whole period since the account was opened.
+2. Open **Portfolios → a portfolio → Import trades from Freedom24**. The same button is on the trade history page.
+3. Choose the file and select **Check file**. Nothing is saved yet. The page lists new trades, changed trades with their old and new values, and trades you corrected yourself.
+4. Select **Import trades**. New trades are added and changed ones updated. Your corrections and all other trades stay.
+
+The import stops and names the assets when the catalog does not have them yet. An administrator adds them first. It also stops when more units would be sold than bought before, which usually means that a split is not recorded.
+
+**Danger zone → Replace all trades** also deletes every trade that is not in the file, including trades entered by hand, and overwrites your own corrections. Deleted trades cannot be restored. The page lists them, warns when some are outside the period of the file, and asks for the portfolio name. Saved tax reports do not change. Trades they use stay visible under **Include replaced and deleted trades**.
+
+Deposits, withdrawals and dividends are not imported yet. An imported or updated trade starts with a pending NBU rate. The [trade import contract](../../zi-app-api/docs/imports/trade-import.md) explains how trades are matched.
+
+## Import assets as an administrator
+
+Open **Stock and ETF splits → Import assets from broker files** and choose the Trades and cash_flow files. Complete the missing assets, clear the box next to any new name you do not want, then select **Save selected assets**.
+
+**Danger zone → Replace the catalog** also deletes every asset that is not in the files, with its splits and stored prices, for all users. It asks you to type a confirmation. If trades or dividends use any of these assets, the page lists them and offers no replacement. The API enforces the same rule.
+
 ## Code and verification
 
-The protected route is `/portfolios/:id/trades` with `new`, `audit`, `:tradeId` and `:tradeId/correct` children. The UI is in `src/pages/trading`; `src/api/trading.ts` validates API data, handles exact decimals and maps error codes. The shared request client gets a fresh CSRF token per write. History requests resolve each distinct instrument once per page and cancel on navigation. State is discarded when the signed-in account changes.
+The protected route is `/portfolios/:id/trades` with `new`, `import`, `audit`, `:tradeId` and `:tradeId/correct` children. The UI is in `src/pages/trading`; `src/api/trading.ts` validates API data, handles exact decimals and maps error codes. The shared request client gets a fresh CSRF token per write. History requests resolve each distinct instrument once per page and cancel on navigation. State is discarded when the signed-in account changes.
 
 See the [trade contract](../../zi-app-api/docs/trading/manual-trade-entry.md) and [NBU contract](../../zi-app-api/docs/exchange-rates/nbu-exchange-rates.md). Run `npm run check`, `npm run test:e2e` and the built-preview suite described in the [README](../README.md). With Docker and the sibling API checkout, run `npm run test:api:real`. The real trade test creates synthetic accounts and an instrument in its own disposable PostgreSQL database. Successful NBU resolution and missing-rate behavior use deterministic browser fixtures; the suite needs no live NBU call or personal workbooks.
 

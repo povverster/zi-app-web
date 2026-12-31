@@ -16,6 +16,7 @@ test('asset import and editing fit every language and screen and stay accessible
   page,
 }, info) => {
   test.slow()
+  let inUse = false
   if (info.project.name.includes('mobile'))
     await page.setViewportSize({ width: 320, height: 800 })
   await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
@@ -31,11 +32,28 @@ test('asset import and editing fit every language and screen and stay accessible
         ],
         existing: [asset],
         unsupportedTickers: ['FAKE.EU', 'OTHER.DE'],
+        renamed: [
+          {
+            id: asset.id,
+            symbol: asset.symbol,
+            name: asset.name,
+            fileName: 'Invented company after a merger with a longer name',
+          },
+        ],
+        notInFiles: [
+          {
+            id: '00000000-0000-4000-8000-000000000002',
+            symbol: 'EXTRA',
+            name: 'Invented bond fund that nobody holds any more',
+            isUsed: inUse,
+            splits: 2,
+          },
+        ],
       },
     }),
   )
   await page.route('**/api/instruments/import', (r) =>
-    r.fulfill({ json: { added: [asset] } }),
+    r.fulfill({ json: { added: [asset], renamed: 1, deleted: 0 } }),
   )
   await page.route('**/api/instruments/' + asset.id, (r) =>
     r.request().method() === 'PUT'
@@ -78,18 +96,45 @@ test('asset import and editing fit every language and screen and stay accessible
       t['ai.missing'].replace('{{total}}', '2'),
     )
     await verify(language + '-missing')
+    const zone = page.getByRole('region', { name: t['acct.danger'] })
+    await zone.getByRole('button', { name: t['ai.replace'] }).click()
+    const typed = zone.getByLabel(
+      t['acct.typeName'].replace('{{name}}', t['ai.replacePhrase']),
+    )
+    const submit = zone.getByRole('button', { name: t['ai.replace'] })
+    await expect(submit).toBeDisabled()
+    await typed.fill(t['ai.replacePhrase'])
+    await expect(submit).toBeEnabled()
+    await verify(language + '-replace')
+    await zone.getByRole('button', { name: t['acct.cancel'] }).click()
     await page.getByRole('checkbox').first().uncheck()
     const group = page.getByRole('group', { name: 'BRK.B' })
     await group.getByLabel(t['tr.instrumentName']).fill('Invented Holdings')
     await group.getByLabel(t['tr.exchange']).selectOption('NYSE')
     await group.getByLabel(t['tr.type']).selectOption('Stock')
     await page
-      .getByRole('button', { name: t['ai.save'].replace('{{total}}', '1') })
+      .getByRole('button', { name: t['ai.save'].replace('{{total}}', '2') })
       .click()
     await expect(page.getByRole('status')).toHaveText(
-      t['ai.saved'].replace('{{total}}', '1'),
+      t['ai.saved']
+        .replace('{{added}}', '1')
+        .replace('{{renamed}}', '1')
+        .replace('{{deleted}}', '0'),
     )
     await verify(language + '-added')
+
+    inUse = true
+    await page.getByRole('button', { name: t['ai.again'] }).click()
+    await page.getByLabel(t['ai.files']).setInputFiles({
+      name: 'Trades.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from('stub'),
+    })
+    await page.getByRole('button', { name: t['ai.check'] }).click()
+    await expect(zone.getByRole('alert')).toContainText('EXTRA')
+    await expect(zone.getByRole('button')).toHaveCount(0)
+    await verify(language + '-in-use')
+    inUse = false
 
     await page.goto('/instruments/' + asset.id + '/edit')
     await expect(

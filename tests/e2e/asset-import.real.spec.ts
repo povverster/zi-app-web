@@ -7,7 +7,7 @@ import {
   followNavigation,
   signIn,
 } from '../real-api/accounts'
-import { switchTo } from '../real-api/portfolio-fixture'
+import { post, switchTo } from '../real-api/portfolio-fixture'
 import {
   cashWorkbook,
   tradesWorkbook,
@@ -69,7 +69,9 @@ test('an administrator adds assets from broker files and corrects one, and users
   await signIn(page)
   const email = await createAccount(page)
   await followNavigation(page, 'Stock and ETF splits')
-  await page.getByRole('link', { name: 'Add assets from broker files' }).click()
+  await page
+    .getByRole('link', { name: 'Import assets from broker files' })
+    .click()
   const input = page.getByLabel('Excel files (.xlsx)')
   const check = page.getByRole('button', { name: 'Check files' })
   await input.setInputFiles([
@@ -103,8 +105,10 @@ test('an administrator adds assets from broker files and corrects one, and users
   await second.getByLabel('Instrument name').fill('Invented Company')
   await second.getByLabel('Exchange code').selectOption('NYSE')
   await second.getByLabel('Instrument type').selectOption('Stock')
-  await page.getByRole('button', { name: 'Add selected assets: 2' }).click()
-  await expect(page.getByRole('status')).toHaveText('Added to the catalog: 2')
+  await page.getByRole('button', { name: 'Save selected assets: 2' }).click()
+  await expect(page.getByRole('status')).toHaveText(
+    'Added: 2. Renamed: 0. Deleted: 0.',
+  )
 
   await page.getByRole('button', { name: 'Check other files' }).click()
   await input.setInputFiles(files)
@@ -116,6 +120,40 @@ test('an administrator adds assets from broker files and corrects one, and users
   await expect(
     page.getByText(`${fund} · ARCA · Invented Fund ETF`),
   ).toBeVisible()
+
+  // Replacing deletes only the assets that the files leave out.
+  const spare = 'X' + id
+  const replace = page.getByRole('button', { name: 'Replace the catalog' })
+  const added = await post(page, '/instruments', {
+    symbol: spare,
+    exchangeCode: 'NYSE',
+    name: 'Unused asset',
+    type: 'Etf',
+  })
+  expect(added.status).toBe(201)
+  const { items } = await (
+    await page.request.get('/api/instruments?pageSize=100')
+  ).json()
+  const symbols = items.map((item: { symbol: string }) => item.symbol + '.US')
+  await input.setInputFiles({
+    name: 'Trades.xlsx',
+    mimeType: type,
+    buffer: tradesWorkbook(
+      ...symbols.filter((ticker: string) => ticker !== spare + '.US'),
+    ),
+  })
+  await check.click()
+  await expect(page.getByText('Assets that will be deleted: 1')).toBeVisible()
+  await expect(page.getByText(spare + ' · Unused asset')).toBeVisible()
+  await replace.click()
+  await page.getByLabel('Type “delete assets” to confirm').fill('delete assets')
+  await replace.click()
+  await expect(page.getByRole('status')).toHaveText(
+    'Added: 0. Renamed: 0. Deleted: 1.',
+  )
+  expect(
+    (await page.request.get('/api/instruments/' + added.data.id)).status(),
+  ).toBe(404)
 
   await followNavigation(page, 'Stock and ETF splits')
   await page.getByLabel('Symbol, exchange or name').fill(company)
@@ -148,7 +186,7 @@ test('an administrator adds assets from broker files and corrects one, and users
     page.getByRole('heading', { name: 'Instrument', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Add assets from broker files' }),
+    page.getByRole('link', { name: 'Import assets from broker files' }),
   ).toHaveCount(0)
   await page.goto('/instruments/import')
   await expectRestricted(page)

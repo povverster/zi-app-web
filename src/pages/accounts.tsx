@@ -24,6 +24,7 @@ import { accountErrorKey, authErrorKey } from '../auth/errors'
 import { useAccountWrite } from '../auth/use-account-write'
 import { AccountField, AccountForm } from '../components/account-form'
 import { ApiRead } from '../components/api-read'
+import { TypedConfirmation } from '../components/typed-confirmation'
 import { languages, toApiLanguage, type Language } from '../i18n/languages'
 import { Button } from '../components/ui/button'
 
@@ -364,22 +365,16 @@ function ResetPasswordForm({ account, onSaved }: SectionProps) {
   )
 }
 
-// A page shows repeated spaces as one, so that is the only way to type them.
-const singleSpaced = (name: string) => name.trim().split(/\s+/).join(' ')
-
 function DangerZone({ account, onSaved }: SectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState<'disable' | 'delete' | ''>('')
-  const [typed, setTyped] = useState('')
   const [saved, setSaved] = useState('')
   const write = useAccountWrite()
   const path = accountsPath + '/' + account.id
-  const matches = singleSpaced(typed) === singleSpaced(account.displayName)
   function open(action: typeof confirming) {
     write.setError('')
     setSaved('')
-    setTyped('')
     setConfirming(action)
   }
   function setActive(action: 'disable' | 'enable') {
@@ -390,11 +385,11 @@ function DangerZone({ account, onSaved }: SectionProps) {
       setSaved('acct.saved')
     })
   }
-  function remove() {
+  function remove(confirmName: string) {
     void write.submit(
       'POST',
       path + '/delete',
-      { confirmName: singleSpaced(typed) },
+      { confirmName },
       () =>
         void navigate('/admin/accounts', {
           replace: true,
@@ -402,16 +397,18 @@ function DangerZone({ account, onSaved }: SectionProps) {
         }),
     )
   }
-  const confirmation = (action: 'disable' | 'delete', run: () => void) =>
+  const confirmation = (
+    action: 'disable' | 'delete',
+    run: (typed: string) => void,
+  ) =>
     confirming === action ? (
-      <form
-        className="danger-confirm"
-        aria-label={t('acct.' + action)}
-        aria-busy={write.busy}
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (matches) run()
-        }}
+      <TypedConfirmation
+        action={t('acct.' + action)}
+        prompt={t('acct.typeName', { name: account.displayName })}
+        expected={account.displayName}
+        busy={write.busy}
+        onCancel={() => open('')}
+        onConfirm={run}
       >
         {action === 'delete' && (
           <p>
@@ -421,36 +418,7 @@ function DangerZone({ account, onSaved }: SectionProps) {
             })}
           </p>
         )}
-        <fieldset disabled={write.busy}>
-          <legend className="sr-only">{t('acct.' + action)}</legend>
-          <div className="field">
-            <label htmlFor="confirm-name">
-              {t('acct.typeName', { name: account.displayName })}
-            </label>
-            <input
-              id="confirm-name"
-              autoFocus
-              required
-              maxLength={200}
-              autoComplete="off"
-              spellCheck={false}
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              // Typing the name by hand is the confirmation.
-              onPaste={(event) => event.preventDefault()}
-              onDrop={(event) => event.preventDefault()}
-            />
-          </div>
-          <div className="portfolio-actions">
-            <Button variant="secondary" onClick={() => open('')}>
-              {t('acct.cancel')}
-            </Button>
-            <Button type="submit" variant="danger" disabled={!matches}>
-              {t(write.busy ? 'acct.saving' : 'acct.' + action)}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
+      </TypedConfirmation>
     ) : (
       <Button
         variant="dangerOutline"
