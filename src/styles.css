@@ -937,6 +937,19 @@ footer {
   gap: 16px;
   padding: 12px 0;
 }
+.portfolio-group {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+}
+.portfolio-group h2 {
+  margin-bottom: 12px;
+}
+.portfolio-group p {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.portfolio-group h2,
 .portfolio-confirm h2 {
   font-size: 1.15rem;
   font-weight: 600;

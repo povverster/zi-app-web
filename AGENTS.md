@@ -350,6 +350,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2026-12-31 the portfolio page buttons were grouped. Use one primary button per page and `variant="secondary"` for the others. `npm run check` passed with 185 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. No changes to the development database.
+
 On 2026-12-31 the trade import page was added, and both imports got a danger zone replacement. `npm run check` passed with 184 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. Tests use invented workbooks. No changes to the development database.
 
 On 2026-12-31 administrators got an **Edit asset** page at `/instruments/:instrumentId/edit`. Adding, importing and editing share `AssetFields` and the rules in `src/api/assets.ts`, which mirror the API. `npm run check` passed with 167 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.

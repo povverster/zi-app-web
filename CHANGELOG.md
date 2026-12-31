@@ -22,6 +22,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The buttons on the portfolio page are grouped by purpose: **View**, **Add trades** and **Manage portfolio**. Only the import button is green there and on the trade history page. Archived portfolios have no **Add trades** group.
+
 - The trade history now says **Replaced or deleted** instead of **Superseded**.
 
 - The exchange of a stock or ETF is now chosen from a list when adding or importing it, so one exchange cannot be spelled in two ways.

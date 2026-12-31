@@ -14,7 +14,7 @@ Open **Portfolios → a portfolio → Trade history** to review trades. Choose *
 ## Import trades from Freedom24
 
 1. In Freedom24, export **Trades** in English as Excel, for the whole period since the account was opened.
-2. Open **Portfolios → a portfolio → Import trades from Freedom24**. The same button is on the trade history page.
+2. Open **Portfolios → a portfolio**. Under **Add trades**, select **Import trades from Freedom24**. The same button is on the trade history page.
 3. Choose the file and select **Check file**. Nothing is saved yet. The page lists new trades, changed trades with their old and new values, and trades you corrected yourself.
 4. Select **Import trades**. New trades are added and changed ones updated. Your corrections and all other trades stay.
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
@@ -284,6 +284,33 @@ export function PortfolioDetailPage() {
   )
 }
 
+const views = [
+  ['/holdings', 'hs.holdings'],
+  ['/performance', 'perf.title'],
+  ['/trades', 'nav.trades'],
+  ['/tax-reports', 'rp.title'],
+  ['/configured-tax-reports', 'tx.title'],
+] as const
+
+function ButtonGroup({
+  title,
+  help,
+  children,
+}: {
+  title: string
+  help?: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section className="portfolio-group" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <div className="portfolio-actions">{children}</div>
+      {help && <p>{help}</p>}
+    </section>
+  )
+}
+
 function PortfolioEditor({ initial }: { initial: Portfolio }) {
   const { t, i18n } = useTranslation()
   const [portfolio, setPortfolio] = useState(initial)
@@ -291,6 +318,7 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
   const [saved, setSaved] = useState(false)
   const write = usePortfolioWrite()
   const path = portfoliosPath + '/' + portfolio.id
+  const base = '/portfolios/' + portfolio.id
   const action = portfolio.isArchived ? 'pf.restore' : 'pf.archive'
   function edit(next: typeof mode) {
     setMode(next)
@@ -330,48 +358,33 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
         </dl>
         {saved && <p role="status">{t('pf.saved')}</p>}
         {mode === 'view' && (
-          <div className="portfolio-actions">
-            <Button variant="secondary" asChild>
-              <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
-                {t('hs.holdings')}
-              </Link>
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link to={'/portfolios/' + portfolio.id + '/performance'}>
-                {t('perf.title')}
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link to={'/portfolios/' + portfolio.id + '/trades'}>
-                {t('nav.trades')}
-              </Link>
-            </Button>
+          <>
+            <ButtonGroup title={t('pf.view')}>
+              {views.map(([page, label]) => (
+                <Button key={page} variant="secondary" asChild>
+                  <Link to={base + page}>{t(label)}</Link>
+                </Button>
+              ))}
+            </ButtonGroup>
             {!portfolio.isArchived && (
-              <Button asChild>
-                <Link to={'/portfolios/' + portfolio.id + '/trades/import'}>
-                  {t('ti.title')}
-                </Link>
-              </Button>
+              <ButtonGroup title={t('pf.addTrades')} help={t('ti.unknown')}>
+                <Button asChild>
+                  <Link to={base + '/trades/import'}>{t('ti.title')}</Link>
+                </Button>
+                <Button variant="secondary" asChild>
+                  <Link to={base + '/trades/new'}>{t('tr.new')}</Link>
+                </Button>
+              </ButtonGroup>
             )}
-            <Button variant="secondary" asChild>
-              <Link to={'/portfolios/' + portfolio.id + '/tax-reports'}>
-                {t('rp.title')}
-              </Link>
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link
-                to={'/portfolios/' + portfolio.id + '/configured-tax-reports'}
-              >
-                {t('tx.title')}
-              </Link>
-            </Button>
-            <Button variant="secondary" onClick={() => edit('rename')}>
-              {t('pf.rename')}
-            </Button>
-            <Button variant="secondary" onClick={() => edit('confirm')}>
-              {t(action)}
-            </Button>
-          </div>
+            <ButtonGroup title={t('pf.manage')}>
+              <Button variant="secondary" onClick={() => edit('rename')}>
+                {t('pf.rename')}
+              </Button>
+              <Button variant="secondary" onClick={() => edit('confirm')}>
+                {t(action)}
+              </Button>
+            </ButtonGroup>
+          </>
         )}
         {mode === 'rename' && (
           <NameForm

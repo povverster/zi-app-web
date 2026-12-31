@@ -46,10 +46,10 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
         {!portfolio.isArchived && (
           <>
             <Button asChild>
-              <Link to={base + '/new'}>{t('tr.new')}</Link>
-            </Button>
-            <Button asChild>
               <Link to={base + '/import'}>{t('ti.title')}</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link to={base + '/new'}>{t('tr.new')}</Link>
             </Button>
           </>
         )}
