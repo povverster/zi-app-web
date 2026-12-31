@@ -22,6 +22,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The trade history now says **Replaced or deleted** instead of **Superseded**.
+
 - The exchange of a stock or ETF is now chosen from a list when adding or importing it, so one exchange cannot be spelled in two ways.
 
 - The **Super administrator** role is now called **Administrator** in English, Ukrainian and Russian. Its permissions are unchanged, and the API still uses `SuperAdmin`.
@@ -33,6 +35,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Added
+
+- Trades can be [imported from a Freedom24 file](docs/trading-ui.md#import-trades-from-freedom24) on the portfolio page. Every change is shown before it is saved. The normal import adds and updates trades. The danger zone replacement also deletes trades that are not in the file, and asks for the portfolio name first. Deploy the matching API first.
+
+- The administrator's [asset import](docs/trading-ui.md#import-assets-as-an-administrator) can also correct names. Its danger zone replaces the catalog and deletes assets that are not in the files. It is unavailable while trades or dividends use any of them. Deploy the matching API first.
 
 - Administrators can correct a stock or ETF. Open **Stock and ETF splits**, select it, then **Edit asset**. The page explains wrong characters and ISIN typing mistakes, and refuses a symbol or ISIN that another asset has. Deploy the matching API first.
 

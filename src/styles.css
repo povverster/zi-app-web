@@ -146,11 +146,19 @@
   margin: 20px 0 0;
   overflow-wrap: anywhere;
 }
-.danger-zone {
+.danger-zone,
+.portfolio-panel.danger-zone {
   border-color: var(--color-danger);
+}
+.danger-warning {
+  color: var(--color-danger-dark);
 }
 .danger-zone h2 {
   color: var(--color-danger);
+}
+.portfolio-panel h3 {
+  margin-block: 20px 8px;
+  font-weight: 600;
 }
 .danger-action + .danger-action {
   margin-top: 24px;

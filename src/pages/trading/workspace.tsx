@@ -19,6 +19,7 @@ import {
 import { TradeRead, Pager } from './controls'
 import { ExchangeRate } from './rate'
 import { TradeEditor } from './editor'
+import { TradeImport } from './trade-import'
 
 function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
   const { t, i18n } = useTranslation()
@@ -43,9 +44,14 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
           </Link>
         </Button>
         {!portfolio.isArchived && (
-          <Button asChild>
-            <Link to={base + '/new'}>{t('tr.new')}</Link>
-          </Button>
+          <>
+            <Button asChild>
+              <Link to={base + '/new'}>{t('tr.new')}</Link>
+            </Button>
+            <Button asChild>
+              <Link to={base + '/import'}>{t('ti.title')}</Link>
+            </Button>
+          </>
         )}
         <Button variant="secondary" asChild>
           <Link to={base + '/audit'}>{t('tr.audit')}</Link>
@@ -87,7 +93,7 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
                     </span>
                     <span>
                       {t('tr.' + row.rateStatus)}
-                      {row.isSuperseded && ' · ' + t('tr.superseded')}
+                      {row.isSuperseded && ' · ' + t('tr.notUsed')}
                     </span>
                   </li>
                 ))}
@@ -182,7 +188,7 @@ function Details({
             </h2>
           )}
         </TradeRead>
-        {row.isSuperseded && <p>{t('tr.superseded')}</p>}
+        {row.isSuperseded && <p>{t('tr.notUsed')}</p>}
         <dl className="trade-facts">
           {facts.map(
             ([key, value]) =>
@@ -294,6 +300,18 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
           }
         />
         <Route
+          path="import"
+          element={
+            <>
+              {back}
+              <h1>{t('ti.title')}</h1>
+              {!portfolio.isArchived && (
+                <TradeImport base={base} portfolio={portfolio} />
+              )}
+            </>
+          }
+        />
+        <Route
           path="audit"
           element={
             <>
@@ -337,7 +355,7 @@ export function TradesPage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
   return (
-    <section className="page portfolio-page trade-workspace">
+    <section className="page portfolio-page trade-workspace ledger-page">
       {isPortfolioId(id) ? (
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => <Workspace portfolio={portfolio} />}

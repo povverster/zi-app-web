@@ -26,6 +26,21 @@ const preview = {
   ],
   existing: [asset],
   unsupportedTickers: ['FAKE.EU'],
+  renamed: [],
+  notInFiles: [],
+}
+const renamed = {
+  id: asset.id,
+  symbol: 'KNOWN',
+  name: 'Known Company',
+  fileName: 'Renamed Company',
+}
+const unused = {
+  id: '019a0000-0000-7000-8000-000000000004',
+  symbol: 'EXTRA',
+  name: 'Extra Fund',
+  isUsed: false,
+  splits: 2,
 }
 const previewPath = '/api/instruments/import/preview'
 const addPath = '/api/instruments/import'
@@ -76,7 +91,8 @@ describe('asset import', () => {
     const added = { ...asset, symbol: 'BBB', name: 'Second Company' }
     const writes = start({
       [previewPath]: () => Response.json(preview),
-      [addPath]: () => Response.json({ added: [added] }),
+      [addPath]: () =>
+        Response.json({ added: [added], renamed: 0, deleted: 0 }),
     })
     await check(book('Trades.xlsx'), book('cash_flow.xlsx'))
     expect(await screen.findByRole('status')).toHaveTextContent(
@@ -105,9 +121,11 @@ describe('asset import', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Add AAA' }))
     await complete('BBB', 'Stock', ' Second Company ')
     await userEvent.click(
-      screen.getByRole('button', { name: 'Add selected assets: 1' }),
+      screen.getByRole('button', { name: 'Save selected assets: 1' }),
     )
-    expect(await screen.findByText('Added to the catalog: 1')).toBeVisible()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Added: 1. Renamed: 0. Deleted: 0.',
+    )
     expect(screen.getByRole('link', { name: /^BBB/ })).toHaveAttribute(
       'href',
       '/instruments/' + added.id + '/splits',
@@ -123,13 +141,15 @@ describe('asset import', () => {
           isin: null,
         },
       ],
+      names: [],
+      delete: [],
     })
   })
   it('does not send incomplete assets and cannot add an empty selection', async () => {
     const writes = start({ [previewPath]: () => Response.json(preview) })
     await check(book('Trades.xlsx'))
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Add selected assets: 2' }),
+      await screen.findByRole('button', { name: 'Save selected assets: 2' }),
     )
     expect(writes).toHaveLength(1)
     for (const symbol of ['AAA', 'BBB'])
@@ -137,7 +157,7 @@ describe('asset import', () => {
         screen.getByRole('checkbox', { name: 'Add ' + symbol }),
       )
     expect(
-      screen.getByRole('button', { name: 'Add selected assets: 0' }),
+      screen.getByRole('button', { name: 'Save selected assets: 0' }),
     ).toBeDisabled()
   })
   it('keeps the typed details when nothing was added', async () => {
@@ -151,16 +171,111 @@ describe('asset import', () => {
     await complete('AAA', 'Etf')
     await complete('BBB', 'Stock', 'Second Company')
     await userEvent.click(
-      screen.getByRole('button', { name: 'Add selected assets: 2' }),
+      screen.getByRole('button', { name: 'Save selected assets: 2' }),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'BBB or its ISIN is already in the catalog, or repeats in this list. Nothing was added.',
+      'BBB or its ISIN is already in the catalog, or repeats in this list. Nothing was changed.',
     )
     expect(
       within(screen.getByRole('group', { name: 'BBB' })).getByLabelText(
         'Instrument name',
       ),
     ).toHaveValue('Second Company')
+  })
+  it('offers new names and keeps the catalog name when the box is cleared', async () => {
+    const second = { ...renamed, id: unused.id, symbol: 'OTHER' }
+    const writes = start({
+      [previewPath]: () =>
+        Response.json({ ...preview, missing: [], renamed: [renamed, second] }),
+      [addPath]: () => Response.json({ added: [], renamed: 1, deleted: 0 }),
+    })
+    await check(book('cash_flow.xlsx'))
+    expect(
+      (await screen.findAllByText('Known Company → Renamed Company'))[0],
+    ).toBeVisible()
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Rename OTHER' }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Save selected assets: 1' }),
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent('Renamed: 1.')
+    expect(JSON.parse(String(writes[1]!.init.body))).toEqual({
+      instruments: [],
+      names: [{ id: asset.id, name: 'Renamed Company' }],
+      delete: [],
+    })
+  })
+  it('deletes the listed assets only after the typed confirmation', async () => {
+    const writes = start({
+      [previewPath]: () =>
+        Response.json({ ...preview, missing: [], notInFiles: [unused] }),
+      [addPath]: () => Response.json({ added: [], renamed: 0, deleted: 1 }),
+    })
+    await check(book('Trades.xlsx'))
+    const zone = within(
+      await screen.findByRole('region', { name: 'Danger zone' }),
+    )
+    expect(zone.getByText(/Deleted data cannot be restored/)).toBeVisible()
+    expect(zone.getByText('EXTRA · Extra Fund')).toBeVisible()
+    expect(
+      zone.getByText('Recorded splits that will be deleted: 2'),
+    ).toBeVisible()
+    const open = zone.getByRole('button', { name: 'Replace the catalog' })
+    await userEvent.click(open)
+    const submit = zone.getByRole('button', { name: 'Replace the catalog' })
+    const input = zone.getByLabelText('Type “delete assets” to confirm')
+    await userEvent.type(input, 'delete')
+    expect(submit).toBeDisabled()
+    expect(writes).toHaveLength(1)
+    await userEvent.type(input, ' assets')
+    await userEvent.click(submit)
+    expect(await screen.findByRole('status')).toHaveTextContent('Deleted: 1.')
+    expect(JSON.parse(String(writes[1]!.init.body))).toEqual({
+      instruments: [],
+      names: [],
+      delete: [unused.id],
+    })
+  })
+  it('does not offer a replacement while one of the assets is in use', async () => {
+    start({
+      [previewPath]: () =>
+        Response.json({
+          ...preview,
+          missing: [],
+          notInFiles: [unused, { ...unused, symbol: 'HELD', isUsed: true }],
+        }),
+    })
+    await check(book('Trades.xlsx'))
+    const zone = within(
+      await screen.findByRole('region', { name: 'Danger zone' }),
+    )
+    expect(zone.getByRole('alert')).toHaveTextContent(
+      'they cannot be deleted: HELD.',
+    )
+    expect(zone.queryByRole('button')).toBeNull()
+  })
+  it('explains that an asset came into use after the check', async () => {
+    start({
+      [previewPath]: () =>
+        Response.json({ ...preview, missing: [], notInFiles: [unused] }),
+      [addPath]: () =>
+        Response.json({ code: 'InUse', subject: 'EXTRA' }, { status: 409 }),
+    })
+    await check(book('Trades.xlsx'))
+    const zone = within(
+      await screen.findByRole('region', { name: 'Danger zone' }),
+    )
+    await userEvent.click(
+      zone.getByRole('button', { name: 'Replace the catalog' }),
+    )
+    await userEvent.type(
+      zone.getByLabelText('Type “delete assets” to confirm'),
+      'delete assets{Enter}',
+    )
+    expect(await zone.findByRole('alert')).toHaveTextContent(
+      'Trades or dividends already use EXTRA. Nothing was changed.',
+    )
   })
   it('names the file that is not a broker export', async () => {
     start({
@@ -188,16 +303,27 @@ describe('asset import', () => {
   ])('explains when nothing is missing', async (existing, text) => {
     start({
       [previewPath]: () =>
-        Response.json({ missing: [], existing, unsupportedTickers: [] }),
+        Response.json({
+          ...preview,
+          missing: [],
+          existing,
+          notInFiles: [unused],
+        }),
     })
     await check(book('Trades.xlsx'))
     expect(await screen.findByRole('status')).toHaveTextContent(text)
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    // Files without any asset must never offer to delete the whole catalog.
+    expect(!!screen.queryByRole('region', { name: 'Danger zone' })).toBe(
+      !!existing.length,
+    )
   })
   it('is offered in the catalog to administrators only', async () => {
     start({}, testAdmin, '/instruments')
     expect(
-      await screen.findByRole('link', { name: 'Add assets from broker files' }),
+      await screen.findByRole('link', {
+        name: 'Import assets from broker files',
+      }),
     ).toHaveAttribute('href', '/instruments/import')
   })
   it('returns an administrator to this page after signing in', async () => {
@@ -243,6 +369,9 @@ describe('asset import', () => {
       { ...preview, missing: [{ symbol: '', name: null }] },
       { ...preview, existing: [{}] },
       { ...preview, unsupportedTickers: [1] },
+      { ...preview, renamed: undefined },
+      { ...preview, renamed: [{ ...renamed, fileName: null }] },
+      { ...preview, notInFiles: [{ ...unused, isUsed: undefined }] },
     ])
       expect(() => readAssetPreview(raw)).toThrow()
     const marks = (text: string) => text.match(/\{\{\w+\}\}/g) ?? []

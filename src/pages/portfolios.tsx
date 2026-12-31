@@ -346,6 +346,13 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
                 {t('nav.trades')}
               </Link>
             </Button>
+            {!portfolio.isArchived && (
+              <Button asChild>
+                <Link to={'/portfolios/' + portfolio.id + '/trades/import'}>
+                  {t('ti.title')}
+                </Link>
+              </Button>
+            )}
             <Button variant="secondary" asChild>
               <Link to={'/portfolios/' + portfolio.id + '/tax-reports'}>
                 {t('rp.title')}

@@ -131,7 +131,12 @@ tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
 lists exclude superseded originals; corrections keep the original FIFO ordering
 key. Archived portfolios reject both creation and correction until restored.
 
-Administrators add catalog assets from broker files at `/instruments/import`. Read the
+Users import trades at `/portfolios/:id/trades/import`. Read the
+[trade import contract](../zi-app-api/docs/imports/trade-import.md). Send the same file again with the
+`version` of its preview. Every action that deletes data belongs in a `danger-zone` panel, lists what
+will be deleted and uses `TypedConfirmation`.
+
+Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
 Never put a real broker file in a test. Use `tests/real-api/broker-workbook.ts`.
@@ -339,11 +344,13 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
    - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
-The [asset import](../zi-app-api/docs/imports/asset-import.md) is the first broker import stage. The API guide lists the next ones.
+The [asset](../zi-app-api/docs/imports/asset-import.md) and [trade](../zi-app-api/docs/imports/trade-import.md) imports are done. The API guide lists the next stages.
 Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-31 the trade import page was added, and both imports got a danger zone replacement. `npm run check` passed with 184 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. Tests use invented workbooks. No changes to the development database.
 
 On 2026-12-31 administrators got an **Edit asset** page at `/instruments/:instrumentId/edit`. Adding, importing and editing share `AssetFields` and the rules in `src/api/assets.ts`, which mirror the API. `npm run check` passed with 167 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
 
