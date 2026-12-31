@@ -33,6 +33,7 @@ import { LanguagePicker } from '../components/language-picker'
 import { PerformancePage } from '../pages/performance'
 import { HoldingsPage } from '../pages/holdings'
 
+import { AssetImportPage } from '../pages/asset-import'
 import { SplitsPage, SplitCatalogPage } from '../pages/splits'
 import { TradesPage } from '../pages/trading/workspace'
 import { OverviewPage } from '../pages/overview'
@@ -156,7 +157,9 @@ function Layout() {
                         : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
                           ? 'hs.holdings'
                           : /^\/instruments(?:\/|$)/.test(pathname)
-                            ? 'hs.splits'
+                            ? /^\/instruments\/import\/?$/.test(pathname)
+                              ? 'ai.title'
+                              : 'hs.splits'
                             : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
                                   pathname,
                                 )
@@ -360,6 +363,7 @@ export function App() {
           />
         </Route>
         <Route element={<RequireSession role="SuperAdmin" />}>
+          <Route path="instruments/import" element={<AssetImportPage />} />
           <Route path="admin/accounts" element={<AccountsPage />} />
           <Route path="admin/accounts/new" element={<AccountCreatePage />} />
           <Route path="admin/accounts/:id" element={<AccountDetailPage />} />

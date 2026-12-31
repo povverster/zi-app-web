@@ -1,0 +1,89 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { testAdmin } from '../../src/test/accounts'
+import { resources } from '../../src/i18n/resources'
+
+const asset = {
+  id: '00000000-0000-4000-8000-000000000001',
+  symbol: 'DEMO',
+  exchangeCode: 'NYSE',
+  name: 'Invented company with a rather long name for a narrow screen',
+  type: 'Stock',
+  isin: null,
+  currencyCode: 'USD',
+}
+test('the asset import fits every language and screen and stays accessible', async ({
+  page,
+}, info) => {
+  test.slow()
+  if (info.project.name.includes('mobile'))
+    await page.setViewportSize({ width: 320, height: 800 })
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAdmin }))
+  await page.route('**/api/auth/csrf', (r) =>
+    r.fulfill({ json: { token: 'test-csrf' } }),
+  )
+  await page.route('**/api/instruments/import/preview', (r) =>
+    r.fulfill({
+      json: {
+        missing: [
+          { symbol: 'AAA', name: 'Invented Total Market Index Fund ETF' },
+          { symbol: 'BRK.B', name: null },
+        ],
+        existing: [asset],
+        unsupportedTickers: ['FAKE.EU', 'OTHER.DE'],
+      },
+    }),
+  )
+  await page.route('**/api/instruments/import', (r) =>
+    r.fulfill({ json: { added: [asset] } }),
+  )
+  async function verify(name: string) {
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
+    await page.screenshot({
+      path: info.outputPath(name + '.png'),
+      fullPage: true,
+    })
+  }
+  for (const language of ['en', 'uk', 'ru'] as const) {
+    const t = resources[language].translation
+    await page.goto('/instruments/import')
+    await page.locator('#language').selectOption(language)
+    await expect(
+      page.getByRole('heading', { name: t['ai.title'] }),
+    ).toBeVisible()
+    await expect(page).toHaveTitle(t['ai.title'] + ' · ZiApp')
+    await page.getByLabel(t['ai.files']).setInputFiles({
+      name: 'Trades.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from('stub'),
+    })
+    await page.getByRole('button', { name: t['ai.check'] }).click()
+    await expect(page.getByRole('status')).toHaveText(
+      t['ai.missing'].replace('{{total}}', '2'),
+    )
+    await verify(language + '-missing')
+    await page.getByRole('checkbox').first().uncheck()
+    const group = page.getByRole('group', { name: 'BRK.B' })
+    await group.getByLabel(t['tr.instrumentName']).fill('Invented Holdings')
+    await group.getByLabel(t['tr.exchange']).fill('NYSE')
+    await group.getByLabel(t['tr.type']).selectOption('Stock')
+    await page
+      .getByRole('button', { name: t['ai.save'].replace('{{total}}', '1') })
+      .click()
+    await expect(page.getByRole('status')).toHaveText(
+      t['ai.saved'].replace('{{total}}', '1'),
+    )
+    await verify(language + '-added')
+  }
+})

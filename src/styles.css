@@ -1311,3 +1311,22 @@ footer {
 .annual-section select {
   max-width: 100%;
 }
+.import-asset {
+  border-top: 1px solid var(--color-line);
+  padding-block: 12px;
+}
+.import-asset fieldset:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  column-gap: 16px;
+}
+@media (min-width: 1100px) {
+  /* Fund names are long. The other fields hold short codes. */
+  .import-asset fieldset:not([hidden]) {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+}
+.import-asset .field {
+  margin: 8px 0;
+  font-weight: 600;
+}

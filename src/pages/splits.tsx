@@ -25,10 +25,18 @@ import { useTradePost } from './trading/use-trade-post'
 
 export function SplitCatalogPage() {
   const navigate = useNavigate(),
-    { t } = useTranslation()
+    { t } = useTranslation(),
+    { account } = useAuth()
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
       <h1>{t('hs.splits')}</h1>
+      {account?.role === 'SuperAdmin' && (
+        <div className="portfolio-actions">
+          <Button asChild>
+            <Link to="/instruments/import">{t('ai.title')}</Link>
+          </Button>
+        </div>
+      )}
       <div className="portfolio-panel">
         <InstrumentPicker
           selected={null}

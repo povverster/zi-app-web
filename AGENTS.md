@@ -128,6 +128,11 @@ tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
 lists exclude superseded originals; corrections keep the original FIFO ordering
 key. Archived portfolios reject both creation and correction until restored.
 
+Super administrators add catalog assets from broker files at `/instruments/import`. Read the
+[asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
+body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
+Never put a real broker file in a test. Use `tests/real-api/broker-workbook.ts`.
+
 NBU rate APIs are available as of 2026-09-20. Read the
 [rate contract](../zi-app-api/docs/exchange-rates/nbu-exchange-rates.md):
 
@@ -331,10 +336,13 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
    - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
+The [asset import](../zi-app-api/docs/imports/asset-import.md) is the first broker import stage. The API guide lists the next ones.
 Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2026-12-31 the admin page for adding assets from broker files was added. `npm run check` passed with 134 unit/component tests. All 76 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. Tests use invented workbooks. No changes to the development database.
 
 On 2026-12-31 the **My account** and **Accounts** pages were added. `npm run check` passed with 123 unit/component tests. All 74 stub browser cases passed on development and on the built preview, and all 17 real API cases passed on development. No changes to the development database.
 
