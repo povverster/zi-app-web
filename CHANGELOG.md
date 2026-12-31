@@ -20,6 +20,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The exchange of a stock or ETF is now chosen from a list when adding or importing it, so one exchange cannot be spelled in two ways.
+
 - The **Super administrator** role is now called **Administrator** in English, Ukrainian and Russian. Its permissions are unchanged, and the API still uses `SuperAdmin`.
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
@@ -29,6 +31,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Added
+
+- Administrators can correct a stock or ETF. Open **Stock and ETF splits**, select it, then **Edit asset**. The page explains wrong characters and ISIN typing mistakes, and refuses a symbol or ISIN that another asset has. Deploy the matching API first.
 
 - Creating an account and resetting someone's password now ask for the password twice. A typing mistake no longer leaves the person unable to sign in.
 

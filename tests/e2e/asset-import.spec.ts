@@ -12,7 +12,7 @@ const asset = {
   isin: null,
   currencyCode: 'USD',
 }
-test('the asset import fits every language and screen and stays accessible', async ({
+test('asset import and editing fit every language and screen and stay accessible', async ({
   page,
 }, info) => {
   test.slow()
@@ -36,6 +36,11 @@ test('the asset import fits every language and screen and stays accessible', asy
   )
   await page.route('**/api/instruments/import', (r) =>
     r.fulfill({ json: { added: [asset] } }),
+  )
+  await page.route('**/api/instruments/' + asset.id, (r) =>
+    r.request().method() === 'PUT'
+      ? r.fulfill({ status: 409, json: { code: 'Duplicate' } })
+      : r.fulfill({ json: asset }),
   )
   async function verify(name: string) {
     expect(
@@ -76,7 +81,7 @@ test('the asset import fits every language and screen and stays accessible', asy
     await page.getByRole('checkbox').first().uncheck()
     const group = page.getByRole('group', { name: 'BRK.B' })
     await group.getByLabel(t['tr.instrumentName']).fill('Invented Holdings')
-    await group.getByLabel(t['tr.exchange']).fill('NYSE')
+    await group.getByLabel(t['tr.exchange']).selectOption('NYSE')
     await group.getByLabel(t['tr.type']).selectOption('Stock')
     await page
       .getByRole('button', { name: t['ai.save'].replace('{{total}}', '1') })
@@ -85,5 +90,20 @@ test('the asset import fits every language and screen and stays accessible', asy
       t['ai.saved'].replace('{{total}}', '1'),
     )
     await verify(language + '-added')
+
+    await page.goto('/instruments/' + asset.id + '/edit')
+    await expect(
+      page.getByRole('heading', { name: t['tr.editAsset'] }),
+    ).toBeVisible()
+    await expect(page).toHaveTitle(t['tr.editAsset'] + ' · ZiApp')
+    const isin = page.getByLabel(t['tr.isin'])
+    await isin.fill('US0378331006')
+    expect(
+      await isin.evaluate((input: HTMLInputElement) => input.validationMessage),
+    ).toBe(t['tr.isinHelp'])
+    await isin.fill('')
+    await page.getByRole('button', { name: t['tr.saveAsset'] }).click()
+    await expect(page.getByRole('alert')).toHaveText(t['tr.assetDuplicate'])
+    await verify(language + '-edit')
   }
 })

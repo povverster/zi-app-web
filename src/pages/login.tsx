@@ -46,6 +46,8 @@ function safeInstrumentPath(path: string) {
 
 function safeAdminPath(path: string) {
   if (path === '/instruments/import') return true
+  const asset = /^\/instruments\/([^/]+)\/edit$/.exec(path)?.[1]
+  if (asset) return isPortfolioId(asset)
   const [root, admin, accounts, id, ...rest] = path.split('/')
   return (
     root === '' &&

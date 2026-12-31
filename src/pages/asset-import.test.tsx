@@ -67,7 +67,7 @@ async function check(...files: File[]) {
 async function complete(symbol: string, type: string, name?: string) {
   const group = within(screen.getByRole('group', { name: symbol }))
   if (name) await userEvent.type(group.getByLabelText('Instrument name'), name)
-  await userEvent.type(group.getByLabelText('Exchange code'), 'ARCA')
+  await userEvent.selectOptions(group.getByLabelText('Exchange code'), 'ARCA')
   await userEvent.selectOptions(group.getByLabelText('Instrument type'), type)
 }
 
@@ -154,7 +154,7 @@ describe('asset import', () => {
       screen.getByRole('button', { name: 'Add selected assets: 2' }),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'BBB repeats another asset in this list, or its ISIN. Nothing was added.',
+      'BBB or its ISIN is already in the catalog, or repeats in this list. Nothing was added.',
     )
     expect(
       within(screen.getByRole('group', { name: 'BBB' })).getByLabelText(

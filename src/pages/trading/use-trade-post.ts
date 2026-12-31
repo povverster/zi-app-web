@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { postApiJson } from '../../api/client'
+import { writeApiJson } from '../../api/client'
 import { tradingError } from '../../api/trading'
 
 export function useTradePost(
   errorKey: (error: unknown) => string = tradingError,
+  method: 'POST' | 'PUT' = 'POST',
 ) {
   const pending = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
@@ -23,7 +24,7 @@ export function useTradePost(
     setError('')
     try {
       const value = parse(
-        await postApiJson(path, body, { signal: request.signal }),
+        await writeApiJson(method, path, body, { signal: request.signal }),
       )
       if (!request.signal.aborted) done(value)
     } catch (err) {

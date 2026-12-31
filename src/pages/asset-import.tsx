@@ -9,8 +9,10 @@ import {
   readAssetPreview,
   type AssetPreview,
 } from '../api/asset-import'
+import { readAssetForm } from '../api/assets'
 import type { Instrument } from '../api/trading'
 import { Button } from '../components/ui/button'
+import { AssetFields } from './trading/asset-fields'
 import { Field } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 
@@ -41,17 +43,12 @@ function MissingAssets({
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        const value = (key: string, symbol: string) =>
-          String(data.get(key + ':' + symbol) ?? '').trim()
         void write.post(
           '/api/instruments/import',
           {
             instruments: selected.map(({ symbol }) => ({
+              ...readAssetForm(data, ':' + symbol),
               symbol,
-              exchangeCode: value('exchange', symbol),
-              name: value('name', symbol),
-              type: value('type', symbol),
-              isin: value('isin', symbol) || null,
             })),
           },
           readAddedAssets,
@@ -61,11 +58,6 @@ function MissingAssets({
       }}
     >
       <p>{t('ai.fillIn')}</p>
-      <datalist id="exchange-codes">
-        {['NASDAQ', 'NYSE', 'ARCA', 'BATS'].map((code) => (
-          <option key={code} value={code} />
-        ))}
-      </datalist>
       {assets.map(({ symbol, name }) => {
         const included = !skipped.includes(symbol)
         return (
@@ -92,37 +84,10 @@ function MissingAssets({
             </label>
             {/* Hidden, not removed: an accidental click must not lose typed details. */}
             <fieldset hidden={!included} disabled={!included || write.busy}>
-              <Field
-                label="tr.instrumentName"
-                name={'name:' + symbol}
-                defaultValue={name ?? ''}
-                maxLength={300}
-                required
-              />
-              <Field
-                label="tr.exchange"
-                name={'exchange:' + symbol}
-                list="exchange-codes"
-                maxLength={32}
-                autoComplete="off"
-                required
-              />
-              <label className="field">
-                <span>{t('tr.type')}</span>
-                <select name={'type:' + symbol} defaultValue="" required>
-                  <option value="" disabled>
-                    {t('ai.chooseType')}
-                  </option>
-                  <option value="Stock">{t('tr.Stock')}</option>
-                  <option value="Etf">ETF</option>
-                </select>
-              </label>
-              <Field
-                label="tr.isin"
-                name={'isin:' + symbol}
-                pattern="[a-zA-Z0-9]{12}"
-                maxLength={12}
-                autoComplete="off"
+              <AssetFields
+                asset={{ name: name ?? '' }}
+                suffix={':' + symbol}
+                fixedSymbol
               />
             </fieldset>
           </div>

@@ -45,7 +45,7 @@ async function declareUpload(page: Page, size: number) {
 }
 
 const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-test('an administrator adds missing assets from broker files and users cannot', async ({
+test('an administrator adds assets from broker files and corrects one, and users cannot', async ({
   page,
 }) => {
   test.slow()
@@ -97,11 +97,11 @@ test('an administrator adds missing assets from broker files and users cannot', 
   await expect(first.getByLabel('Instrument name')).toHaveValue(
     'Invented Fund ETF',
   )
-  await first.getByLabel('Exchange code').fill('arca')
+  await first.getByLabel('Exchange code').selectOption('ARCA')
   await first.getByLabel('Instrument type').selectOption('Etf')
   const second = page.getByRole('group', { name: company })
   await second.getByLabel('Instrument name').fill('Invented Company')
-  await second.getByLabel('Exchange code').fill('NYSE')
+  await second.getByLabel('Exchange code').selectOption('NYSE')
   await second.getByLabel('Instrument type').selectOption('Stock')
   await page.getByRole('button', { name: 'Add selected assets: 2' }).click()
   await expect(page.getByRole('status')).toHaveText('Added to the catalog: 2')
@@ -117,7 +117,32 @@ test('an administrator adds missing assets from broker files and users cannot', 
     page.getByText(`${fund} · ARCA · Invented Fund ETF`),
   ).toBeVisible()
 
+  await followNavigation(page, 'Stock and ETF splits')
+  await page.getByLabel('Symbol, exchange or name').fill(company)
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByRole('button', { name: new RegExp(company) }).click()
+  await page.getByRole('link', { name: 'Edit asset' }).click()
+  const edit = new URL(page.url()).pathname
+  const save = page.getByRole('button', { name: 'Save asset' })
+  await page.getByLabel('Symbol').fill(fund.toLowerCase())
+  await save.click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Another asset already has this symbol or ISIN. Nothing was saved.',
+  )
+  await page.getByLabel('Symbol').fill(company.toLowerCase() + '.b')
+  await page.getByLabel('Instrument name').fill('Corrected   Company')
+  await page.getByLabel('Exchange code').selectOption('NASDAQ')
+  await save.click()
+  await expect(
+    page.getByText(`${company}.B · NASDAQ · Corrected Company`),
+  ).toBeVisible()
+
   await switchTo(page, email)
+  await page.goto(edit)
+  await expectRestricted(page)
+  await page.goto(edit.replace(/edit$/, 'splits'))
+  await expect(page.getByText('Corrected Company')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit asset' })).toHaveCount(0)
   await followNavigation(page, 'Stock and ETF splits')
   await expect(
     page.getByRole('heading', { name: 'Instrument', exact: true }),

@@ -16,7 +16,6 @@ const en = {
   'ai.fillIn':
     'The files do not say which exchange an asset trades on, its ISIN or a reliable type. Fill these in and check each name.',
   'ai.include': 'Add {{symbol}}',
-  'ai.chooseType': 'Choose a type',
   'ai.save': 'Add selected assets: {{total}}',
   'ai.saved': 'Added to the catalog: {{total}}',
   'ai.splitHelp':
@@ -29,10 +28,8 @@ const en = {
     'Check the files, or the name, exchange, type and ISIN of each asset. Nothing was added.',
   'ai.invalidAsset':
     'Check the name, exchange, type and ISIN of {{subject}}. Nothing was added.',
-  'ai.duplicate':
-    'The catalog already has one of these assets, or its ISIN. Nothing was added. Check the files again to see what is still missing.',
   'ai.duplicateAsset':
-    '{{subject}} repeats another asset in this list, or its ISIN. Nothing was added.',
+    '{{subject}} or its ISIN is already in the catalog, or repeats in this list. Nothing was added. Check the files again to see what is still missing.',
   'ai.failed':
     'The request could not be confirmed. Check the files again to see what is still missing.',
 }
@@ -54,7 +51,6 @@ const uk: Record<keyof typeof en, string> = {
   'ai.fillIn':
     'У файлах немає біржі, ISIN і надійного типу активу. Заповніть ці поля та перевірте кожну назву.',
   'ai.include': 'Додати {{symbol}}',
-  'ai.chooseType': 'Виберіть тип',
   'ai.save': 'Додати вибрані активи: {{total}}',
   'ai.saved': 'Додано до каталогу: {{total}}',
   'ai.splitHelp':
@@ -67,10 +63,8 @@ const uk: Record<keyof typeof en, string> = {
     'Перевірте файли або назву, біржу, тип та ISIN кожного активу. Нічого не додано.',
   'ai.invalidAsset':
     'Перевірте назву, біржу, тип та ISIN активу {{subject}}. Нічого не додано.',
-  'ai.duplicate':
-    'Один із цих активів або його ISIN уже є в каталозі. Нічого не додано. Перевірте файли ще раз, щоб побачити, чого бракує.',
   'ai.duplicateAsset':
-    '{{subject}} або його ISIN повторюється в цьому списку. Нічого не додано.',
+    '{{subject}} або його ISIN уже є в каталозі чи повторюється в цьому списку. Нічого не додано. Перевірте файли ще раз, щоб побачити, чого бракує.',
   'ai.failed':
     'Не вдалося підтвердити запит. Перевірте файли ще раз, щоб побачити, чого бракує.',
 }
@@ -92,7 +86,6 @@ const ru: Record<keyof typeof en, string> = {
   'ai.fillIn':
     'В файлах нет биржи, ISIN и надёжного типа актива. Заполните эти поля и проверьте каждое название.',
   'ai.include': 'Добавить {{symbol}}',
-  'ai.chooseType': 'Выберите тип',
   'ai.save': 'Добавить выбранные активы: {{total}}',
   'ai.saved': 'Добавлено в каталог: {{total}}',
   'ai.splitHelp':
@@ -105,10 +98,8 @@ const ru: Record<keyof typeof en, string> = {
     'Проверьте файлы или название, биржу, тип и ISIN каждого актива. Ничего не добавлено.',
   'ai.invalidAsset':
     'Проверьте название, биржу, тип и ISIN актива {{subject}}. Ничего не добавлено.',
-  'ai.duplicate':
-    'Один из этих активов или его ISIN уже есть в каталоге. Ничего не добавлено. Проверьте файлы ещё раз, чтобы увидеть, чего не хватает.',
   'ai.duplicateAsset':
-    '{{subject}} или его ISIN повторяется в этом списке. Ничего не добавлено.',
+    '{{subject}} или его ISIN уже есть в каталоге либо повторяется в этом списке. Ничего не добавлено. Проверьте файлы ещё раз, чтобы увидеть, чего не хватает.',
   'ai.failed':
     'Не удалось подтвердить запрос. Проверьте файлы ещё раз, чтобы увидеть, чего не хватает.',
 }

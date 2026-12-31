@@ -17,7 +17,7 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await followNavigation(page, 'Stock and ETF splits')
   await page.getByRole('button', { name: 'Add catalog instrument' }).click()
   await page.getByLabel('Symbol', { exact: true }).fill(symbol)
-  await page.getByLabel('Exchange code').fill('TEST')
+  await page.getByLabel('Exchange code').selectOption('NASDAQ')
   await page.getByLabel('Instrument name').fill('Acceptance fund')
   await page.getByLabel('Instrument type').selectOption('Etf')
   await page.getByRole('button', { name: 'Save and select instrument' }).click()

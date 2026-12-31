@@ -400,6 +400,15 @@ function InstrumentSplits({ instrument }: { instrument: Instrument }) {
       <p>
         {instrument.symbol} · {instrument.exchangeCode} · {instrument.name}
       </p>
+      {admin && (
+        <div className="portfolio-actions">
+          <Button asChild variant="secondary">
+            <Link to={'/instruments/' + instrument.id + '/edit'}>
+              {t('tr.editAsset')}
+            </Link>
+          </Button>
+        </div>
+      )}
       <Routes>
         <Route index element={<SplitList base={base} admin={admin} />} />
         <Route
