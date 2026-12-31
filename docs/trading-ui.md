@@ -1,6 +1,6 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, a super admin can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Use the exchange code to distinguish listings with the same symbol.
+Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol, exchange or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Add assets from broker files**](../../zi-app-api/docs/imports/asset-import.md). Use the exchange code to distinguish listings with the same symbol.
 
 ## Records, corrections and rates
 
@@ -9,7 +9,7 @@ Open **Portfolios → a portfolio → Trade history** to review trades. Choose *
 - A broker transaction ID is optional. A duplicate or an oversold position produces a visible error and keeps the form open. If a response is interrupted, check history before resubmitting.
 - **Correct trade** requires a reason and creates a replacement. The API preserves the original, its rate and the FIFO ordering key. The replacement starts with a pending rate. **Correction history** links both records and shows the reason, actor and time. **Include superseded trades** reveals prior versions in the ledger.
 - Opening a trade reads its rate status. **Resolve rate for broker date** explicitly requests the exact-date USD/UAH rate for a current trade. An unavailable date stays pending. The detail shows verified source information supplied by the API, including NBU links when available. Older unverified links remain labeled as such. Resolution alone does not certify a tax report.
-- Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Trades are visible only to the portfolio's owner. Super admins cannot open them.
+- Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Trades are visible only to the portfolio's owner. Administrators cannot open them.
 
 ## Code and verification
 
@@ -25,5 +25,5 @@ The [holdings guide](holdings-ui.md) covers splits and positions. The [annual pr
 
 1. Start at portfolio detail and trade history. Use the existing [split and holdings API](../../zi-app-api/docs/holdings/splits-and-holdings.md) for owner-scoped positions, open FIFO lots, realized matches and an optional as-of cutoff with explicit offset. Include archived portfolios.
 2. Display the calculation version and exact decimal strings, preserve source trade and rate references, and keep incomplete totals visibly pending. The API performs the FIFO calculations.
-3. Show shared instrument splits, source, actor, effective time and correction history. Restrict split writes to super admins. Explain their effect across portfolios before submission.
+3. Show shared instrument splits, source, actor, effective time and correction history. Restrict split writes to administrators. Explain their effect across portfolios before submission.
 4. Verify split-adjusted quantities, partial sales, historical cutoffs and pending-rate blockers against the existing backend fixtures. Exercise owner isolation and role checks in the disposable browser suite. Use synthetic fixtures in Git.

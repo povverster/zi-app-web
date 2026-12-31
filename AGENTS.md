@@ -89,7 +89,7 @@ and inspect current Swagger/API contracts before implementing clients.
 - `GET /api/auth/me`: restore the signed-in account.
 - Fetch a fresh CSRF token after login; send it on state-changing requests.
 - `POST /api/auth/logout`: end the session with CSRF protection.
-- `POST /api/admin/accounts`: super-admin account creation with CSRF protection.
+- `POST /api/admin/accounts`: administrator account creation with CSRF protection.
 - `PUT /api/account` and `POST /api/account/password`: change your own account.
 - `GET /api/admin/accounts` and `/{id}`, `PUT /{id}`, `POST /{id}/password`,
   `/{id}/disable`, `/{id}/enable` and `/{id}/delete`: manage other accounts. Deleting sends
@@ -113,7 +113,10 @@ for payloads, pagination, and status codes. Names are trimmed and case-sensitive
 new portfolios use USD. Archived portfolios retain their data and reserve their
 names. Hard deletion is unavailable. Scope is always the signed-in account.
 
-Super administrators have no portfolios. The API returns 403 to them for portfolio,
+The screens call the `SuperAdmin` role **Administrator**, because there is only one kind. Keep the
+`SuperAdmin` value in code, the API and the database.
+
+Administrators have no portfolios. The API returns 403 to them for portfolio,
 trade, rate, holdings, performance, cash, tax and annual features. Put new pages of
 that kind under `<RequireSession role="User" />` and show their links only to users.
 
@@ -128,7 +131,7 @@ tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
 lists exclude superseded originals; corrections keep the original FIFO ordering
 key. Archived portfolios reject both creation and correction until restored.
 
-Super administrators add catalog assets from broker files at `/instruments/import`. Read the
+Administrators add catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
 Never put a real broker file in a test. Use `tests/real-api/broker-workbook.ts`.
@@ -155,7 +158,7 @@ No scheduler or automatic backfill is available; use explicit per-trade resoluti
 Split and holdings APIs are available as of 2026-10-02. Read the
 [split/holdings contract](../zi-app-api/docs/holdings/splits-and-holdings.md):
 
-- Active users can read shared instrument splits; only super admins create or
+- Active users can read shared instrument splits; only administrators create or
   correct them (CSRF required). Changes affect all owners, not just one portfolio.
   Show the original timestamp, source/actor/time and correction history. Render
   source references safely as text; they are not fetched/verified by the API.
@@ -271,14 +274,14 @@ The [annual preparation guide](docs/annual-preparation-ui.md) covers the complet
 **Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
-super-admin correction history are available through portfolio detail and the catalog.
+administrator correction history are available through portfolio detail and the catalog.
 Stage verification passed with 76 frontend unit/component tests, 42 browser cases each on the development server and production preview, eight real-API browser cases and 48 targeted backend tests. See the holdings UI handoff for the regression example.
 Trade history, catalog selection, buy/sell entry, correction audit and per-trade
 NBU rate details/resolution are available in English, Ukrainian and Russian.
 Preserve the existing shell, owner scope and HTTP-only cookie/CSRF flow.
 
 Implemented: en/uk/ru login, session restoration, logout, route protection,
-super-admin account creation, safe error/retry states, focus/cross-tab session
+administrator account creation, safe error/retry states, focus/cross-tab session
 revalidation, and real browser/API acceptance using a disposable PostgreSQL DB.
 The portfolio screens load owner-scoped metadata, allow multiple USD portfolios,
 and support rename, archive and restore. Portfolio detail links to the cash editor and comparison charts. No public signup,
@@ -296,10 +299,10 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Separate Git repository and placeholder README.
 - [x] Shared LF line-ending conventions.
 - [x] Runnable React/Vite foundation, lock file, three locales, proxy and checks.
-- [x] Authentication and super-admin account creation in all three languages.
+- [x] Authentication and administrator account creation in all three languages.
 - [x] Owner-scoped portfolio list, detail, create, rename and archive/restore.
 - [x] Manual trades, instrument catalog, correction history and rate resolution.
-- [x] Current/historical holdings, FIFO matches, shared split history and super-admin corrections.
+- [x] Current/historical holdings, FIFO matches, shared split history and administrator corrections.
 - [x] Saved annual portfolio reports, input comparison and CSV/JSON exports.
 - [x] Year-specific settings, immutable configured tax reports, change comparisons and exports.
 - [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
@@ -313,7 +316,7 @@ and cleared across account switches; a query cache must not leak prior-user data
    Radix/Tailwind component foundation, en/uk/ru, API proxy, environment example,
    setup docs, type/lint/format/build checks, UI/browser tests and CI.
 2. [x] Authentication UI: login, session restoration, logout, protected navigation,
-   and super-admin account creation. Test cookies/CSRF against the real API,
+   and administrator account creation. Test cookies/CSRF against the real API,
    failed login, expired sessions, forbidden access, and all three languages.
 3. [x] Portfolio UI using the existing API: list/create/rename and reversible
    archive/restore. Include loading, empty, validation, and error states;
@@ -342,13 +345,15 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2026-12-31 the screens began to call the `SuperAdmin` role **Administrator**. `npm run check` passed with 134 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
+
 On 2026-12-31 dropdowns got one shared arrow with space around it, and creating an account or resetting a password now asks for the password twice. The arrow is set for every `select` in the base layer of `src/styles.css`. Use `background-color` on a select, because the `background` shorthand removes the arrow. `npm run check` passed with 134 unit/component tests. All 78 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. No changes to the development database.
 
 On 2026-12-31 the admin page for adding assets from broker files was added. `npm run check` passed with 134 unit/component tests. All 76 stub browser cases passed on development and on the built preview, and all 18 real API cases passed on development. Tests use invented workbooks. No changes to the development database.
 
 On 2026-12-31 the **My account** and **Accounts** pages were added. `npm run check` passed with 123 unit/component tests. All 74 stub browser cases passed on development and on the built preview, and all 17 real API cases passed on development. No changes to the development database.
 
-On 2026-12-28 super administrators became administration-only. `npm run check` passed with 105 unit/component tests. All 70 stub browser cases passed on development and on the built preview, and all 14 real API cases passed on development. No changes to the development database.
+On 2026-12-28 administrators became administration-only. `npm run check` passed with 105 unit/component tests. All 70 stub browser cases passed on development and on the built preview, and all 14 real API cases passed on development. No changes to the development database.
 
 Release preparation verified locally on 2026-12-12. `npm run check` passed with 90 unit/component tests. Development and built preview each passed all 68 stub browser cases and all 14 real API cases with disposable PostgreSQL. Run both suites again with `PLAYWRIGHT_PREVIEW=1` after the build. Keep the checkout unchanged during the dev run to avoid Vite reloads. See [release checks](docs/release-checks.md) for test inputs, ports and remaining manual checks. No deployment or development database change.
 

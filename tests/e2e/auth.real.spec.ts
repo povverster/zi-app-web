@@ -84,7 +84,7 @@ test('real cookie/CSRF, admin provisioning, restore, user denial, expiry and log
   await expect(page.getByRole('status')).toContainText('session has ended')
 })
 
-test('new super admin can provision; preferred language applies; duplicate email is safe', async ({
+test('new administrator can provision; preferred language applies; duplicate email is safe', async ({
   page,
 }) => {
   await signIn(page)

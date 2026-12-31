@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 
-test('portfolio lifecycle persists across reloads and super admins cannot use portfolios', async ({
+test('portfolio lifecycle persists across reloads and administrators cannot use portfolios', async ({
   page,
 }) => {
   await signIn(page)
@@ -59,7 +59,7 @@ test('portfolio lifecycle persists across reloads and super admins cannot use po
   await page.getByRole('link', { name: 'All portfolios' }).click()
   await expect(page.getByRole('link', { name: /Long term/ })).toBeVisible()
 
-  // Switch to the super admin in the same browser. Administration accounts
+  // Switch to the administrator in the same browser. Administration accounts
   // have no portfolios and cannot open anyone else's.
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/login')

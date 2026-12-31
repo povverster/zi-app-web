@@ -181,7 +181,7 @@ describe('account management', () => {
       )
     },
   )
-  it('requires confirmation to make someone a super administrator', async () => {
+  it('requires confirmation to make someone an administrator', async () => {
     const writes = start('/admin/accounts/' + other.id, testAdmin, {
       ['GET ' + otherPath]: () => Response.json(other),
       ['PUT ' + otherPath]: (body) => Response.json({ ...other, ...body }),

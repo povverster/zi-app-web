@@ -22,7 +22,7 @@ Remove-Item Env:PLAYWRIGHT_PREVIEW
 
 ## Account-to-report scenarios
 
-[The browser spec](../tests/e2e/account-to-report.real.spec.ts) walks through the visible UI. A super admin creates a regular investor, signs out and signs in as that investor. The investor creates a USD portfolio, selects the synthetic ZPERF instrument, records a purchase and sale, and resolves both rates from the seeded cache. The test saves a 2025 FIFO draft, follows its link to year settings, saves a rate revision, returns to the draft and creates a configured report. It checks the reloaded report in all three languages, CSV and JSON amounts, and the annual summary JSON reference to the original FIFO draft.
+[The browser spec](../tests/e2e/account-to-report.real.spec.ts) walks through the visible UI. An administrator creates a regular investor, signs out and signs in as that investor. The investor creates a USD portfolio, selects the synthetic ZPERF instrument, records a purchase and sale, and resolves both rates from the seeded cache. The test saves a 2025 FIFO draft, follows its link to year settings, saves a rate revision, returns to the draft and creates a configured report. It checks the reloaded report in all three languages, CSV and JSON amounts, and the annual summary JSON reference to the original FIFO draft.
 
 Both examples buy three units at USD 100 with a USD 3 fee on January 1 and sell one unit with a USD 1 fee on January 3. The fixture rates are 40 and 41 UAH per USD. The configured test rates are 18%, 5% and 9%. Only the first two enter the sales calculation.
 

@@ -56,7 +56,7 @@ function safeAdminPath(path: string) {
   )
 }
 
-// Portfolio features, which super administrators cannot open.
+// Portfolio features, which administrators cannot open.
 function safeUserPath(path: string) {
   return (
     path === '/portfolios' ||

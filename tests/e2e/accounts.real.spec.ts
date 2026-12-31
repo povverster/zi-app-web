@@ -91,7 +91,7 @@ test('a user changes their own name, email and password; other devices are signe
   await otherContext.close()
 })
 
-test('a super administrator edits, resets, disables and enables another account', async ({
+test('an administrator edits, resets, disables and enables another account', async ({
   page,
   browser,
 }) => {
@@ -178,9 +178,10 @@ test('deleting an account removes the person and their portfolios for good', asy
   await openAccount(page, email)
   await confirmByName(page, 'Delete account', 'Acceptance Investor')
   await expect(page).toHaveURL('/admin/accounts')
-  await expect(page.getByRole('status')).toHaveText(
-    'The account “Acceptance Investor” was deleted.',
-  )
+  // The list can still be loading, and that message is a status too.
+  await expect(
+    page.getByRole('status').filter({ hasText: 'was deleted' }),
+  ).toHaveText('The account “Acceptance Investor” was deleted.')
   await expect(page.getByRole('link', { name: email })).toHaveCount(0)
   await user.reload()
   await expect(user).toHaveURL('/login')

@@ -16,12 +16,12 @@ The `image` check runs in Docker on the CI runner and needs no staging VM. See [
 
 A multilingual investment workspace built with React and TypeScript. The frontend
 includes a responsive overview, English/Ukrainian/Russian selection, login,
-session restoration, logout, own-account changes, super-admin account management and a read-only
+session restoration, logout, own-account changes, administrator account management and a read-only
 API/database connection check.
 
 On screens up to 760 CSS pixels wide, use **Menu** to open navigation. Escape closes it and returns keyboard focus to the button. When a financial table is wider than its card, swipe within it or focus it and use the arrow keys to see all columns.
 
-Select your name at the top, or **My account**, to change your name, email address or password. Super administrators open **Accounts** to create an account, change a person's details or role, reset a password, or disable or delete an account. To disable or delete, type the person's name. Deleting also removes their portfolios and records and cannot be undone.
+Select your name at the top, or **My account**, to change your name, email address or password. Administrators open **Accounts** to create an account, change a person's details or role, reset a password, or disable or delete an account. To disable or delete, type the person's name. Deleting also removes their portfolios and records and cannot be undone.
 
 After signing in, open **Portfolios → Create portfolio**, enter a name and save.
 The detail page shows currency, creation date and status. Rename, archive and
@@ -74,11 +74,11 @@ For real sign-in:
 2. Follow the [API setup](../zi-app-api/README.md), confirming the database target
    before applying pending migrations. From `zi-app-api` run
    `dotnet run --project src/ZiApp.Api --launch-profile http` (port **5050**).
-3. If no super admin exists, follow the API's
+3. If no administrator exists, follow the API's
    [create-user guide](../zi-app-api/docs/security/authentication.md) against the
    intended database. Never store passwords in Git or browser variables.
 4. Leave both running, open the web UI and sign in with your existing account.
-   Super admins only administer: they see **Accounts** and **Stock and ETF
+   Administrators only administer: they see **Accounts** and **Stock and ETF
    splits**, without portfolios. Use a separate user account for your own portfolios.
    There is no public registration or automated email invitation.
 5. Optionally use **Connection → Check connection** for API/database health.
@@ -171,9 +171,9 @@ test accounts **only there**. It starts a temporary API on **5511** and Vite on
 The runner seeds two synthetic USD/UAH rate dates, a catalog instrument and synthetic performance closes in that disposable container. There are no source-workbook dependencies. The first run may download the test image.
 
 The suite includes a two-account portfolio lifecycle test for persistence, name
-conflicts, reversible archive and super-admin denial. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
+conflicts, reversible archive and administrator denial. A trading case verifies instrument creation, exact decimals and broker dates, buys/sells, conflicts, correction history, archived writes and owner isolation. The previous
 `npm run test:auth:real` command remains an alias. Five authentication cases cover real login/logout/reload, cookie flags, missing/invalid
-CSRF, wrong credentials, inactive/locked accounts, regular-user denial, super-admin
+CSRF, wrong credentials, inactive/locked accounts, regular-user denial, administrator
 provisioning, duplicate email, language mapping, simulated cookie expiry and
 cross-tab sign-out. Test credentials are generated at runtime; no saved auth state
 or real-auth network traces are retained. See [test isolation and cleanup](docs/authentication-ui.md).

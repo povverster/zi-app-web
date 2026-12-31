@@ -39,9 +39,9 @@ const en = {
   'acct.signOutHelp':
     'Changing the email address or role signs this person out.',
   'acct.toAdmin':
-    'Portfolios this person already has are kept, but cannot be opened while they are a super administrator.',
+    'Portfolios this person already has are kept, but cannot be opened while they are an administrator.',
   'acct.confirmAdmin':
-    'I confirm this person may manage every other account, including super administrators.',
+    'I confirm this person may manage every other account, including administrators.',
   'acct.toUser':
     'This person will no longer be able to manage accounts or the stock and ETF catalog.',
   'acct.reset': 'Reset password',
@@ -108,9 +108,9 @@ const uk: AccountTranslation = {
   'acct.signOutHelp':
     'Після зміни електронної пошти або ролі сеанси цієї людини буде завершено.',
   'acct.toAdmin':
-    'Наявні портфелі цієї людини буде збережено, але їх не можна відкрити, поки вона суперадміністратор.',
+    'Наявні портфелі цієї людини буде збережено, але їх не можна відкрити, поки вона адміністратор.',
   'acct.confirmAdmin':
-    'Підтверджую, що ця людина може керувати всіма іншими обліковими записами, зокрема суперадміністраторів.',
+    'Підтверджую, що ця людина може керувати всіма іншими обліковими записами, зокрема адміністраторів.',
   'acct.toUser':
     'Ця людина більше не зможе керувати обліковими записами та каталогом акцій і ETF.',
   'acct.reset': 'Скинути пароль',
@@ -177,9 +177,9 @@ const ru: AccountTranslation = {
   'acct.signOutHelp':
     'После изменения электронной почты или роли сеансы этого человека будут завершены.',
   'acct.toAdmin':
-    'Имеющиеся портфели этого человека сохранятся, но их нельзя открыть, пока он суперадминистратор.',
+    'Имеющиеся портфели этого человека сохранятся, но их нельзя открыть, пока он администратор.',
   'acct.confirmAdmin':
-    'Подтверждаю, что этот человек может управлять всеми другими учётными записями, включая суперадминистраторов.',
+    'Подтверждаю, что этот человек может управлять всеми другими учётными записями, включая администраторов.',
   'acct.toUser':
     'Этот человек больше не сможет управлять учётными записями и каталогом акций и ETF.',
   'acct.reset': 'Сбросить пароль',
