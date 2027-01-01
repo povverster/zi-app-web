@@ -53,11 +53,27 @@ const match = {
   profitUah: '-635',
   quantity: '1',
 }
+const trade = (id: string, side: string) => ({
+  id,
+  side,
+  executedAtUtc: '2025-01-03T14:30:00Z',
+  executedAtOriginal: null,
+  rateToUah: '40.1234',
+})
 const ready = {
   instrument,
   quantity: lot.quantity,
   status: 'Complete',
-  splitIds: [sid],
+  splits: [
+    {
+      id: sid,
+      effectiveAtUtc: '2025-01-02T12:00:00Z',
+      effectiveAtOriginal: null,
+      numerator: '2',
+      denominator: '1',
+    },
+  ],
+  trades: [trade(buy, 'Buy'), trade(sale, 'Sell')],
   rateBlockers: [],
   realizedTotals: totals,
   openLots: [lot],
@@ -67,11 +83,19 @@ const pending = {
   instrument: { ...instrument, id: uuid(8), symbol: 'PEND' },
   quantity: '100',
   status: 'PendingRates',
-  splitIds: [],
+  splits: [],
+  trades: [trade(uuid(9), 'Buy')],
   rateBlockers: [{ tradeId: uuid(9), status: 'LinkedUnverified' }],
   realizedTotals: null,
   openLots: null,
   realizedMatches: null,
+}
+const sold = {
+  ...ready,
+  instrument: { ...instrument, id: uuid(10), symbol: 'SOLD' },
+  quantity: '0',
+  splits: [],
+  openLots: [],
 }
 const result = {
   portfolioId: pid,
@@ -79,7 +103,7 @@ const result = {
   calculationVersion: 'fifo-uah-v2-remaining-cost',
   isComplete: false,
   isTaxReady: false,
-  positions: [ready, pending],
+  positions: [ready, pending, sold],
   realizedTotals: null,
 }
 const split = {
@@ -138,16 +162,24 @@ test('holdings and split forms fit all locales and expose financial tables to as
       page.getByRole('heading', { name: t['hs.portfolioTotals'] }),
     ).toBeVisible()
     await expect(page.getByText(t['hs.totalPending'])).toBeVisible()
-    await page.getByText(t['hs.lots'] + ' (1)').click()
-    await page.getByText(t['hs.matches'] + ' (1)').click()
+    await expect(page.locator('.ledger-position')).toHaveCount(2)
+    await page.getByLabel(t['hs.showSold'].replace('{{count}}', '1')).check()
+    await expect(page.locator('.ledger-position')).toHaveCount(3)
     const section = page.locator('.ledger-position').first()
+    await section.getByText(t['hs.lots'] + ' (1)').click()
+    await section.getByText(t['hs.matches'] + ' (1)').click()
+    for (const name of [t['hs.lots'], t['hs.matches']])
+      await expect(section.getByRole('table', { name })).toBeVisible()
     await expect(
       section
         .getByRole('table', { name: t['hs.positionTotals'] })
-        .getByRole('row', { name: /-635/ }),
+        .getByRole('row', { name: language === 'en' ? /-635\.00/ : /-635,00/ }),
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: new RegExp(t['tr.LinkedUnverified']) }),
+      page
+        .getByRole('listitem')
+        .filter({ hasText: t['tr.LinkedUnverified'] })
+        .getByRole('link'),
     ).toHaveAttribute('href', '/portfolios/' + pid + '/trades/' + uuid(9))
     for (const screen of ['holdings', 'editor']) {
       if (screen === 'editor') {
@@ -175,10 +207,9 @@ test('holdings and split forms fit all locales and expose financial tables to as
     }
   }
 })
-test('cutoffs retain the literal offset and recover from a malformed link and empty results', async ({
+test('the date covers the whole day, stays in the link and recovers from a malformed link', async ({
   page,
 }) => {
-  const time = '2025-01-01T00:00:00+02:00'
   const cutoffs: string[] = []
   await page.route('**/api' + path + '?*', (r) => {
     cutoffs.push(new URL(r.request().url()).searchParams.get('asOf') ?? '')
@@ -194,11 +225,14 @@ test('cutoffs retain the literal offset and recover from a malformed link and em
     })
   })
   await page.goto(path + '?asOf=invalid')
-  await expect(page.getByRole('alert')).toContainText('explicit UTC offset')
-  await page.getByLabel('Holdings as of (optional)').fill(time)
+  await expect(page.getByRole('alert')).toHaveText('Choose a valid date.')
+  await page.getByLabel('Date (optional)').fill('2025-01-01')
   await page.getByRole('button', { name: 'Show holdings', exact: true }).click()
-  await expect(page.getByText('No trades through this cutoff.')).toBeVisible()
-  expect([...new Set(cutoffs)]).toEqual([time])
+  await expect(
+    page.getByText('There are no trades up to this date.'),
+  ).toBeVisible()
+  expect([...new Set(cutoffs)]).toEqual(['2025-01-01T23:59:59.999999Z'])
+  expect(new URL(page.url()).search).toBe('?asOf=2025-01-01')
   await page.getByRole('button', { name: 'Show current holdings' }).click()
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
 })

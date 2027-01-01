@@ -91,8 +91,6 @@ const en = {
   'an.ArithmeticNotRepresentable':
     'The exact subtotal exceeds the supported precision.',
   'an.InvalidSnapshot': 'The saved annual summary failed its integrity check.',
-  'an.statistics': 'Portfolio performance and S&P 500',
-  'an.statsHelp': 'Compare performance over time',
 }
 
 const uk: Record<keyof typeof en, string> = {
@@ -187,8 +185,6 @@ const uk: Record<keyof typeof en, string> = {
   'an.ArithmeticNotRepresentable':
     'Точний підсумок перевищує підтримувану точність.',
   'an.InvalidSnapshot': 'Збережене зведення не пройшло перевірку цілісності.',
-  'an.statistics': 'Дохідність портфеля та S&P 500',
-  'an.statsHelp': 'Порівняння дохідності в часі',
 }
 
 const ru: Record<keyof typeof en, string> = {
@@ -284,7 +280,5 @@ const ru: Record<keyof typeof en, string> = {
   'an.ArithmeticNotRepresentable':
     'Точный итог превышает поддерживаемую точность.',
   'an.InvalidSnapshot': 'Сохранённая сводка не прошла проверку целостности.',
-  'an.statistics': 'Доходность портфеля и S&P 500',
-  'an.statsHelp': 'Сравнение доходности во времени',
 }
 export const annualResources = { en, uk, ru }

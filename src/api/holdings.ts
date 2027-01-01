@@ -61,13 +61,40 @@ export function blocker(v: unknown) {
   if (r.status !== 'Pending' && r.status !== 'LinkedUnverified') invalid()
   return { tradeId: id(r.tradeId), status: r.status }
 }
+function positionTrade(v: unknown) {
+  const r = record(v)
+  if (r.side !== 'Buy' && r.side !== 'Sell') invalid()
+  return {
+    id: id(r.id),
+    side: r.side,
+    executedAtUtc: text(r.executedAtUtc),
+    executedAtOriginal: optional(r.executedAtOriginal),
+    rateToUah: r.rateToUah === null ? null : amount(r.rateToUah),
+  }
+}
+export type PositionTrade = ReturnType<typeof positionTrade>
+function positionSplit(v: unknown) {
+  const r = record(v)
+  return {
+    id: id(r.id),
+    effectiveAtUtc: text(r.effectiveAtUtc),
+    effectiveAtOriginal: optional(r.effectiveAtOriginal),
+    numerator: amount(r.numerator),
+    denominator: amount(r.denominator),
+  }
+}
 function position(v: unknown) {
   const r = record(v)
+  const trades = new Map(list(r.trades, positionTrade).map((x) => [x.id, x]))
+  const trade = (tradeId: string) => trades.get(tradeId) ?? invalid()
   const common = {
     instrument: readInstrument(r.instrument),
     quantity: amount(r.quantity),
-    splitIds: list(r.splitIds, id),
-    rateBlockers: list(r.rateBlockers, blocker),
+    splits: list(r.splits, positionSplit),
+    rateBlockers: list(r.rateBlockers, blocker).map((b) => ({
+      ...b,
+      trade: trade(b.tradeId),
+    })),
   }
   if (r.status === 'PendingRates') {
     if (
@@ -89,8 +116,15 @@ function position(v: unknown) {
   return {
     ...common,
     status: 'Complete' as const,
-    openLots: list(r.openLots, openLot),
-    realizedMatches: list(r.realizedMatches, match),
+    openLots: list(r.openLots, openLot).map((lot) => ({
+      ...lot,
+      purchase: trade(lot.purchaseTradeId),
+    })),
+    realizedMatches: list(r.realizedMatches, match).map((m) => ({
+      ...m,
+      purchase: trade(m.purchaseTradeId),
+      sale: trade(m.saleTradeId),
+    })),
     realizedTotals: totals(r.realizedTotals),
   }
 }
@@ -112,6 +146,7 @@ export function readHoldings(v: unknown) {
   }
 }
 export type Position = ReturnType<typeof position>
+export type CompletePosition = Extract<Position, { status: 'Complete' }>
 export type GainTotals = ReturnType<typeof totals>
 export function readSplit(v: unknown) {
   const r = record(v)

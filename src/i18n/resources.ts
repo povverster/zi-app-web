@@ -19,32 +19,19 @@ const en = {
   'nav.workspace': 'WORKSPACE',
   'nav.overview': 'Overview',
   'nav.system': 'Connection',
-  'nav.upNext': 'UP NEXT',
   'nav.portfolios': 'Portfolios',
   'nav.trades': 'Trade history',
-  'nav.reports': 'Tax reports',
-  'nav.soon': 'Later',
-  'nav.note': 'One step at a time.',
-  'nav.noteBody':
-    'A private place for your investments, built on clear records.',
   'common.language': 'Language',
   'common.skip': 'Skip to content',
+  'common.exact': 'Show exact amounts without rounding',
   'common.scrollTable':
     'Scroll sideways or use the arrow keys to see all columns.',
-  'common.preview': 'Development preview',
 
   'common.back': 'Back to overview',
   'home.eyebrow': 'YOUR INVESTMENT WORKSPACE',
   'home.title': 'Clarity for every investment.',
   'home.subtitle':
     'Your portfolios, trades and yearly reports — together in one private workspace.',
-  'home.badge': 'The foundation is ready',
-  'home.cardTitle': 'A fresh start for your portfolios',
-  'home.cardBody':
-    'This is the first working version of the interface. Sign-in comes next; your accounts and investment records are not connected yet.',
-  'home.action': 'Check the connection',
-  'home.empty': 'Your portfolios will live here',
-  'home.emptyNote': 'No sample balances. No invented returns.',
   'home.details': 'DESIGNED AROUND YOUR RECORDS',
   'home.portfoliosTitle': 'Your portfolios, organized',
   'home.portfoliosBody':
@@ -55,18 +42,6 @@ const en = {
   'home.reportsTitle': 'Reports that keep the detail',
   'home.reportsBody':
     'Year-specific rates, UAH results and visible losses — even when the calculated tax is zero.',
-  'home.roadmap': 'What comes next',
-  'home.roadmapNote': 'A step-by-step build, with checks at every stage.',
-  'home.step1': 'App foundation',
-  'home.step1Body': 'Navigation, languages and connection checks',
-  'home.step2': 'Secure sign-in',
-  'home.step2Body': 'Access provided by your administrator',
-  'home.step3': 'Portfolio workspace',
-  'home.step3Body': 'Create, rename, archive and restore portfolios',
-  'home.step4': 'Manual trades',
-  'home.step4Body': 'Select stocks and ETFs and record purchases and sales',
-  'home.ready': 'Ready',
-  'home.next': 'Next',
   'system.eyebrow': 'WORKSPACE CONNECTION',
   'system.title': 'Check what is connected.',
   'system.subtitle':
@@ -88,12 +63,6 @@ const en = {
   'system.dbOffline':
     'The API is available, but database readiness failed. Check PostgreSQL and the API connection settings.',
   'system.before': 'Start a check to see the current connection status.',
-  'system.localTitle': 'Local development',
-  'system.localBody':
-    'The browser uses the same-origin development proxy. The API target defaults to http://localhost:5050 and can be changed in your local environment settings.',
-  'system.limitTitle': 'A connection check, not a sign-in',
-  'system.limitBody':
-    'A healthy response does not confirm your session, database migrations or access to a portfolio. No account information is requested here.',
   'notFound.title': 'This page is not here yet.',
   'notFound.body':
     'The address may be incorrect, or this part of the workspace has not been built yet.',
@@ -111,32 +80,19 @@ const uk: Translation = {
   'nav.workspace': 'РОБОЧИЙ ПРОСТІР',
   'nav.overview': 'Огляд',
   'nav.system': 'З’єднання',
-  'nav.upNext': 'ДАЛІ',
   'nav.portfolios': 'Портфелі',
   'nav.trades': 'Історія угод',
-  'nav.reports': 'Податкові звіти',
-  'nav.soon': 'Згодом',
-  'nav.note': 'Крок за кроком.',
-  'nav.noteBody':
-    'Приватний простір для інвестицій на основі прозорого обліку.',
   'common.language': 'Мова',
   'common.skip': 'Перейти до вмісту',
+  'common.exact': 'Показати точні суми без округлення',
   'common.scrollTable':
     'Прокрутіть таблицю вбік або скористайтеся клавішами зі стрілками, щоб побачити всі стовпці.',
-  'common.preview': 'Версія в розробці',
 
   'common.back': 'Повернутися до огляду',
   'home.eyebrow': 'ВАШ ІНВЕСТИЦІЙНИЙ ПРОСТІР',
   'home.title': 'Ясність у кожній інвестиції.',
   'home.subtitle':
     'Портфелі, угоди та річні звіти — разом в одному приватному просторі.',
-  'home.badge': 'Основа вже готова',
-  'home.cardTitle': 'Новий початок для ваших портфелів',
-  'home.cardBody':
-    'Це перша робоча версія інтерфейсу. Далі — вхід до облікового запису; ваші рахунки та інвестиційні записи ще не підключені.',
-  'home.action': 'Перевірити з’єднання',
-  'home.empty': 'Тут будуть ваші портфелі',
-  'home.emptyNote': 'Без вигаданих балансів і дохідності.',
   'home.details': 'НА ОСНОВІ ВАШИХ ЗАПИСІВ',
   'home.portfoliosTitle': 'Портфелі під контролем',
   'home.portfoliosBody':
@@ -147,19 +103,6 @@ const uk: Translation = {
   'home.reportsTitle': 'Звіти з усіма деталями',
   'home.reportsBody':
     'Ставки за обраний рік, результати в гривні та видимі збитки — навіть коли податок дорівнює нулю.',
-  'home.roadmap': 'Що далі',
-  'home.roadmapNote': 'Покрокова розробка з перевірками на кожному етапі.',
-  'home.step1': 'Основа застосунку',
-  'home.step1Body': 'Навігація, мови та перевірка з’єднання',
-  'home.step2': 'Безпечний вхід',
-  'home.step2Body': 'Доступ надає адміністратор',
-  'home.step3': 'Робота з портфелями',
-  'home.step3Body':
-    'Створення, перейменування, архівування та відновлення портфелів',
-  'home.step4': 'Введення операцій',
-  'home.step4Body': 'Вибір акцій та ETF, облік купівлі й продажу',
-  'home.ready': 'Готово',
-  'home.next': 'Далі',
   'system.eyebrow': 'З’ЄДНАННЯ РОБОЧОГО ПРОСТОРУ',
   'system.title': 'Перевірте підключення.',
   'system.subtitle':
@@ -181,12 +124,6 @@ const uk: Translation = {
   'system.dbOffline':
     'API доступний, але база даних не готова. Перевірте PostgreSQL і налаштування з’єднання API.',
   'system.before': 'Запустіть перевірку, щоб побачити поточний стан з’єднання.',
-  'system.localTitle': 'Локальна розробка',
-  'system.localBody':
-    'Браузер використовує локальний проксі зі спільним джерелом. Типова адреса API — http://localhost:5050; її можна змінити в локальних налаштуваннях середовища.',
-  'system.limitTitle': 'Перевірка з’єднання, а не вхід',
-  'system.limitBody':
-    'Успішна відповідь не підтверджує сеанс, міграції бази даних чи доступ до портфеля. Дані облікового запису тут не запитуються.',
   'notFound.title': 'Цієї сторінки поки немає.',
   'notFound.body':
     'Можливо, адреса неправильна або цей розділ ще не розроблено.',
@@ -202,32 +139,19 @@ const ru: Translation = {
   'nav.workspace': 'РАБОЧЕЕ ПРОСТРАНСТВО',
   'nav.overview': 'Обзор',
   'nav.system': 'Соединение',
-  'nav.upNext': 'ДАЛЕЕ',
   'nav.portfolios': 'Портфели',
   'nav.trades': 'История сделок',
-  'nav.reports': 'Налоговые отчёты',
-  'nav.soon': 'Позже',
-  'nav.note': 'Шаг за шагом.',
-  'nav.noteBody':
-    'Личное пространство для инвестиций на основе прозрачного учёта.',
   'common.language': 'Язык',
   'common.skip': 'Перейти к содержимому',
+  'common.exact': 'Показать точные суммы без округления',
   'common.scrollTable':
     'Прокрутите таблицу в сторону или используйте клавиши со стрелками, чтобы увидеть все столбцы.',
-  'common.preview': 'Версия в разработке',
 
   'common.back': 'Вернуться к обзору',
   'home.eyebrow': 'ВАШЕ ИНВЕСТИЦИОННОЕ ПРОСТРАНСТВО',
   'home.title': 'Ясность в каждой инвестиции.',
   'home.subtitle':
     'Портфели, сделки и годовые отчёты — вместе в одном личном пространстве.',
-  'home.badge': 'Основа уже готова',
-  'home.cardTitle': 'Новое начало для ваших портфелей',
-  'home.cardBody':
-    'Это первая рабочая версия интерфейса. Далее — вход в учётную запись; ваши счета и инвестиционные записи ещё не подключены.',
-  'home.action': 'Проверить соединение',
-  'home.empty': 'Здесь будут ваши портфели',
-  'home.emptyNote': 'Без выдуманных балансов и доходности.',
   'home.details': 'НА ОСНОВЕ ВАШИХ ЗАПИСЕЙ',
   'home.portfoliosTitle': 'Портфели под контролем',
   'home.portfoliosBody':
@@ -238,19 +162,6 @@ const ru: Translation = {
   'home.reportsTitle': 'Отчёты со всеми деталями',
   'home.reportsBody':
     'Ставки за выбранный год, результаты в гривнах и видимые убытки — даже когда налог равен нулю.',
-  'home.roadmap': 'Что дальше',
-  'home.roadmapNote': 'Пошаговая разработка с проверками на каждом этапе.',
-  'home.step1': 'Основа приложения',
-  'home.step1Body': 'Навигация, языки и проверка соединения',
-  'home.step2': 'Безопасный вход',
-  'home.step2Body': 'Доступ предоставляет администратор',
-  'home.step3': 'Работа с портфелями',
-  'home.step3Body':
-    'Создание, переименование, архивация и восстановление портфелей',
-  'home.step4': 'Ввод операций',
-  'home.step4Body': 'Выбор акций и ETF, учёт покупок и продаж',
-  'home.ready': 'Готово',
-  'home.next': 'Далее',
   'system.eyebrow': 'СОЕДИНЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА',
   'system.title': 'Проверьте подключение.',
   'system.subtitle':
@@ -273,12 +184,6 @@ const ru: Translation = {
     'API доступен, но база данных не готова. Проверьте PostgreSQL и настройки соединения API.',
   'system.before':
     'Запустите проверку, чтобы увидеть текущий статус соединения.',
-  'system.localTitle': 'Локальная разработка',
-  'system.localBody':
-    'Браузер использует локальный прокси с общим источником. Адрес API по умолчанию — http://localhost:5050; его можно изменить в локальных настройках окружения.',
-  'system.limitTitle': 'Проверка соединения, а не вход',
-  'system.limitBody':
-    'Успешный ответ не подтверждает сеанс, миграции базы данных или доступ к портфелю. Данные учётной записи здесь не запрашиваются.',
   'notFound.title': 'Этой страницы пока нет.',
   'notFound.body':
     'Возможно, адрес неверный или этот раздел ещё не разработан.',

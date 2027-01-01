@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
+import { useAmounts } from '../components/amounts'
+import { ExactAmounts } from '../components/exact-amounts'
 import { Button } from '../components/ui/button'
 import { MoneyTable, Totals } from '../components/ledger-money'
 import { ReportDownload } from '../components/report-download'
@@ -51,6 +53,7 @@ export function ReportDetail({
   const [check, setCheck] = useState(0)
   const path = '/api' + base + '/' + d.id
   const decimal = (v: string) => displayDecimal(v, i18n.resolvedLanguage)
+  const { quantity } = useAmounts()
   const instruments = new Map(d.instruments.map((i) => [i.id, i.symbol]))
   const rates = new Map(d.rates.map((r) => [r.id, r]))
   const trades = new Map(d.trades.map((r) => [r.id, r]))
@@ -80,6 +83,7 @@ export function ReportDetail({
           </time>
         </p>
         <Totals caption="rp.totals" value={d.totals} />
+        <ExactAmounts />
         {!d.matches.length && <p>{t('rp.noSales')}</p>}
         <ReportDownload path={path} id={d.id} year={d.taxYear} kind="draft" />
       </section>
@@ -123,7 +127,7 @@ export function ReportDetail({
             <li key={m.purchaseTradeId + '/' + m.saleTradeId}>
               <strong>
                 {instruments.get(m.instrumentId) ?? m.instrumentId} ·{' '}
-                {t('hs.matched')} {decimal(m.quantity)}
+                {t('hs.matched')} {quantity(m.quantity)}
               </strong>
               {source(m.purchaseTradeId, m.purchaseRateId)}
               {source(m.saleTradeId, m.saleRateId)}

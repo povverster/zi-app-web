@@ -45,7 +45,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   const quantity = position.locator('.ledger-heading + p')
   await expect(quantity).toHaveText('Quantity 2')
   await expect(
-    position.getByRole('link', { name: /Rate pending/ }),
+    position.getByRole('listitem').filter({ hasText: 'Rate pending' }),
   ).toHaveCount(2)
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
   // The test runner seeded these two dates in its isolated cache.
@@ -54,18 +54,19 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     .click()
   await expect(page.getByText('Rates added: 2.')).toBeFocused()
   const profit = page
-    .getByRole('table', { name: 'Sales through the cutoff' })
+    .getByRole('table', { name: 'Sales up to this date' })
     .getByRole('row', { name: /Net realized gain or loss/ })
-  await expect(profit.getByRole('cell')).toHaveText(['18', '839'])
+  await expect(profit.getByRole('cell')).toHaveText(['18.00', '839.00'])
   await position.getByText('Open FIFO lots (1)').click()
   await expect(
     position
-      .getByRole('row', { name: /Purchase cost before fees/ })
+      .getByRole('table', { name: 'Open FIFO lots' })
+      .getByRole('row', { name: /^Jan 1, 2025 14:00/ })
       .getByRole('cell'),
-  ).toHaveText(['200', '8000'])
+  ).toHaveText(['2', '40.0000', '200.00', '8,000.00', '2.00', '80.00'])
   await position.getByText('Realized FIFO matches (1)').click()
   await expect(
-    position.getByRole('link', { name: /Sale trade/ }),
+    position.getByRole('link', { name: 'Jan 3, 2025 14:00' }),
   ).toHaveAttribute('href', base + '/trades/' + sale.data.id)
   await page.goto(splits)
   await expect(page.getByText('No split records on this page.')).toBeVisible()
@@ -113,13 +114,13 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await switchTo(page, email)
   await page.goto(base + '/holdings')
   await expect(quantity).toHaveText('Quantity 5')
-  await expect(profit.getByRole('cell')).toHaveText(['68.5', '2859'])
-  await page.getByLabel('Holdings as of (optional)').fill(buy.executedAt)
+  await expect(profit.getByRole('cell')).toHaveText(['68.50', '2,859.00'])
+  await page.getByLabel('Date (optional)').fill('2025-01-01')
   await page.getByRole('button', { name: 'Show holdings', exact: true }).click()
   await expect(quantity).toHaveText('Quantity 3')
   await page.reload()
   await expect(quantity).toHaveText('Quantity 3')
-  await expect(profit.getByRole('cell')).toHaveText(['0', '0'])
+  await expect(profit.getByRole('cell')).toHaveText(['0.00', '0.00'])
   await switchTo(page)
   await page.goto(original)
   await page.getByRole('link', { name: 'Correct split' }).click()

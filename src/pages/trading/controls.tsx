@@ -40,15 +40,17 @@ export function Field({
 }
 export function Pager({
   page,
+  size = pageSize,
   totalCount,
   onPage,
 }: {
   page: number
+  size?: number
   totalCount: number
   onPage: (page: number) => void
 }) {
   const { t } = useTranslation()
-  const total = Math.max(1, Math.ceil(totalCount / pageSize))
+  const total = Math.max(1, Math.ceil(totalCount / size))
   if (page === 1 && total === 1) return null
   return (
     <div className="portfolio-actions">

@@ -1,4 +1,4 @@
-import { ApiError, getApiJson } from './client'
+import { ApiError } from './client'
 import { isPortfolioId, pageSize } from './portfolios'
 
 export type Instrument = {
@@ -172,30 +172,6 @@ export function pageOf<T>(parse: (raw: unknown) => T) {
   }
 }
 export const instrumentPage = pageOf(readInstrument)
-const tradePage = pageOf(readTrade)
-// Share each symbol lookup within this page only. All requests use its abort signal.
-export async function tradeHistory(raw: unknown, signal: AbortSignal) {
-  const page = tradePage(raw)
-  const ids = [...new Set(page.items.map((row) => row.instrumentId))]
-  const instruments = new Map(
-    await Promise.all(
-      ids.map(
-        async (id) =>
-          [
-            id,
-            readInstrument(await getApiJson('/api/instruments/' + id, signal)),
-          ] as const,
-      ),
-    ),
-  )
-  return {
-    ...page,
-    items: page.items.map((row) => ({
-      ...row,
-      instrument: instruments.get(row.instrumentId)!,
-    })),
-  }
-}
 export function displayDecimal(value: string, language: string | undefined) {
   return language === 'uk' || language === 'ru'
     ? value.replace('.', ',')

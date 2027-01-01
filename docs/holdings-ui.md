@@ -4,9 +4,13 @@ Open **Portfolios → a portfolio → Holdings**, or open **Holdings** from its 
 
 ## Reading a portfolio
 
-The default view shows all sales through the current instant. To inspect an earlier position, enter an ISO timestamp with seconds and an explicit UTC offset or Z and select **Show holdings**. The URL retains the inclusive cutoff, including its original offset. Selecting **Show current holdings** clears it. Historical views use the latest trade and split revisions. A correction recorded today can therefore change an earlier view.
+The page shows the assets you hold. Assets with zero quantity are hidden. **Show assets with zero quantity** adds them with their results. The portfolio totals always include them.
 
-Expand a position's **Open FIFO lots** or **Realized FIFO matches** to inspect quantities, purchase costs, proceeds, fees and gains in USD and UAH. Source trade links, rate IDs, split records and the calculation version allow reconciliation with the backend. Cost and fee columns are separate. The UI displays the API's decimal strings at full precision.
+Amounts have two decimals. **Show exact amounts without rounding** displays every digit the API returned. The choice also applies to tax reports and annual summaries, which have the same option, until you reload the app. Rounding is only for reading. The database, calculations and downloaded files keep the exact values.
+
+The default view shows the current holdings. To see an earlier day, choose a **Date** and select **Show holdings**. It includes the whole day in UTC. The URL keeps the date. Today is the same as the current view. Selecting **Show current holdings** clears the date. Historical views use the latest trade and split revisions. A correction recorded today can therefore change an earlier view.
+
+Expand a position's **Open FIFO lots** or **Realized FIFO matches** to inspect quantities, purchase costs, proceeds, fees and gains in USD and UAH. Both are tables. Open lots have one line each, in the order they will be sold. Sales start with the newest and have one line for USD and one for UAH. Trades are named by the broker's date and time and link to their details. Each has its NBU rate. Cost and fee columns are separate.
 
 A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. [Get NBU rates for all trades](trading-ui.md#get-nbu-rates-for-all-trades) adds the missing ones together. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. An empty portfolio shows zero realized totals. These figures are cumulative through the cutoff. A tax-year report is generated separately.
 
@@ -18,7 +22,9 @@ To correct a current split, open it, choose **Correct split**, enter a reason, a
 
 ## Implementation and checks
 
-- `src/pages/holdings.tsx` reads `/api/portfolios/{id}/holdings`. `src/pages/splits.tsx` reads the shared catalog and uses the existing CSRF-protected split endpoints. `src/api/holdings.ts` validates the response, including precision and null financials. The [API contract](../../zi-app-api/docs/holdings/splits-and-holdings.md) documents the calculations and visibility rules.
+- `src/components/amounts.ts` rounds the API's decimal strings for display without converting them to JavaScript numbers.
+- `src/pages/holdings.tsx` reads `/api/portfolios/{id}/holdings`. `src/pages/holdings-tables.tsx` has the tables of lots and sales. `src/pages/splits.tsx` reads the shared catalog and uses the existing CSRF-protected split endpoints. `src/api/holdings.ts` validates the response, including precision and null financials. The [API contract](../../zi-app-api/docs/holdings/splits-and-holdings.md) documents the calculations and visibility rules.
+- The page needs an API that sends `trades` and `splits` with each position. The response also contains trade, rate and split IDs and the calculation version, which the page does not display.
 - Use `npm run check`, `npm run test:e2e`, the built-preview check in the [README](../README.md), and `npm run test:api:real`. The real suite seeds two synthetic USD/UAH rates inside its own newly created PostgreSQL container. It verifies the backend's 3-unit purchase and 1-unit sale example, partial lot costs, revised ratios, historical cutoffs, archive behavior and owner/role enforcement. It requires Docker, the [project Node.js version](../README.md#start-locally) and a .NET 11 SDK compatible with the API's `global.json`.
 - Verified with 76 frontend unit/component tests, 42 desktop/mobile browser cases each on the development server and built preview, eight browser cases against the real API, and 48 targeted backend tests (12 unit and 36 PostgreSQL integration). The production frontend and Release API builds passed. The real browser fixture buys three units, sells one and initially shows two remaining. Applying a two-for-one split between those trades gives five remaining. Correcting the split to three-for-one gives eight. A historical cutoff before the split still shows three.
 - Use synthetic records for testing. Both the browser fixtures and the backend FIFO regression cases are repeatable on another PC.

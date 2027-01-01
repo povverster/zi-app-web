@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Check,
   FileText,
   FolderOpen,
   Layers,
@@ -64,10 +63,6 @@ function UserOverview() {
       </div>
       <section className="welcome-card" aria-labelledby="welcome-title">
         <div className="welcome-copy">
-          <span className="pill">
-            <Check size={14} aria-hidden="true" />
-            {t('home.badge')}
-          </span>
           <h2 id="welcome-title">{t('home.sessionTitle')}</h2>
           <p>{t('pf.intro')}</p>
           <Button asChild>
@@ -113,43 +108,6 @@ function UserOverview() {
             </article>
           ))}
         </div>
-      </section>
-      <section className="roadmap" aria-labelledby="roadmap-title">
-        <div className="section-heading">
-          <div>
-            <h2 id="roadmap-title">{t('home.roadmap')}</h2>
-            <p>{t('home.roadmapNote')}</p>
-          </div>
-          <span className="stage-count">
-            09 <span>/ 09</span>
-          </span>
-        </div>
-        <ol className="steps">
-          {[
-            ['home.step1', 'home.step1Body'],
-            ['home.step2', 'home.step2Body'],
-            ['home.step3', 'home.step3Body'],
-            ['home.step4', 'home.step4Body'],
-            ['tr.holdings', 'tr.holdingsBody'],
-            ['rp.title', 'hs.nextReport'],
-            ['rp.next', 'home.reportsBody'],
-            ['tx.annual', 'tx.annualHelp'],
-            ['an.statistics', 'an.statsHelp'],
-          ].map(([title, description]) => {
-            return (
-              <li key={title}>
-                <span className="step-number completed" aria-hidden="true">
-                  <Check size={16} />
-                </span>
-                <div>
-                  <h3>{t(title!)}</h3>
-                  <p>{t(description!)}</p>
-                </div>
-                <span className="step-label ready">{t('home.ready')}</span>
-              </li>
-            )
-          })}
-        </ol>
       </section>
     </div>
   )

@@ -351,9 +351,11 @@ export function AnnualCreate() {
   const { t } = useTranslation()
   return (
     <>
-      <Link to="/annual-summaries">{t('an.history')}</Link>
+      <Link className="portfolio-back" to="/annual-summaries">
+        {t('an.history')}
+      </Link>
       <h1>{t('an.create')}</h1>
-      <p>{t('an.scope')}</p>
+      <p className="intro-copy">{t('an.scope')}</p>
       <ApiRead
         path={inventoryPath(1)}
         parse={readInventory}

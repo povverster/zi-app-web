@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { displayDecimal } from '../api/trading'
 import type { GainTotals } from '../api/holdings'
+import { useAmounts } from './amounts'
 
-// Keep full-precision amounts on one line. Only add a keyboard stop if
+// Keep amounts on one line, also exact ones. Only add a keyboard stop if
 // there are offscreen columns, including after zoom or a language change.
 export function AmountTable({
   caption,
@@ -59,7 +59,8 @@ export function MoneyTable({
   caption: string
   rows: MoneyRow[]
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const { money } = useAmounts()
   return (
     <AmountTable caption={t(caption)}>
       <thead>
@@ -73,8 +74,8 @@ export function MoneyTable({
         {rows.map(([label, usd, uah]) => (
           <tr key={label}>
             <th scope="row">{t(label)}</th>
-            <td>{displayDecimal(usd, i18n.resolvedLanguage)}</td>
-            <td>{displayDecimal(uah, i18n.resolvedLanguage)}</td>
+            <td>{money(usd)}</td>
+            <td>{money(uah)}</td>
           </tr>
         ))}
       </tbody>

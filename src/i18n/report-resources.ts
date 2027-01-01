@@ -42,7 +42,6 @@ const en = {
   'rp.InvalidSnapshot': 'The saved draft failed its integrity check.',
   'rp.missing': 'This report is unavailable.',
   'rp.settings': 'Tax settings',
-  'rp.next': 'Yearly tax settings and configured tax reports',
 }
 
 const uk: Record<keyof typeof en, string> = {
@@ -88,7 +87,6 @@ const uk: Record<keyof typeof en, string> = {
   'rp.InvalidSnapshot': 'Збережена чернетка не пройшла перевірку цілісності.',
   'rp.missing': 'Цей звіт недоступний.',
   'rp.settings': 'Податкові ставки',
-  'rp.next': 'Річні податкові ставки та звіти за заданими ставками',
 }
 
 const ru: Record<keyof typeof en, string> = {
@@ -135,6 +133,5 @@ const ru: Record<keyof typeof en, string> = {
   'rp.InvalidSnapshot': 'Сохранённый черновик не прошёл проверку целостности.',
   'rp.missing': 'Этот отчёт недоступен.',
   'rp.settings': 'Налоговые ставки',
-  'rp.next': 'Годовые налоговые ставки и отчёты по заданным ставкам',
 }
 export const reportResources = { en, uk, ru }

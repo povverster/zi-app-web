@@ -188,6 +188,8 @@ Split and holdings APIs are available as of 2026-10-02. Read the
   known on that date. There is no tax-year filter yet.
 - Preserve decimal result strings (possibly up to 28 fractional digits), source
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
+  Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
+- GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
 - Show quantities and PendingRates blockers while an instrument's financials
   are null. Complete instruments can display their results, but portfolio totals
   remain null if any instrument is pending. Never substitute zero for null.
@@ -366,6 +368,8 @@ their backend contracts and the product priorities agreed for those stages.
 ## Verification
 
 On 2027-01-01 the dividends page got hryvnia amounts, a year choice and a button for the missing NBU rates. `npm run check` passed with 267 unit/component tests. All 88 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures and rates.
+
+On 2027-01-01 the trade history became a sortable table with filters, Holdings began to hide assets with zero quantity and got a date picker, dates instead of IDs and compact tables of lots and sales, calculated amounts were rounded for display, pages began to open at their top, and leftovers of the development plan were removed. `npm run check` passed with 284 unit/component tests. All 92 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures. The trade history and Holdings need the matching API.
 
 On 2027-01-01 the dividends page was added. `npm run check` passed with 263 unit/component tests. All 88 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures.
 

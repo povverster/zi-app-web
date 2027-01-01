@@ -10,9 +10,10 @@ import {
   summaryPage,
   type Summary,
 } from '../api/annual-summary'
-import { displayDecimal } from '../api/trading'
 import { isPortfolioId, pageSize } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
+import { useAmounts } from '../components/amounts'
+import { ExactAmounts } from '../components/exact-amounts'
 import { Totals } from '../components/ledger-money'
 import { ReportDownload } from '../components/report-download'
 import { Button } from '../components/ui/button'
@@ -27,10 +28,12 @@ function History() {
   return (
     <>
       <h1>{t('an.title')}</h1>
-      <p>{t('an.scope')}</p>
-      <Button asChild>
-        <Link to="/annual-summaries/new">{t('an.create')}</Link>
-      </Button>
+      <p className="intro-copy">{t('an.scope')}</p>
+      <div className="portfolio-actions">
+        <Button asChild>
+          <Link to="/annual-summaries/new">{t('an.create')}</Link>
+        </Button>
+      </div>
       <section className="portfolio-panel annual-section">
         <h2>{t('an.history')}</h2>
         {!Number.isSafeInteger(page) ||
@@ -143,12 +146,14 @@ function Comparison({ summary }: { summary: Summary }) {
 }
 function Detail({ s }: { s: Summary }) {
   const { t, i18n } = useTranslation()
-  const decimal = (v: string) => displayDecimal(v, i18n.resolvedLanguage)
+  const { money } = useAmounts()
   return (
     <>
-      <Link to="/annual-summaries">{t('an.history')}</Link>
+      <Link className="portfolio-back" to="/annual-summaries">
+        {t('an.history')}
+      </Link>
       <h1>{t('an.draft')}</h1>
-      <p>
+      <p className="intro-copy">
         {new Date(s.createdAtUtc).toLocaleString(i18n.resolvedLanguage)} ·{' '}
         {s.id}
       </p>
@@ -156,13 +161,14 @@ function Detail({ s }: { s: Summary }) {
         <h2>{t('an.results')}</h2>
         <p>{t('an.scope')}</p>
         <Totals caption="an.subtotal" value={s.subtotal} />
+        <ExactAmounts />
         {s.sources.length === 0 && <p>{t('an.emptySelection')}</p>}
         <p>
           {t('an.externalSubtotal')} ·{' '}
           <strong>
             {s.externalSubtotal === null
               ? t('an.Unknown')
-              : decimal(s.externalSubtotal) + ' UAH'}
+              : money(s.externalSubtotal) + ' UAH'}
           </strong>
         </p>
         <ReportDownload
@@ -184,8 +190,8 @@ function Detail({ s }: { s: Summary }) {
               {s.inventory.find((p) => p.id === x.draft.portfolioId)
                 ?.isArchived && ' · ' + t('pf.archived')}
               <p>
-                {decimal(x.draft.totals.profitUsd)} USD ·{' '}
-                {decimal(x.draft.totals.profitUah)} UAH
+                {money(x.draft.totals.profitUsd)} USD ·{' '}
+                {money(x.draft.totals.profitUah)} UAH
               </p>
               <p>
                 {t('an.alias')} · {x.alias ?? t('an.Unknown')}
@@ -234,7 +240,7 @@ function Detail({ s }: { s: Summary }) {
         <ul className="ledger-records">
           {s.investments.map((x) => (
             <li key={x.reference}>
-              <strong>{x.description}</strong> · {decimal(x.profitUah)} UAH
+              <strong>{x.description}</strong> · {money(x.profitUah)} UAH
               <p>
                 {t('an.reference')} · {x.reference}
               </p>
@@ -257,10 +263,10 @@ function Detail({ s }: { s: Summary }) {
             <li key={i}>
               <strong>{x.originYear}</strong>
               <p>
-                {t('an.amountUah')} · {decimal(x.amountUah)}
+                {t('an.amountUah')} · {money(x.amountUah)}
               </p>
               <p>
-                {t('an.previouslyUsedUah')} · {decimal(x.previouslyUsedUah)}
+                {t('an.previouslyUsedUah')} · {money(x.previouslyUsedUah)}
               </p>
               <p>
                 {t('an.evidenceReference')} · {x.evidenceReference}
@@ -285,7 +291,7 @@ export default function AnnualSummaries() {
   const { summaryId } = useParams(),
     { t } = useTranslation()
   return (
-    <section className="page portfolio-page ledger-page annual-workspace">
+    <section className="page portfolio-page trade-workspace ledger-page annual-workspace">
       {!summaryId ? (
         <History />
       ) : summaryId === 'new' ? (

@@ -10,8 +10,9 @@ import {
   type ConfiguredReport,
 } from '../api/configured-tax'
 import { isPortfolioId, pageSize, readPortfolio } from '../api/portfolios'
-import { displayDecimal } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { useAmounts } from '../components/amounts'
+import { ExactAmounts } from '../components/exact-amounts'
 import { AmountTable } from '../components/ledger-money'
 import { ReportDownload } from '../components/report-download'
 import { ReportYear } from '../components/report-year'
@@ -123,6 +124,7 @@ function TaxDetail({
 }) {
   const { t, i18n } = useTranslation(),
     [check, setCheck] = useState(0)
+  const { money } = useAmounts()
   const path = '/api' + base + '/' + r.id
   return (
     <>
@@ -144,17 +146,16 @@ function TaxDetail({
                 <th scope="row">{t('tx.' + f)}</th>
                 <td>
                   {f === 'totalTaxUah' ? (
-                    <strong>
-                      {displayDecimal(r.amounts[f], i18n.resolvedLanguage)}
-                    </strong>
+                    <strong>{money(r.amounts[f])}</strong>
                   ) : (
-                    displayDecimal(r.amounts[f], i18n.resolvedLanguage)
+                    money(r.amounts[f])
                   )}
                 </td>
               </tr>
             ))}
           </tbody>
         </AmountTable>
+        <ExactAmounts />
         <ReportDownload
           path={path}
           id={r.id}

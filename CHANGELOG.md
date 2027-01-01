@@ -16,6 +16,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- A page now opens at its top. Long pages opened scrolled down to the title, which hid the header.
+
 - **Request staging** no longer turns red when GitHub is slow to show the deployment it has just started. It waits 10 seconds before the first check and tries again if a check fails. A failed deployment is still reported.
 
 - After a session expires, signing in again returns to the dividends, balance and cash import pages too, as it already did for the other portfolio pages.
@@ -23,6 +25,18 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Dropdown arrows no longer sit against the border. All dropdowns now use the same arrow with space around it.
 
 ### Changed
+
+- The annual preparation pages have normal spacing around their texts and buttons, and headings like the other pages.
+
+- Only administrators see **Connection** in the menu. The page still opens at `/connection` without signing in, for the time when the API is down.
+
+- [Holdings](docs/holdings-ui.md#reading-a-portfolio) hides assets with zero quantity. An option shows them.
+
+- Holdings has a date picker instead of a field for a timestamp. Trades and splits are named by their date, with the NBU rate, instead of an ID. Open lots and sales are compact tables. Deploy the matching API first.
+
+- Holdings, tax reports, annual summaries and Performance show amounts with two decimals and thousands separators. Except on Performance, an option shows the exact values. Calculations and downloaded files are unchanged.
+
+- The [trade history](docs/trading-ui.md#find-a-trade) is a table with one line per trade, the newest first. It can be sorted by any column and filtered by asset, type and year, and shows 20, 50 or 100 trades per page. The amount and the NBU rate are new. Deploy the matching API first.
 
 - The [portfolio page](docs/portfolio-ui.md) is much shorter. Your result and the balance form are at the top, followed by Holdings, Trade history, Reports and Dividends, and one **Update from Freedom24** section with both imports. Performance has no link there until real market prices exist.
 
@@ -39,6 +53,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Removed
+
+- The "Development preview" footer, the "foundation is ready" label and the list of development steps on the overview, the note and the "ZI / 01" line in the sidebar, and the developer notes on the connection page.
 
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 

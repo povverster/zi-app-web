@@ -8,13 +8,11 @@ import {
 } from 'react'
 import {
   Activity,
-  ArrowUpRight,
   ChartNoAxesCombined,
   FileText,
   LayoutDashboard,
   Menu,
   X,
-  LockKeyhole,
   Wallet,
   UserRound,
   Users,
@@ -30,6 +28,7 @@ import {
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/language-picker'
+import { AmountsProvider } from '../components/exact-amounts'
 import { PerformancePage } from '../pages/performance'
 import { HoldingsPage } from '../pages/holdings'
 
@@ -85,6 +84,10 @@ const BalanceImportPage = lazy(() =>
 )
 const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
 
+// The keyboard and screen readers continue in the content. Without preventScroll the browser would hide the header.
+const focusContent = () =>
+  document.getElementById('main-content')?.focus({ preventScroll: true })
+
 function WorkspaceMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -131,7 +134,7 @@ function WorkspaceMenu({ children }: { children: ReactNode }) {
             !event.shiftKey
           ) {
             setOpen(false)
-            document.getElementById('main-content')?.focus()
+            focusContent()
           }
         }}
       >
@@ -217,7 +220,7 @@ function Layout() {
   useEffect(() => {
     if (previousPath.current !== pathname) {
       document.documentElement.scrollTop = 0
-      document.getElementById('main-content')?.focus()
+      focusContent()
     }
     previousPath.current = pathname
   }, [pathname])
@@ -274,25 +277,19 @@ function Layout() {
               {t('acct.title')}
             </NavLink>
           )}
-          <NavLink to="/connection" className="nav-item">
-            <Activity size={19} aria-hidden="true" />
-            {t('nav.system')}
-          </NavLink>
           {account?.role === 'SuperAdmin' && (
-            <NavLink to="/admin/accounts" className="nav-item">
-              <Users size={19} aria-hidden="true" />
-              {t('accounts.nav')}
-            </NavLink>
+            <>
+              <NavLink to="/connection" className="nav-item">
+                <Activity size={19} aria-hidden="true" />
+                {t('nav.system')}
+              </NavLink>
+              <NavLink to="/admin/accounts" className="nav-item">
+                <Users size={19} aria-hidden="true" />
+                {t('accounts.nav')}
+              </NavLink>
+            </>
           )}
         </WorkspaceMenu>
-        <div className="sidebar-note">
-          <LockKeyhole size={20} aria-hidden="true" />
-          <strong>{t('nav.note')}</strong>
-          <p>{t('nav.noteBody')}</p>
-        </div>
-        <div className="sidebar-bottom">
-          ZI / 01 <ArrowUpRight size={16} aria-hidden="true" />
-        </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -354,75 +351,76 @@ function Layout() {
             <Outlet />
           </Suspense>
         </main>
-        <footer>
-          <span className="preview-dot" aria-hidden="true" />
-          {t('common.preview')}
-        </footer>
       </div>
     </div>
   )
 }
 export function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="login" element={<LoginPage />} />
-        <Route element={<RequireSession />}>
-          <Route index element={<OverviewPage />} />
-          <Route path="account" element={<MyAccountPage />} />
-          <Route path="instruments" element={<SplitCatalogPage />} />
-          <Route
-            path="instruments/:instrumentId/splits/*"
-            element={<SplitsPage />}
-          />
+    <AmountsProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route element={<RequireSession />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="account" element={<MyAccountPage />} />
+            <Route path="instruments" element={<SplitCatalogPage />} />
+            <Route
+              path="instruments/:instrumentId/splits/*"
+              element={<SplitsPage />}
+            />
+          </Route>
+          <Route element={<RequireSession role="User" />}>
+            <Route path="portfolios" element={<PortfoliosPage />} />
+            <Route path="portfolios/new" element={<PortfolioCreatePage />} />
+            <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
+            <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
+            <Route
+              path="portfolios/:id/performance"
+              element={<PerformancePage />}
+            />
+            <Route
+              path="portfolios/:id/cash/import"
+              element={<CashImportPage />}
+            />
+            <Route path="portfolios/:id/balances" element={<BalancesPage />} />
+            <Route
+              path="portfolios/:id/dividends"
+              element={<DividendsPage />}
+            />
+            <Route
+              path="portfolios/:id/balances/import"
+              element={<BalanceImportPage />}
+            />
+            <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
+            <Route
+              path="portfolios/:id/tax-reports/:reportId?"
+              element={<ReportsPage />}
+            />
+            <Route path="tax-settings/:year?" element={<TaxSettingsPage />} />
+            <Route
+              path="annual-summaries/:summaryId?"
+              element={<AnnualSummaries />}
+            />
+            <Route
+              path="portfolios/:id/configured-tax-reports/:reportId?"
+              element={<ConfiguredReportsPage />}
+            />
+          </Route>
+          <Route element={<RequireSession role="SuperAdmin" />}>
+            <Route path="instruments/import" element={<AssetImportPage />} />
+            <Route
+              path="instruments/:instrumentId/edit"
+              element={<AssetEditPage />}
+            />
+            <Route path="admin/accounts" element={<AccountsPage />} />
+            <Route path="admin/accounts/new" element={<AccountCreatePage />} />
+            <Route path="admin/accounts/:id" element={<AccountDetailPage />} />
+          </Route>
+          <Route path="connection" element={<ConnectionPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route element={<RequireSession role="User" />}>
-          <Route path="portfolios" element={<PortfoliosPage />} />
-          <Route path="portfolios/new" element={<PortfolioCreatePage />} />
-          <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
-          <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
-          <Route
-            path="portfolios/:id/performance"
-            element={<PerformancePage />}
-          />
-          <Route
-            path="portfolios/:id/cash/import"
-            element={<CashImportPage />}
-          />
-          <Route path="portfolios/:id/balances" element={<BalancesPage />} />
-          <Route path="portfolios/:id/dividends" element={<DividendsPage />} />
-          <Route
-            path="portfolios/:id/balances/import"
-            element={<BalanceImportPage />}
-          />
-          <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
-          <Route
-            path="portfolios/:id/tax-reports/:reportId?"
-            element={<ReportsPage />}
-          />
-          <Route path="tax-settings/:year?" element={<TaxSettingsPage />} />
-          <Route
-            path="annual-summaries/:summaryId?"
-            element={<AnnualSummaries />}
-          />
-          <Route
-            path="portfolios/:id/configured-tax-reports/:reportId?"
-            element={<ConfiguredReportsPage />}
-          />
-        </Route>
-        <Route element={<RequireSession role="SuperAdmin" />}>
-          <Route path="instruments/import" element={<AssetImportPage />} />
-          <Route
-            path="instruments/:instrumentId/edit"
-            element={<AssetEditPage />}
-          />
-          <Route path="admin/accounts" element={<AccountsPage />} />
-          <Route path="admin/accounts/new" element={<AccountCreatePage />} />
-          <Route path="admin/accounts/:id" element={<AccountDetailPage />} />
-        </Route>
-        <Route path="connection" element={<ConnectionPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </AmountsProvider>
   )
 }
