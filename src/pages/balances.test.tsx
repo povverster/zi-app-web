@@ -1,0 +1,314 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { I18nextProvider } from 'react-i18next'
+import { MemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { App } from '../app/app'
+import { AuthProvider } from '../auth/provider'
+import { readBalances, validBalance, validLevel } from '../api/balances'
+import { createAppI18n } from '../i18n'
+import { testAccount } from '../test/accounts'
+
+const portfolio = {
+  id: '019a0000-0000-7000-8000-000000000011',
+  name: 'Invented portfolio',
+  baseCurrencyCode: 'USD',
+  isArchived: false,
+  createdAtUtc: '2025-01-01T00:00:00Z',
+}
+const base = '/portfolios/' + portfolio.id
+const path = '/api' + base + '/balances'
+const first = {
+  date: '2025-01-01',
+  balanceUsd: '1000',
+  indexLevel: '5000',
+  depositsUsd: '0',
+  indexBalanceUsd: '1000',
+  differenceUsd: '0',
+}
+const second = {
+  date: '2025-02-01',
+  balanceUsd: '1600.5',
+  indexLevel: '5500',
+  depositsUsd: '550',
+  indexBalanceUsd: '1650',
+  differenceUsd: '-49.5',
+}
+const two = {
+  depositsKnownFrom: null as string | null,
+  depositsKnownThrough: '2025-02-01' as string | null,
+  records: [first, second],
+  summary: {
+    startUsd: '1000',
+    depositsUsd: '550',
+    contributedUsd: '1550',
+    balanceUsd: '1600.5',
+    gainUsd: '50.5',
+    gainPercent: '3.26' as string | null,
+    indexBalanceUsd: '1650',
+    indexGainUsd: '100',
+    indexGainPercent: '6.45' as string | null,
+    differenceUsd: '-49.5',
+    indexChangePercent: '10',
+  } as object | null,
+}
+const one = { ...two, records: [first], summary: null }
+const none = { ...one, records: [], depositsKnownThrough: null }
+const problem = (status: number, code?: string) =>
+  Response.json({ status, code }, { status })
+
+function start(
+  read: unknown,
+  write: () => Response = () => Response.json(two),
+  {
+    language = 'en',
+    data = portfolio,
+  }: { language?: 'en' | 'uk'; data?: typeof portfolio } = {},
+) {
+  const writes: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/me')) return Response.json(testAccount)
+      if (url.endsWith('/csrf')) return Response.json({ token: 'fresh' })
+      if (url === '/api' + base) return Response.json(data)
+      if (!url.startsWith(path)) return new Response(null, { status: 404 })
+      if (!init?.method) return Response.json(read)
+      writes.push([
+        init.method,
+        url.slice(path.length),
+        init.body && JSON.parse(String(init.body)),
+      ])
+      return write()
+    }),
+  )
+  render(
+    <I18nextProvider i18n={createAppI18n(language)}>
+      <MemoryRouter initialEntries={[base + '/balances']}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>
+    </I18nextProvider>,
+  )
+  return writes
+}
+async function enter(balance: string, level: string, date?: string) {
+  if (date) {
+    const field = await screen.findByLabelText('Date')
+    await userEvent.clear(field)
+    await userEvent.type(field, date)
+  }
+  for (const [label, value] of [
+    ['Account balance (USD)', balance],
+    ['S&P 500 level', level],
+  ] as const) {
+    const field = await screen.findByLabelText(label)
+    await userEvent.clear(field)
+    await userEvent.type(field, value)
+  }
+}
+const save = () =>
+  userEvent.click(screen.getByRole('button', { name: 'Save record' }))
+
+describe('balance records', () => {
+  it('compares the portfolio with the same money in the index', async () => {
+    start(two)
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Result from Jan 1, 2025 to Feb 1, 2025',
+      }),
+    ).toBeVisible()
+    const details = within(
+      screen.getByRole('table', { name: 'How the result is calculated' }),
+    )
+    expect(details.getAllByRole('row').map((row) => row.textContent)).toEqual([
+      'USDYour portfolioS&P 500',
+      'Starting balance10001000',
+      'Deposits less withdrawals550550',
+      'Total paid in15501550',
+      'Balance1600.51650',
+      'Gain50.5100',
+      'Gain as a share of the total paid in3.26%6.45%',
+    ])
+    expect(screen.getByText('-49.5 USD')).toBeVisible()
+    expect(screen.getByText(/The index itself changed by 10%\./)).toBeVisible()
+    // The newest record comes first.
+    const list = within(screen.getByRole('region', { name: 'Records: 2' }))
+    expect(list.getAllByRole('button').map((item) => item.textContent)).toEqual(
+      ['Feb 1, 2025', 'Jan 1, 2025'],
+    )
+    expect(screen.queryByText(/Deposits are known through/)).toBeNull()
+    expect(screen.queryByText(/does not know your deposits/)).toBeNull()
+  })
+  it('adds a record and keeps the next form empty', async () => {
+    const writes = start(none)
+    expect(await screen.findByLabelText('Date')).toHaveValue(
+      new Intl.DateTimeFormat('sv-SE').format(new Date()),
+    )
+    expect(screen.queryByText(/^Records:/)).toBeNull()
+    await enter('1 600.50', '5 500.00', '2025-02-01')
+    await save()
+    expect(await screen.findByText('Record saved.')).toBeVisible()
+    expect(writes).toEqual([
+      [
+        'POST',
+        '',
+        { date: '2025-02-01', balanceUsd: '1600.50', indexLevel: '5500.00' },
+      ],
+    ])
+    expect(screen.getByLabelText('Account balance (USD)')).toHaveValue('')
+    expect(screen.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
+  })
+  it('accepts a decimal comma in Ukrainian', async () => {
+    const writes = start(none, undefined, { language: 'uk' })
+    await userEvent.type(
+      await screen.findByLabelText('Баланс рахунку (USD)'),
+      '1600,5',
+    )
+    await userEvent.type(screen.getByLabelText('Рівень S&P 500'), '5500,25')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Зберегти запис' }),
+    )
+    await screen.findByText('Запис збережено.')
+    expect(writes[0]).toMatchObject([
+      'POST',
+      '',
+      { balanceUsd: '1600.5', indexLevel: '5500.25' },
+    ])
+  })
+  it.each([
+    ['1600.505', '5500'],
+    ['1600', '55'],
+    ['1600', '5,500.00'],
+  ])('does not send %s and %s', async (balance, level) => {
+    const writes = start(none)
+    await enter(balance, level)
+    await save()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /^Enter the balance with up to 2 decimals/,
+    )
+    expect(writes).toEqual([])
+  })
+  it('asks to check a level far from the nearest record', async () => {
+    start(two)
+    await enter('1600', '690', '2025-02-03')
+    expect(
+      screen.getByText(/very different from 5500 on Feb 1, 2025/),
+    ).toBeVisible()
+    await enter('1600', '5600')
+    expect(screen.queryByText(/very different/)).toBeNull()
+  })
+  it('changes a record of the list', async () => {
+    const writes = start(two)
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Change the record of Feb 1, 2025',
+      }),
+    )
+    expect(screen.queryByLabelText('Date')).toBeNull()
+    expect(screen.getByLabelText('Account balance (USD)')).toHaveFocus()
+    expect(screen.getByLabelText('Account balance (USD)')).toHaveValue('1600.5')
+    await enter('1700', '5600')
+    await save()
+    expect(await screen.findByText('Record saved.')).toBeVisible()
+    expect(writes).toEqual([
+      ['PUT', '/2025-02-01', { balanceUsd: '1700', indexLevel: '5600' }],
+    ])
+    expect(screen.getByRole('heading', { name: 'Add a record' })).toBeVisible()
+  })
+  it('deletes a record only after the phrase is typed', async () => {
+    const writes = start(two, () => Response.json(one))
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Change the record of Feb 1, 2025',
+      }),
+    )
+    const zone = within(screen.getByRole('region', { name: 'Danger zone' }))
+    expect(
+      zone.getByText(/record of Feb 1, 2025: 1600.5 USD, S&P 500 5500\./),
+    ).toBeVisible()
+    await userEvent.click(zone.getByRole('button', { name: 'Delete record' }))
+    expect(zone.getByRole('button', { name: 'Delete record' })).toBeDisabled()
+    expect(writes).toEqual([])
+    await userEvent.type(zone.getByRole('textbox'), 'delete record')
+    await userEvent.click(zone.getByRole('button', { name: 'Delete record' }))
+    expect(await screen.findByText('Record deleted.')).toBeVisible()
+    expect(writes).toEqual([['POST', '/2025-02-01/delete', undefined]])
+    expect(
+      screen.getByText('Add one more record to see the comparison.'),
+    ).toBeVisible()
+  })
+  it('says when deposits may be missing', async () => {
+    start({
+      ...two,
+      depositsKnownFrom: '2025-01-15',
+      depositsKnownThrough: '2025-01-31',
+    })
+    expect(
+      await screen.findByText(/Deposits are known through Jan 31, 2025\./),
+    ).toBeVisible()
+    expect(
+      screen.getByText(/cash statement starts on Jan 15, 2025\./),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', {
+        name: 'Import deposits and dividends from Freedom24',
+      }),
+    ).toHaveAttribute('href', base + '/cash/import')
+  })
+  it('says when no deposits are known', async () => {
+    start({ ...two, depositsKnownThrough: null })
+    expect(
+      await screen.findByText(/does not know your deposits yet/),
+    ).toBeVisible()
+  })
+  it.each([
+    [409, 'DateTaken', /already has a record/],
+    [400, 'InvalidInput', /up to 2 decimals/],
+    [409, 'Archived', /is archived/],
+    [404, undefined, /could not be confirmed/],
+    [500, undefined, /could not be confirmed/],
+  ])('explains a refused change: %s %s', async (status, code, message) => {
+    start(none, () => problem(status, code))
+    await enter('1600', '5500')
+    await save()
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.getByLabelText('S&P 500 level')).toHaveValue('5500')
+  })
+  it('only shows the records of an archived portfolio', async () => {
+    start(two, undefined, { data: { ...portfolio, isArchived: true } })
+    const list = within(
+      await screen.findByRole('region', { name: 'Records: 2' }),
+    )
+    expect(list.getByText('Feb 1, 2025')).toBeVisible()
+    expect(list.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save record' })).toBeNull()
+  })
+  it('shows a dash when a share cannot be calculated', async () => {
+    start({
+      ...two,
+      summary: { ...two.summary, gainPercent: null, indexGainPercent: null },
+    })
+    expect(
+      await screen.findByRole('row', {
+        name: 'Gain as a share of the total paid in — —',
+      }),
+    ).toBeVisible()
+  })
+  it('rejects an unexpected response', () => {
+    for (const change of [
+      { records: [{ ...first, date: '2025-1-1' }] },
+      { records: [{ ...first, balanceUsd: 5 }] },
+      { depositsKnownThrough: 'soon' },
+      { summary: {} },
+    ])
+      expect(() => readBalances({ ...two, ...change })).toThrow()
+  })
+  it('checks numbers like the API', () => {
+    expect(['0', '12.5', '999999999999.99'].every(validBalance)).toBe(true)
+    expect(['', '-1', '1.234', '1e3'].some(validBalance)).toBe(false)
+    expect(['500', '6845.5', '999999.1234'].every(validLevel)).toBe(true)
+    expect(['499.99', '6845.12345', '1000001'].some(validLevel)).toBe(false)
+  })
+})

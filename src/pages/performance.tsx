@@ -428,6 +428,10 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
           </form>
           {invalid && <p role="alert">{t('perf.rangeError')}</p>}
           <p className="perf-warning">{t('perf.synthetic')}</p>
+          <p className="perf-note">
+            {t('bl.fromPerformance')}{' '}
+            <Link to={base + '/balances'}>{t('bl.title')}</Link>
+          </p>
           <ApiRead
             key={path + ':' + refresh}
             path={path}

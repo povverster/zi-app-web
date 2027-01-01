@@ -1,5 +1,19 @@
 # Portfolio performance
 
+The daily results on the **Performance** page need market prices, which ZiApp does not have yet. [Balance records](#compare-with-the-sp-500-by-hand) work without them.
+
+## Compare with the S&P 500 by hand
+
+1. Open **Portfolios → a portfolio → Compare with the S&P 500**.
+2. Under **Add a record**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
+3. Add another record later, for example once a month. From the second record the page shows your balance, the same money in the S&P 500 and the difference.
+
+Deposits come from the cash statement, so [import them](#import-deposits-and-dividends-from-freedom24) first. The page says when deposits may be missing, because a missing deposit looks like a gain. It also asks you to check a level that is very different from the nearest record.
+
+Select a date in the list to change its record. **Danger zone → Delete record** asks for a typed confirmation. Archived portfolios are read-only.
+
+The route is `/portfolios/:id/balances`, in `src/pages/balances.tsx` and `src/api/balances.ts`. The API calculates everything. See the [balance record contract](../../zi-app-api/docs/portfolios/balance-records.md).
+
 Open **Portfolios → a portfolio → Performance**. The route `/portfolios/:id/performance?from=2025-02-03&to=2025-02-06` selects the worked example dates. The default is year to date in UTC. Dates follow the [API trading calendar](../../zi-app-api/docs/performance/portfolio-performance.md#calendar-and-maintenance) for 2022–2028. Only completed sessions appear.
 
 ## Enter cash

@@ -140,6 +140,9 @@ They import deposits and dividends at `/portfolios/:id/cash/import`. Read the
 [cash import contract](../zi-app-api/docs/imports/cash-import.md). `CashMovements` shows imported movements there and
 in the cash editor. The editor sends `brokerOperationIds` back unchanged and never lets the user edit such a movement.
 
+They compare their balance with the S&P 500 at `/portfolios/:id/balances`. Read the
+[balance record contract](../zi-app-api/docs/portfolios/balance-records.md). The API calculates every figure.
+
 Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
@@ -353,7 +356,7 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
 The [asset](../zi-app-api/docs/imports/asset-import.md), [trade](../zi-app-api/docs/imports/trade-import.md) and [deposit and dividend](../zi-app-api/docs/imports/cash-import.md) imports are done. The API guide lists the next stages.
-Balance records, dividend tax, transfers, and account recovery screens follow
+Dividend tax, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification

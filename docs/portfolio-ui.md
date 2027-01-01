@@ -5,11 +5,12 @@ current account's portfolios in API order. It starts with active portfolios and
 uses pages of 20. The archive filter and page are in the URL, so reload and
 browser history preserve the view.
 
-| Route             | Actions                                                                   |
-| ----------------- | ------------------------------------------------------------------------- |
-| `/portfolios`     | Browse portfolios, include archived records, move between pages           |
-| `/portfolios/new` | Create a USD portfolio and open its saved details                         |
-| `/portfolios/:id` | View name, status, currency and creation date, rename, archive or restore |
+| Route                      | Actions                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/portfolios`              | Browse portfolios, include archived records, move between pages                                        |
+| `/portfolios/new`          | Create a USD portfolio and open its saved details                                                      |
+| `/portfolios/:id`          | View name, status, currency and creation date, rename, archive or restore                              |
+| `/portfolios/:id/balances` | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
 
 Archive and restore require confirmation. Archiving retains records, and archived
 portfolios still reserve their names. The API permits renaming an archived portfolio.
