@@ -4,15 +4,15 @@ Open **Portfolios → a portfolio → Holdings**, or open **Holdings** from its 
 
 ## Reading a portfolio
 
-The page shows the assets you hold. Assets with zero quantity are hidden. **Show assets with zero quantity** adds them with their results. The portfolio totals always include them.
+The page opens with the assets you hold, one line each, with the quantity and the net result of what was already sold. **Sold** lists the assets with zero quantity. **Realized results** adds up all sales of the portfolio. The address keeps the open tab, so you return to it from a trade.
 
 Amounts have two decimals. **Show exact amounts without rounding** displays every digit the API returned. The choice also applies to the tax report, which has the same option, until you reload the app. Rounding is only for reading. The database, calculations and downloaded files keep the exact values.
 
 The default view shows the current holdings. To see an earlier day, choose a **Date** and select **Show holdings**. It includes the whole day in UTC. The URL keeps the date. Today is the same as the current view. Selecting **Show current holdings** clears the date. Historical views use the latest trade and split revisions. A correction recorded today can therefore change an earlier view.
 
-Expand a position's **Open FIFO lots** or **Realized FIFO matches** to inspect quantities, purchase costs, proceeds, fees and gains in USD and UAH. Both are tables. Open lots have one line each, in the order they will be sold. Sales start with the newest and have one line for USD and one for UAH. Trades are named by the broker's date and time and link to their details. Each has its NBU rate. Cost and fee columns are separate.
+Click an asset to open its details. **Open FIFO lots** and **Realized FIFO matches** are tables with quantities, purchase costs, proceeds, fees and gains in USD and UAH. Splits follow below them. Open lots have one line each, in the order they will be sold. Sales start with the newest and have one line for USD and one for UAH. Trades are named by the broker's date and time and link to their details. Each has its NBU rate. Cost and fee columns are separate.
 
-A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. [Get NBU rates for all trades](trading-ui.md#get-nbu-rates-for-all-trades) adds the missing ones together. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. An empty portfolio shows zero realized totals. These figures are cumulative through the cutoff. A tax-year report is generated separately.
+A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. [Get NBU rates for all trades](trading-ui.md#get-nbu-rates-for-all-trades) adds the missing ones together. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. These figures are cumulative through the cutoff. A tax-year report is generated separately.
 
 ## Recording a shared split
 

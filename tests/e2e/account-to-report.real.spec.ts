@@ -139,6 +139,7 @@ for (const scenario of [
     price: '120',
     usd: 18,
     uah: 839,
+    byAsset: ['4,920.00', '4,081.00', '839.00'],
     sales: ['839.00', '839.00', '151.0218%', '41.955%', '192.97'],
     total: 251.77,
     firstQuarter: '192.97',
@@ -151,6 +152,7 @@ for (const scenario of [
     price: '90',
     usd: -12,
     uah: -391,
+    byAsset: ['3,690.00', '4,081.00', '-391.00'],
     sales: ['-391.00', '0.00', '0.0018%', '0.005%', '0.00'],
     total: 58.8,
     firstQuarter: '0.00',
@@ -216,6 +218,15 @@ for (const scenario of [
         '21.005%',
         '58.80',
       ])
+      // 120 or 90 × 41, and 100 × 40 with both fees of 1 USD.
+      await page.getByRole('tab', { name: 'Sales by asset' }).click()
+      await expect(
+        page
+          .getByRole('table', { name: 'Sales by asset in 2025' })
+          .getByRole('row', { name: /^Total/ })
+          .getByRole('cell'),
+      ).toHaveText(scenario.byAsset)
+      await page.getByRole('tab', { name: 'Summary' }).click()
       await expect(page.getByText(/reduces the profit from sales/)).toHaveCount(
         scenario.uah < 0 ? 1 : 0,
       )
@@ -286,6 +297,7 @@ for (const scenario of [
       await expect(metrics(page).last()).toHaveText(
         scenario.otherRates + ' UAH',
       )
+      await page.getByRole('tab', { name: 'Sales: 1' }).click()
       await expect(
         page.getByRole('heading', { name: name + ' · Sales: 1' }),
       ).toBeVisible()
@@ -358,11 +370,22 @@ test('the report for all portfolios adds them up and stays private', async ({
     /-720\.00/,
     /1,430\.00/,
   ])
+  // Both portfolios sold the same asset, so the tax return has one line for it.
+  await page.getByRole('tab', { name: 'Sales by asset' }).click()
+  const byAsset = page.getByRole('table', { name: 'Sales by asset in 2025' })
+  await expect(byAsset.getByRole('row')).toHaveText([
+    /^Asset/,
+    /9,430\.008,000\.001,430\.00$/,
+    /^Total9,430\.008,000\.001,430\.00$/,
+  ])
   const loss = '/portfolios/' + ids[1] + '/tax-report'
   expect((await post(page, '/portfolios/' + ids[1] + '/archive')).status).toBe(
     200,
   )
   await generate2025(page)
+  // The next report opens on the same tab.
+  await expect(byAsset).toBeVisible()
+  await page.getByRole('tab', { name: 'Summary' }).click()
   await expect(metrics(page).last()).toHaveText('328.90 UAH')
   await page.goto(loss)
   await generate2025(page)

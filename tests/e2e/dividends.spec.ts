@@ -107,6 +107,12 @@ test('dividends fit every language and screen and stay accessible', async ({
     await expect(page).toHaveURL(/\?year=all$/)
     await expect(page).toHaveTitle(t['dv.title'] + ' · ZiApp')
     await verify(language + '-dividends')
+    const tab = (key: 'dv.assets' | 'dv.payments') =>
+      page.getByRole('tab', { name: t[key].replace(/\{\{.*/, '') }).click()
+    await tab('dv.assets')
+    await verify(language + '-assets')
+    await tab('dv.payments')
+    await verify(language + '-payments')
     if (info.project.name.includes('mobile')) {
       // The amounts move sideways under the date, which stays in view.
       const table = page.locator('.dividend-table').last()

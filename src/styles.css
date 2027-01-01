@@ -1136,6 +1136,132 @@ h1 {
   font-weight: 600;
   color: var(--color-forest);
 }
+/* A choice between views, also as tabs. */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--color-canvas);
+  border-radius: 12px;
+  padding: 4px;
+}
+.switch button {
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.switch button:is([aria-pressed='true'], [aria-selected='true']) {
+  color: white;
+  background: var(--color-forest);
+}
+@media (max-width: 650px) {
+  .switch button {
+    flex: auto;
+    padding-inline: 9px;
+  }
+}
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-block: 20px;
+}
+.portfolio-panel > .tab-bar:first-child {
+  margin-top: 0;
+}
+.tab-bar .view-option {
+  margin-block: 0;
+}
+/* On the page itself the tabs need an edge. */
+.page > .tab-bar .switch {
+  background: white;
+  outline: 1px solid var(--color-line);
+}
+/* Assets on the holdings page: lines with columns that open. */
+.positions > details {
+  margin: 0;
+  padding: 0;
+}
+.positions > details > div {
+  padding: 0 0 1.25rem 1.75rem;
+}
+.positions > details > div > h3 {
+  margin-block: 1rem 0.5rem;
+}
+.position-columns,
+.positions > details > summary {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) repeat(3, minmax(0, 9.5rem));
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+.positions > details > summary {
+  padding-block: 0.8rem;
+  color: var(--color-ink);
+  font-weight: normal;
+  list-style: none;
+}
+.positions > details > summary::-webkit-details-marker {
+  display: none;
+}
+.positions > details[open] > summary > svg {
+  rotate: 90deg;
+}
+.position-columns {
+  padding-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.position-columns > :first-child {
+  grid-column: span 2;
+}
+.position-columns > :nth-child(n + 2),
+.positions > details > summary > :nth-child(n + 3) {
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.positions > details > summary > .position-pending {
+  grid-column: span 2;
+}
+.positions summary small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 760px) {
+  .position-columns {
+    display: none;
+  }
+  .position-columns + details {
+    border-top: 0;
+  }
+  .positions > details > summary {
+    grid-template-columns: 1rem minmax(0, 1fr);
+  }
+  .positions > details > summary > :nth-child(n + 3) {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .positions summary small {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    flex: none;
+    color: var(--color-muted);
+  }
+  .positions > details > div {
+    padding-inline-start: 0;
+  }
+}
 .view-option {
   display: block;
   margin-block: 16px;
@@ -1249,6 +1375,10 @@ h1 {
 .report-rows.sale-table .ledger-money :is(thead th, [rowspan]):nth-child(3) {
   text-align: start;
 }
+/* A long name must not fill a small screen. */
+.asset-sales tbody small {
+  white-space: normal;
+}
 .report-table .report-sum :is(th, td) {
   font-weight: 600;
 }
@@ -1284,15 +1414,6 @@ h1 {
 }
 .ledger-money tbody th {
   font-weight: normal;
-}
-.ledger-records > li {
-  border-inline-start: 2px solid var(--color-line);
-  padding-inline-start: 1rem;
-  margin-block: 1.25rem;
-}
-.ledger-records a {
-  display: block;
-  width: fit-content;
 }
 .ledger-filter .field {
   max-width: 27rem;

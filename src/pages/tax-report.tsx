@@ -19,12 +19,19 @@ import { useAmounts } from '../components/amounts'
 import { ApiRead } from '../components/api-read'
 import { ExactAmounts } from '../components/exact-amounts'
 import { ReportYear } from '../components/report-year'
+import { Tabs } from '../components/tabs'
 import { Button } from '../components/ui/button'
 import { Field, Message } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { saveFile, taxReportFile, taxReportFileName } from './tax-report-file'
-import { PortfolioRows, TaxTable, TotalsTable } from './tax-report-tables'
 import {
+  AssetTables,
+  PortfolioRows,
+  TaxTable,
+  TotalsTable,
+} from './tax-report-tables'
+import {
+  countText,
   dividendNotes,
   lossNote,
   periodNotes,
@@ -216,12 +223,55 @@ function NoTaxRates({ years }: { years: number[] }) {
   )
 }
 
+function Summary({ report, several }: { report: TaxReport; several: boolean }) {
+  const { t, day } = useBalanceFormat()
+  const { money } = useAmounts()
+  const loss = lossNote(report, { t, day, money })
+  const metrics = [
+    ['rp.salesProfit', report.sales.profitUah],
+    ['rp.dividendIncome', report.dividends.beforeTaxUah],
+    ['rp.total', report.totalTaxUah],
+  ] as const
+  return (
+    <>
+      <dl className="perf-metrics">
+        {metrics.map(([label, value]) => (
+          <div key={label}>
+            <dt>{t(label)}</dt>
+            <dd>{money(value)} UAH</dd>
+          </div>
+        ))}
+      </dl>
+      {report.years.map((year) => (
+        <div key={year.year}>
+          <h3>{t('rp.taxYear', { year: year.year })}</h3>
+          <TaxTable year={year} />
+        </div>
+      ))}
+      {loss && <p>{loss}</p>}
+      <p className="perf-note">
+        {t('rp.rules')}{' '}
+        <a href="https://bank.gov.ua/ua/open-data">{t('tr.attribution')}</a>
+      </p>
+      <h3>{t('rp.totals')}</h3>
+      <TotalsTable
+        report={report}
+        portfolios={several ? report.portfolios : []}
+      />
+    </>
+  )
+}
+
 function Report({
   report,
   portfolio,
+  tab,
+  onTab,
 }: {
   report: TaxReport
   portfolio: Portfolio | null
+  tab: string
+  onTab: (tab: string) => void
 }) {
   const { t, day } = useBalanceFormat()
   const { money } = useAmounts()
@@ -230,94 +280,85 @@ function Report({
   const heading = useRef<HTMLHeadingElement>(null)
   // Screen readers announce the new report. The page itself does not move.
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
-  const loss = lossNote(report, texts)
   const several = !portfolio
-  const metrics = [
-    ['rp.salesProfit', report.sales.profitUah],
-    ['rp.dividendIncome', report.dividends.beforeTaxUah],
-    ['rp.total', report.totalTaxUah],
-  ] as const
+  const { portfolios, assetSales } = report
+  const rows = (kind: 'sales' | 'dividends') => ({
+    id: kind,
+    label: countText(kind, portfolios, t),
+    content: (
+      <PortfolioRows kind={kind} portfolios={portfolios} named={several} />
+    ),
+  })
+  const tabs = [
+    {
+      id: 'summary',
+      label: t('rp.summary'),
+      content: <Summary report={report} several={several} />,
+    },
+    ...(assetSales.length
+      ? [
+          {
+            id: 'assets',
+            label: t('rp.byAsset'),
+            content: <AssetTables years={assetSales} />,
+          },
+          rows('sales'),
+        ]
+      : []),
+    ...(portfolios.some((item) => item.dividendRows.length)
+      ? [rows('dividends')]
+      : []),
+  ]
   return (
-    <>
-      <section className="portfolio-panel">
-        <div className="ledger-heading">
-          <h2 ref={heading} tabIndex={-1}>
-            {title}
-          </h2>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              const name = portfolio?.name ?? null
-              saveFile(
-                taxReportFile(report, texts, name),
-                taxReportFileName(report, texts, name),
-              )
-            }}
-          >
-            {t('rp.download')}
-          </Button>
-        </div>
-        {periodNotes(report, texts).map((note) => (
-          <p key={note} className="perf-warning">
-            {note}
+    <section className="portfolio-panel">
+      <div className="ledger-heading">
+        <h2 ref={heading} tabIndex={-1}>
+          {title}
+        </h2>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const name = portfolio?.name ?? null
+            saveFile(
+              taxReportFile(report, texts, name),
+              taxReportFileName(report, texts, name),
+            )
+          }}
+        >
+          {t('rp.download')}
+        </Button>
+      </div>
+      {periodNotes(report, texts).map((note) => (
+        <p key={note} className="perf-warning">
+          {note}
+        </p>
+      ))}
+      {portfolios.map((item) => {
+        const notes = dividendNotes(report, item, texts)
+        return notes.length > 0 ? (
+          <p key={item.id} className="perf-warning">
+            {several && item.name + ': '}
+            {notes.join(' ')}{' '}
+            {!item.isArchived && (
+              <Link to={'/portfolios/' + item.id + '/cash/import'}>
+                {t('ci.title')}
+              </Link>
+            )}
           </p>
-        ))}
-        {report.portfolios.map((item) => {
-          const notes = dividendNotes(report, item, texts)
-          return notes.length > 0 ? (
-            <p key={item.id} className="perf-warning">
-              {several && item.name + ': '}
-              {notes.join(' ')}{' '}
-              {!item.isArchived && (
-                <Link to={'/portfolios/' + item.id + '/cash/import'}>
-                  {t('ci.title')}
-                </Link>
-              )}
-            </p>
-          ) : null
-        })}
-        {report.years.length ? (
-          <>
-            <dl className="perf-metrics">
-              {metrics.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{t(label)}</dt>
-                  <dd>{money(value)} UAH</dd>
-                </div>
-              ))}
-            </dl>
-            {report.years.map((year) => (
-              <div key={year.year}>
-                <h3>{t('rp.taxYear', { year: year.year })}</h3>
-                <TaxTable year={year} />
-              </div>
-            ))}
-            {loss && <p>{loss}</p>}
-            <p className="perf-note">
-              {t('rp.rules')}{' '}
-              <a href="https://bank.gov.ua/ua/open-data">
-                {t('tr.attribution')}
-              </a>
-            </p>
-            <ExactAmounts />
-          </>
-        ) : (
-          <p>{t('rp.nothing')}</p>
-        )}
-      </section>
-      {report.years.length > 0 && (
-        <>
-          <section className="portfolio-panel">
-            <h2>{t('rp.totals')}</h2>
-            <TotalsTable
-              report={report}
-              portfolios={several ? report.portfolios : []}
-            />
-          </section>
-          <PortfolioRows portfolios={report.portfolios} named={several} />
-        </>
+        ) : null
+      })}
+      {report.years.length ? (
+        <Tabs
+          label={title}
+          tabs={tabs}
+          open={tab}
+          onOpen={onTab}
+          aside={<ExactAmounts />}
+        />
+      ) : (
+        <p>{t('rp.nothing')}</p>
       )}
-    </>
+    </section>
   )
 }
 
@@ -328,6 +369,8 @@ function Workspace({ portfolio }: { portfolio: Portfolio | null }) {
   } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // The next report opens on the same tab.
+  const [tab, setTab] = useState('')
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
 
@@ -369,6 +412,8 @@ function Workspace({ portfolio }: { portfolio: Portfolio | null }) {
           key={result.report.generatedAtUtc}
           report={result.report}
           portfolio={portfolio}
+          tab={tab}
+          onTab={setTab}
         />
       )}
     </>

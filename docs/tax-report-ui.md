@@ -25,9 +25,20 @@ If something is missing, the page says what to do instead of showing a report:
 
 ## Read the report
 
+The report has tabs. The download button, the notes and **Show exact amounts without rounding** apply to all of them, and the next report
+opens on the same tab.
+
+**Summary** has the totals and the tax:
+
 - **Tax** has a line for sales and a line for dividends in each year. The percentage stands under each tax.
 - **Loss from earlier years** appears when earlier sales ended with a loss that is not used up yet. It reduces the taxed amount.
 - **Totals** adds up the period in USD and UAH.
+
+The other tabs appear when the period has sales or dividends:
+
+- **Sales by asset** has one line for each asset in a year, over all portfolios in the report. Appendix Ф1 of the tax return needs these
+  amounts: sold for, bought for with fees, and profit or loss. They are rounded to 0.01 UAH like in the form, so the total can differ a
+  little from the tax calculation.
 - **Sales** lists the sold units of each purchase, with both dates and NBU rates. One sale can use several purchases.
 - **Dividends** lists every payment. Tax withheld abroad is shown but does not reduce the tax.
 
@@ -41,8 +52,8 @@ The API calculates everything. The [report guide](../../zi-app-api/docs/reports/
 
 ## The Excel file
 
-The browser makes the file from the report on the page, in the current language. It has the sheets **Summary**, **Sales** and
-**Dividends**. Cells show two decimals, but each cell holds the full amount. The file has no formulas.
+The browser makes the file from the report on the page, in the current language. It has the sheets **Summary**, **Sales by asset**,
+**Sales** and **Dividends**. Cells show two decimals, but each cell holds the full amount that the API sent. The file has no formulas.
 
 ## For developers
 

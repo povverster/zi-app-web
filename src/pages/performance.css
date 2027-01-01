@@ -54,24 +54,6 @@
 .performance .field select {
   font-weight: 400;
 }
-.perf-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  background: var(--color-canvas);
-  border-radius: 12px;
-  padding: 4px;
-}
-.perf-switch button {
-  padding: 10px 13px;
-  border-radius: 9px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.perf-switch button[aria-pressed='true'] {
-  color: white;
-  background: var(--color-forest);
-}
 .perf-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -297,9 +279,6 @@
   }
   .perf-dates button {
     width: 100%;
-  }
-  .perf-switch button {
-    flex: auto;
   }
   .perf-time {
     gap: 8px;

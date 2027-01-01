@@ -1,7 +1,7 @@
 const en = {
   'tx.edit': 'Rates for {{year}}',
   'tx.accountRates':
-    'These rates apply to your portfolios for the selected year. Each save creates a dated revision.',
+    'These rates apply to your portfolios for the selected year. Each save creates a dated version.',
   'tx.rateHelp':
     'Enter percentages from 0 to 100 with up to four decimal places.',
   'tx.investmentIncomePercent': 'Investment income tax (%)',
@@ -13,8 +13,9 @@ const en = {
   'tx.saved': 'Rates saved for {{year}}.',
   'tx.invalidRates':
     'Check the highlighted rates. All three percentages are required, including any zero rates.',
-  'tx.revisions': 'Saved rate revisions',
-  'tx.latest': 'Latest revision',
+  'tx.revisions': 'Saved versions: {{total}}',
+  'tx.savedAt': 'Saved',
+  'tx.latest': 'Latest version',
   'tx.noSettings': 'No rates have been saved for {{year}}.',
   'tx.unavailable': 'These tax records are unavailable.',
   'tx.InvalidInput': 'Check the year and percentage values.',
@@ -35,7 +36,8 @@ const uk: Record<keyof typeof en, string> = {
   'tx.saved': 'Ставки за {{year}} рік збережено.',
   'tx.invalidRates':
     'Перевірте позначені ставки. Заповніть усі три поля, включно з нульовими ставками.',
-  'tx.revisions': 'Збережені версії ставок',
+  'tx.revisions': 'Збережені версії: {{total}}',
+  'tx.savedAt': 'Збережено',
   'tx.latest': 'Остання версія',
   'tx.noSettings': 'За {{year}} рік ще не збережено ставок.',
   'tx.unavailable': 'Ці податкові записи недоступні.',
@@ -57,7 +59,8 @@ const ru: Record<keyof typeof en, string> = {
   'tx.saved': 'Ставки за {{year}} год сохранены.',
   'tx.invalidRates':
     'Проверьте отмеченные ставки. Заполните все три поля, включая нулевые ставки.',
-  'tx.revisions': 'Сохранённые версии ставок',
+  'tx.revisions': 'Сохранённые версии: {{total}}',
+  'tx.savedAt': 'Сохранено',
   'tx.latest': 'Последняя версия',
   'tx.noSettings': 'За {{year}} год ещё нет сохранённых ставок.',
   'tx.unavailable': 'Эти налоговые записи недоступны.',

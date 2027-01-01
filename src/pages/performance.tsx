@@ -305,7 +305,7 @@ function Dashboard({ points }: { points: Point[] }) {
       <section className="portfolio-panel">
         <div className="portfolio-toolbar">
           <h2>{t('perf.' + mode)}</h2>
-          <div className="perf-switch">
+          <div className="switch">
             {modes.map((m) => (
               <button
                 key={m}

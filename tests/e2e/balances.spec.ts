@@ -108,6 +108,10 @@ test('the comparison fits every language and screen and stays accessible', async
     await expect(page.getByText(t['bl.details'])).toBeVisible()
     await verify(language + '-details')
 
+    await page
+      .getByRole('tab', { name: t['bl.records'].replace(/\{\{.*/, '') })
+      .click()
+    await verify(language + '-records')
     await page.getByRole('button', { name: t['pf.next'] }).click()
     const list = page.locator('.perf-scroll')
     await expect(list.getByRole('button')).toHaveCount(4)

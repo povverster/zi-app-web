@@ -58,6 +58,23 @@ export function dividendNotes(
         : []),
   ]
 }
+/** How many sales or dividends the portfolios have together. */
+export function countText(
+  kind: 'sales' | 'dividends',
+  portfolios: TaxPortfolio[],
+  t: TFunction,
+) {
+  const total =
+    kind === 'sales'
+      ? // A sale of units from several purchases has several rows.
+        new Set(
+          portfolios.flatMap((item) =>
+            item.saleRows.map((row) => row.saleTradeId),
+          ),
+        ).size
+      : portfolios.flatMap((item) => item.dividendRows).length
+  return t(kind === 'sales' ? 'rp.saleCount' : 'rp.dividendCount', { total })
+}
 /** The broker can cancel a dividend, or pay its tax back later. */
 export const dividendKind = (row: TaxDividend, t: TFunction) =>
   row.beforeTaxUsd.startsWith('-')

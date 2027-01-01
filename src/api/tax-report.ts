@@ -82,6 +82,24 @@ function taxYear(v: unknown) {
   }
 }
 export type TaxYear = ReturnType<typeof taxYear>
+const assetAmounts = (v: unknown) =>
+  amounts(record(v), ['proceedsUah', 'costUah', 'profitUah'])
+function assetYear(v: unknown) {
+  const r = record(v)
+  return {
+    year: year(r.year),
+    assets: list(r.assets, (v) => {
+      const asset = record(v)
+      return {
+        symbol: text(asset.symbol),
+        name: text(asset.name),
+        amounts: assetAmounts(asset.amounts),
+      }
+    }),
+    total: assetAmounts(r.total),
+  }
+}
+export type TaxAssetYear = ReturnType<typeof assetYear>
 function sale(v: unknown) {
   const r = record(v)
   return {
@@ -138,6 +156,7 @@ function report(v: unknown) {
     sales: sales(r.sales),
     dividends: dividends(r.dividends),
     years: list(r.years, taxYear),
+    assetSales: list(r.assetSales, assetYear),
     totalTaxUah: amount(r.totalTaxUah),
     portfolios: list(r.portfolios, portfolio),
   }

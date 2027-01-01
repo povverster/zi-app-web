@@ -14,6 +14,7 @@ import {
   type Portfolio,
 } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
+import { Tabs } from '../components/tabs'
 import { Pager } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { useBalanceFormat } from './use-balance-format'
@@ -109,8 +110,7 @@ function Payments({ payments }: { payments: DividendPayment[] }) {
         ? t('ci.refund')
         : ''
   return (
-    <section className="portfolio-panel">
-      <h2>{title}</h2>
+    <>
       <Amounts
         title={title}
         column={t('dv.date')}
@@ -122,7 +122,7 @@ function Payments({ payments }: { payments: DividendPayment[] }) {
         }))}
       />
       <Pager page={page} totalCount={payments.length} onPage={setPage} />
-    </section>
+    </>
   )
 }
 
@@ -130,10 +130,14 @@ function Overview({
   data,
   year,
   portfolio,
+  tab,
+  onTab,
 }: {
   data: Dividends
   year: string
   portfolio: Portfolio
+  tab: string
+  onTab: (tab: string) => void
 }) {
   const { t, usd } = useBalanceFormat()
   const [, setParams] = useSearchParams()
@@ -162,6 +166,48 @@ function Overview({
     ['dv.withheld', usd(total.withheldUsd) + ' USD'],
     ['dv.received', usd(total.receivedUsd) + ' USD'],
   ] as const
+  const tabs = [
+    ...(year
+      ? []
+      : [
+          {
+            id: 'years',
+            label: t('dv.years'),
+            content: (
+              <Amounts
+                title={t('dv.years')}
+                column={t('dv.year')}
+                rows={data.years.map((row) => ({
+                  ...row,
+                  key: row.year,
+                  name: row.year,
+                }))}
+              />
+            ),
+          },
+        ]),
+    {
+      id: 'assets',
+      label: t('dv.assets'),
+      content: (
+        <Amounts
+          title={t('dv.assets')}
+          column={t('dv.asset')}
+          rows={data.assets.map((row) => ({
+            ...row,
+            key: row.symbol ?? '',
+            name: row.symbol ?? t('dv.noAsset'),
+            detail: row.name,
+          }))}
+        />
+      ),
+    },
+    {
+      id: 'payments',
+      label: t('dv.payments', { total: data.payments.length }),
+      content: <Payments key={year} payments={data.payments} />,
+    },
+  ]
   return (
     <>
       <div className="field dividend-year">
@@ -195,34 +241,9 @@ function Overview({
         <Known data={data} portfolio={portfolio} />
       </section>
       <p className="perf-note dividend-scroll">{t('dv.scroll')}</p>
-      {!year && (
-        <section className="portfolio-panel">
-          <h2>{t('dv.years')}</h2>
-          <Amounts
-            title={t('dv.years')}
-            column={t('dv.year')}
-            rows={data.years.map((row) => ({
-              ...row,
-              key: row.year,
-              name: row.year,
-            }))}
-          />
-        </section>
-      )}
       <section className="portfolio-panel">
-        <h2>{t('dv.assets')}</h2>
-        <Amounts
-          title={t('dv.assets')}
-          column={t('dv.asset')}
-          rows={data.assets.map((row) => ({
-            ...row,
-            key: row.symbol ?? '',
-            name: row.symbol ?? t('dv.noAsset'),
-            detail: row.name,
-          }))}
-        />
+        <Tabs label={t('dv.title')} tabs={tabs} open={tab} onOpen={onTab} />
       </section>
-      <Payments key={year} payments={data.payments} />
     </>
   )
 }
@@ -230,6 +251,8 @@ function Overview({
 function Workspace({ portfolio }: { portfolio: Portfolio }) {
   const [params] = useSearchParams()
   const [refresh, setRefresh] = useState(0)
+  // Another year opens on the same tab.
+  const [tab, setTab] = useState('')
   const asked = params.get('year') ?? ''
   const year =
     asked === 'all'
@@ -256,7 +279,15 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
         }
         parse={readDividends}
       >
-        {(data) => <Overview data={data} year={year} portfolio={portfolio} />}
+        {(data) => (
+          <Overview
+            data={data}
+            year={year}
+            portfolio={portfolio}
+            tab={tab}
+            onTab={setTab}
+          />
+        )}
       </ApiRead>
     </>
   )

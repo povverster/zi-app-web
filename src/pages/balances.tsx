@@ -16,6 +16,7 @@ import {
 } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
 import { AmountTable } from '../components/ledger-money'
+import { Tabs } from '../components/tabs'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
 import { BalanceMetrics, RecordForm } from './balance-card'
@@ -51,8 +52,7 @@ function Result({
     ],
   ] as const
   return (
-    <section className="portfolio-panel">
-      <h2>{t('bl.yourResult')}</h2>
+    <>
       <BalanceMetrics data={data} summary={summary} portfolio={portfolio} />
       <AmountTable caption={t('bl.details')}>
         <thead>
@@ -76,7 +76,7 @@ function Result({
         {t('bl.indexChange', { percent: percent(summary.indexChangePercent) })}{' '}
         {t('bl.method')}
       </p>
-    </section>
+    </>
   )
 }
 
@@ -146,8 +146,7 @@ function Records({
   const shown = Math.min(page, Math.ceil(records.length / pageSize))
   const start = (shown - 1) * pageSize
   return (
-    <section className="portfolio-panel">
-      <h2>{t('bl.records', { total: records.length })}</h2>
+    <>
       {onSelect && <p className="perf-note">{t('bl.recordsHelp')}</p>}
       <div
         className="perf-scroll"
@@ -202,7 +201,7 @@ function Records({
         </table>
       </div>
       <Pager page={shown} totalCount={records.length} onPage={setPage} />
-    </section>
+    </>
   )
 }
 
@@ -217,6 +216,7 @@ export function BalanceWorkspace({
   const [data, setData] = useState(initial)
   const [editing, setEditing] = useState<BalanceRow | null>(null)
   const [done, setDone] = useState<{ count: number; text: string } | null>(null)
+  const [tab, setTab] = useState('')
   const path = '/api/portfolios/' + portfolio.id + '/balances'
   const changed = (text: string) => (next: Balances) => {
     setData(next)
@@ -249,9 +249,7 @@ export function BalanceWorkspace({
           {t(done.text)}
         </p>
       )}
-      {data.summary ? (
-        <Result data={data} summary={data.summary} portfolio={portfolio} />
-      ) : (
+      {!data.summary && (
         <p>
           {t(data.records.length ? 'bl.more' : 'bl.none')}{' '}
           {!portfolio.isArchived && (
@@ -260,17 +258,47 @@ export function BalanceWorkspace({
         </p>
       )}
       {data.records.length > 0 && (
-        <Records
-          records={data.records}
-          onSelect={
-            portfolio.isArchived
-              ? undefined
-              : (row) => {
-                  setDone(null)
-                  setEditing(row)
-                }
-          }
-        />
+        <section className="portfolio-panel">
+          <Tabs
+            label={t('bl.title')}
+            open={tab}
+            onOpen={setTab}
+            tabs={[
+              ...(data.summary
+                ? [
+                    {
+                      id: 'result',
+                      label: t('bl.yourResult'),
+                      content: (
+                        <Result
+                          data={data}
+                          summary={data.summary}
+                          portfolio={portfolio}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                id: 'records',
+                label: t('bl.records', { total: data.records.length }),
+                content: (
+                  <Records
+                    records={data.records}
+                    onSelect={
+                      portfolio.isArchived
+                        ? undefined
+                        : (row) => {
+                            setDone(null)
+                            setEditing(row)
+                          }
+                    }
+                  />
+                ),
+              },
+            ]}
+          />
+        </section>
       )}
     </>
   )

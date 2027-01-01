@@ -160,6 +160,8 @@ const rows = (name: string) =>
     .getAllByRole('row')
     .slice(1)
     .map((row) => [...row.children].map((cell) => cell.textContent).join(' | '))
+const openTab = async (name: string) =>
+  userEvent.click(await screen.findByRole('tab', { name }))
 const metrics = () =>
   [...document.querySelectorAll('.perf-metrics div')].map(
     (item) => item.textContent,
@@ -183,8 +185,8 @@ describe('dividends', () => {
       await screen.findByRole('heading', { name: 'Dividends in 2025' }),
     ).toBeVisible()
     expect(screen.getByLabelText('Year')).toHaveValue('2025')
-    expect(screen.getByRole('heading', { name: 'Payments: 3' })).toBeVisible()
-    expect(screen.queryByRole('region', { name: 'By year' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Payments: 3' })).toBeVisible()
+    expect(screen.queryByRole('tab', { name: 'By year' })).toBeNull()
   })
 
   it.each(['', '?year=2023', '?year=x'])(
@@ -217,10 +219,12 @@ describe('dividends', () => {
       '2025 | 1,215.75 | 51,669.43 | 1.50 | 1,214.25',
       '2024 | 21.00 | 892.50 | 0.75 | 20.25',
     ])
+    await openTab('By asset')
     expect(rows('By asset')).toEqual([
       'FUNDInvented fund | 1,235.75 | 52,519.43 | 2.25 | 1,233.50',
       'No asset | 1.00 | 42.50 | 0.00 | 1.00',
     ])
+    await openTab('Payments: 5')
     expect(rows('Payments: 5')).toEqual([
       'Jun 4, 2025FUND · Tax refund | 0.00 | — | 0.00 | -0.40 | 0.40',
       'Jun 3, 2025FUND · Cancelled dividend | -10.00 | 42.5000 | -425.00 | -1.50 | -8.50',
@@ -245,7 +249,7 @@ describe('dividends', () => {
       ...money('1', '0', '1', '42'),
     }))
     start({ ...full, payments })
-    await screen.findByRole('heading', { name: 'Payments: 24' })
+    await openTab('Payments: 24')
     expect(rows('Payments: 24')).toHaveLength(20)
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
     expect(rows('Payments: 24')).toHaveLength(4)
@@ -262,20 +266,25 @@ describe('dividends', () => {
     ).toEqual(['All years', '2025', '2024'])
     await userEvent.selectOptions(year, '2024')
     expect(
-      await screen.findByRole('heading', { name: 'Payments: 2' }),
+      await screen.findByRole('tab', { name: 'Payments: 2' }),
     ).toBeVisible()
     expect(
       screen.getByRole('heading', { name: 'Dividends in 2024' }),
     ).toBeVisible()
     expect(metrics()[1]).toBe('Before tax in hryvnia892.50 UAH')
     expect(rows('By asset')).toHaveLength(1)
-    expect(screen.queryByRole('region', { name: 'By year' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'By year' })).toBeNull()
     expect(screen.getByLabelText('Year')).toHaveFocus()
     await userEvent.selectOptions(screen.getByLabelText('Year'), '')
     expect(
-      await screen.findByRole('heading', { name: 'Payments: 5' }),
+      await screen.findByRole('tab', { name: 'Payments: 5' }),
     ).toBeVisible()
     expect(screen.getByRole('region', { name: 'By year' })).toBeVisible()
+    // Another year opens on the chosen tab.
+    await openTab('Payments: 5')
+    await userEvent.selectOptions(screen.getByLabelText('Year'), '2024')
+    await screen.findByRole('tab', { name: 'Payments: 2' })
+    expect(rows('Payments: 2')).toHaveLength(2)
   })
 
   it('gets the missing NBU rates and then shows hryvnia', async () => {

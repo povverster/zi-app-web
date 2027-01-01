@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
+import { AmountTable } from '../components/ledger-money'
 import { ReportYear } from '../components/report-year'
+import { Tabs } from '../components/tabs'
 import { displayDecimal, inputDecimal, type Page } from '../api/trading'
 import {
   rateFields,
@@ -18,19 +20,6 @@ import {
 import { Field, Pager } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 
-export function RatesList({ settings }: { settings: Rates }) {
-  const { t, i18n } = useTranslation()
-  return (
-    <dl className="portfolio-metadata">
-      {rateFields.map((f) => (
-        <div key={f}>
-          <dt>{t('tx.' + f)}</dt>
-          <dd>{displayDecimal(settings[f], i18n.resolvedLanguage)}%</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
 function SettingsForm({
   year,
   current,
@@ -70,7 +59,6 @@ function SettingsForm({
   }
   return (
     <form className="portfolio-panel trade-form" onSubmit={submit} noValidate>
-      <h2>{t('tx.edit', { year })}</h2>
       <p id="rate-help">{t('tx.rateHelp')}</p>
       {rateFields.map((f) => (
         <Field
@@ -125,26 +113,46 @@ function SettingsHistory({
     return (
       <>
         {data.items.length === 0 && <p>{t('tx.noSettings', { year })}</p>}
-        <ul className="ledger-records">
-          {data.items.map((s) => (
-            <li key={s.id}>
-              <strong>
-                {new Date(s.createdAtUtc).toLocaleString(i18n.resolvedLanguage)}
-              </strong>{' '}
-              {s.id === first.items[0]?.id && t('tx.latest')}
-              <RatesList settings={s} />
-              <small>{s.id}</small>
-            </li>
-          ))}
-        </ul>
+        {data.items.length > 0 && (
+          <AmountTable caption={t('tx.revisions', { total: data.totalCount })}>
+            <thead>
+              <tr>
+                <th scope="col">{t('tx.savedAt')}</th>
+                {rateFields.map((f) => (
+                  <th scope="col" key={f}>
+                    {t('tx.' + f)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((s) => (
+                <tr key={s.id}>
+                  <th scope="row">
+                    {new Date(s.createdAtUtc).toLocaleString(
+                      i18n.resolvedLanguage,
+                    )}
+                    {s.id === first.items[0]?.id && (
+                      <small>{t('tx.latest')}</small>
+                    )}
+                  </th>
+                  {rateFields.map((f) => (
+                    <td key={f}>
+                      {displayDecimal(s[f], i18n.resolvedLanguage)}%
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </AmountTable>
+        )}
         <Pager page={data.page} totalCount={data.totalCount} onPage={setPage} />
       </>
     )
   }
   const path = settingsPath(year, page)
   return (
-    <section className="portfolio-panel">
-      <h2>{t('tx.revisions')}</h2>
+    <section className="portfolio-panel lot-table">
       {page === 1 ? (
         rows(first)
       ) : (
@@ -162,7 +170,8 @@ function SettingsHistory({
 }
 function SettingsYear({ year }: { year: number }) {
   const { t } = useTranslation(),
-    [saved, setSaved] = useState('')
+    [saved, setSaved] = useState(''),
+    [tab, setTab] = useState('')
   const confirmation = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (saved) confirmation.current?.focus()
@@ -184,14 +193,29 @@ function SettingsYear({ year }: { year: number }) {
           data.page !== 1 || data.items.some((s) => s.taxYear !== year) ? (
             <p role="alert">{t('tx.unavailable')}</p>
           ) : (
-            <>
-              <SettingsForm
-                year={year}
-                current={data.items[0]}
-                saved={(s) => setSaved(s.id)}
-              />
-              <SettingsHistory first={data} year={year} />
-            </>
+            <Tabs
+              label={t('rp.settings')}
+              open={tab}
+              onOpen={setTab}
+              tabs={[
+                {
+                  id: 'rates',
+                  label: t('tx.edit', { year }),
+                  content: (
+                    <SettingsForm
+                      year={year}
+                      current={data.items[0]}
+                      saved={(s) => setSaved(s.id)}
+                    />
+                  ),
+                },
+                {
+                  id: 'history',
+                  label: t('tx.revisions', { total: data.totalCount }),
+                  content: <SettingsHistory first={data} year={year} />,
+                },
+              ]}
+            />
           )
         }
       </ApiRead>

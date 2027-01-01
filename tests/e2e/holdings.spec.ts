@@ -158,16 +158,20 @@ test('holdings and split forms fit all locales and expose financial tables to as
     account = testAccount
     await page.goto(path)
     await page.locator('#language').selectOption(language)
-    await expect(
-      page.getByRole('heading', { name: t['hs.portfolioTotals'] }),
-    ).toBeVisible()
+    await page.getByRole('tab', { name: t['hs.portfolioTotals'] }).click()
     await expect(page.getByText(t['hs.totalPending'])).toBeVisible()
-    await expect(page.locator('.ledger-position')).toHaveCount(2)
-    await page.getByLabel(t['hs.showSold'].replace('{{count}}', '1')).check()
-    await expect(page.locator('.ledger-position')).toHaveCount(3)
-    const section = page.locator('.ledger-position').first()
-    await section.getByText(t['hs.lots'] + ' (1)').click()
-    await section.getByText(t['hs.matches'] + ' (1)').click()
+    const positions = page.locator('.positions > details')
+    await page
+      .getByRole('tab', { name: t['hs.sold'].replace('{{total}}', '1') })
+      .click()
+    await expect(positions).toHaveCount(1)
+    await page
+      .getByRole('tab', { name: t['hs.held'].replace('{{total}}', '2') })
+      .click()
+    await expect(positions).toHaveCount(2)
+    await positions.last().locator('summary').click()
+    const section = positions.first()
+    await section.locator('summary').click()
     for (const name of [t['hs.lots'], t['hs.matches']])
       await expect(section.getByRole('table', { name })).toBeVisible()
     await expect(
@@ -234,6 +238,7 @@ test('the date covers the whole day, stays in the link and recovers from a malfo
   expect([...new Set(cutoffs)]).toEqual(['2025-01-01T23:59:59.999999Z'])
   expect(new URL(page.url()).search).toBe('?asOf=2025-01-01')
   await page.getByRole('button', { name: 'Show current holdings' }).click()
+  await page.getByRole('tab', { name: 'Realized results' }).click()
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
 })
 test('legacy corrections require source time and explicit review before writing', async ({
