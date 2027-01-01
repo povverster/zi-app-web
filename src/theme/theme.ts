@@ -1,7 +1,7 @@
 // The names match the themes in theme.css and the texts color.* in the translations. The first one is the default.
 export const themes = [
-  'green',
   'graphite',
+  'green',
   'blue',
   'slate',
   'teal',

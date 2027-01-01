@@ -169,6 +169,34 @@ test('holdings and split forms fit all locales and expose financial tables to as
       .getByRole('tab', { name: t['hs.held'].replace('{{total}}', '2') })
       .click()
     await expect(positions).toHaveCount(2)
+    // Names start at the same place, whatever the length of the symbol. With less room they are under the symbol.
+    const cells = () =>
+      page.locator('.positions summary').evaluateAll((lines) =>
+        lines.map((line) => {
+          const [symbol, name] = [
+            ...line.querySelectorAll(':scope > :not(svg)'),
+          ].map((cell) => cell.getBoundingClientRect())
+          return {
+            column: Math.round(name!.x - symbol!.x),
+            under: name!.y >= symbol!.bottom,
+            roomy: name!.width > 110,
+          }
+        }),
+      )
+    const under = { column: 0, under: true, roomy: true }
+    if (info.project.name.includes('mobile'))
+      expect(await cells()).toEqual([under, under])
+    else {
+      const [first, second] = await cells()
+      expect(first).toEqual(second)
+      expect(first).toMatchObject({ under: false, roomy: true })
+      const size = page.viewportSize()!
+      for (const width of [1024, 790]) {
+        await page.setViewportSize({ ...size, width })
+        expect(await cells()).toEqual([under, under])
+      }
+      await page.setViewportSize(size)
+    }
     await positions.last().locator('summary').click()
     const section = positions.first()
     await section.locator('summary').click()

@@ -4,10 +4,10 @@ Open **My account** and go to **Appearance**. Every user and administrator has t
 
 - **Overall appearance**: **System** is light or dark like the device. **Light** and **Dark** stay that way on every device.
 - **Color theme**: select a circle. The last one is your own color, which you choose with the slider.
-- **Restore default** goes back to **System** and the green theme.
+- **Restore default** goes back to **System** and the graphite theme.
 
-A choice shows at once, is saved with the account and applies on all devices. Before sign-in and after sign-out, pages are green and light or
-dark like the device.
+A choice shows at once, is saved with the account and applies on all devices. Before sign-in and after sign-out, pages are graphite and
+light or dark like the device.
 
 ## For developers
 

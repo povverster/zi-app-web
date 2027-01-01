@@ -26,9 +26,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- Long pages have tabs. The [tax report](docs/tax-report-ui.md#read-the-report) has Summary, Sales by asset, Sales and Dividends. Dividends, the comparison with the S&P 500 and Tax settings have tabs for their lists.
+- Long pages have tabs. The [tax report](docs/tax-report-ui.md#read-the-report) has Summary, Sales by asset, Sales, Dividends by asset and Dividends. Dividends, the comparison with the S&P 500 and Tax settings have tabs for their lists.
 
-- [Holdings](docs/holdings-ui.md#reading-a-portfolio) is a list with one line for each asset, which opens with a click. Sold assets and the realized results have their own tabs, which replace the option for assets with zero quantity.
+- [Holdings](docs/holdings-ui.md#reading-a-portfolio) is a list with one line for each asset, which opens with a click. Symbols and names have their own columns. Sold assets and the realized results have their own tabs, which replace the option for assets with zero quantity.
 
 - Saved versions of tax rates are a table without IDs.
 
@@ -70,7 +70,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
-- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account. The sign-in page is light or dark like the device. Deploy the matching API first.
+- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account. The default is graphite. The sign-in page uses it too and is light or dark like the device. Deploy the matching API first.
+
+- The [tax report](docs/tax-report-ui.md#read-the-report) and its Excel file have the dividends by asset, for one portfolio and for all portfolios together. Deploy the matching API first.
 
 - The [tax report](docs/tax-report-ui.md#read-the-report) and its Excel file have the sales by asset, as appendix Ф1 of the tax return needs them: sold for, bought for with fees, and profit or loss in UAH. Deploy the matching API first.
 

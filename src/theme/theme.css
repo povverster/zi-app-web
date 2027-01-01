@@ -3,16 +3,17 @@
  * a light page. Every color below follows from them, so texts keep the same contrast in every theme. tests/e2e/themes.spec.ts
  * measures it.
  */
+/* Graphite is the default, also before sign-in. */
 :root,
 [data-theme] {
-  --h: 170;
-  --c: 0.062;
-  --l: 0.375;
-}
-[data-theme='graphite'] {
   --h: 0;
   --c: 0;
   --l: 0.32;
+}
+[data-theme='green'] {
+  --h: 170;
+  --c: 0.062;
+  --l: 0.375;
 }
 [data-theme='blue'] {
   --h: 260;

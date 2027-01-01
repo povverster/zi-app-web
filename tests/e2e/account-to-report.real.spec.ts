@@ -225,7 +225,15 @@ for (const scenario of [
           .getByRole('table', { name: 'Sales by asset in 2025' })
           .getByRole('row', { name: /^Total/ })
           .getByRole('cell'),
-      ).toHaveText(scenario.byAsset)
+      ).toHaveText(['', ...scenario.byAsset])
+      // The dividend of 8.50 USD and the withheld 1.50 USD, at 42.
+      await page.getByRole('tab', { name: 'Dividends by asset' }).click()
+      await expect(
+        page
+          .getByRole('table', { name: 'Dividends by asset in 2025' })
+          .getByRole('row', { name: /^Total/ })
+          .getByRole('cell'),
+      ).toHaveText(['', '10.00', '420.00', '1.50'])
       await page.getByRole('tab', { name: 'Summary' }).click()
       await expect(page.getByText(/reduces the profit from sales/)).toHaveCount(
         scenario.uah < 0 ? 1 : 0,
@@ -259,6 +267,12 @@ for (const scenario of [
       ).toBe(scenario.total)
       expect(totalRow('Sales').slice(-2)).toEqual([scenario.usd, scenario.uah])
       expect(totalRow('Dividends')).toEqual(['Total', 10, 420, 1.5])
+      expect(totalRow('Dividends by asset')).toEqual([
+        'Total 2025',
+        10,
+        420,
+        1.5,
+      ])
 
       // The sale was in January and the dividend in July.
       const period = page.getByRole('combobox', { name: 'Period', exact: true })
@@ -374,7 +388,7 @@ test('the report for all portfolios adds them up and stays private', async ({
   await page.getByRole('tab', { name: 'Sales by asset' }).click()
   const byAsset = page.getByRole('table', { name: 'Sales by asset in 2025' })
   await expect(byAsset.getByRole('row')).toHaveText([
-    /^Asset/,
+    /^Symbol/,
     /9,430\.008,000\.001,430\.00$/,
     /^Total9,430\.008,000\.001,430\.00$/,
   ])

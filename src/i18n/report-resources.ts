@@ -69,6 +69,8 @@ const en = {
     'Appendix Ф1 of the Ukrainian tax return has a line for each asset with these three amounts. They are rounded to 0.01 UAH, so the total can differ a little from the tax calculation.',
   'rp.saleHelp':
     'A sale of units from several purchases has a line for each purchase.',
+  'rp.dividendsByAsset': 'Dividends by asset',
+  'rp.dividendsByAssetIn': 'Dividends by asset in {{year}}',
   'rp.dividendCount': 'Dividends: {{total}}',
   'rp.summary': 'Summary',
   'rp.created': 'Created',
@@ -146,6 +148,8 @@ const uk: typeof en = {
     'У додатку Ф1 до податкової декларації кожен актив має рядок із цими трьома сумами. Їх округлено до копійок, тому підсумок може трохи відрізнятися від розрахунку податку.',
   'rp.saleHelp':
     'Якщо продано одиниці з кількох покупок, для кожної покупки є окремий рядок.',
+  'rp.dividendsByAsset': 'Дивіденди за активами',
+  'rp.dividendsByAssetIn': 'Дивіденди за активами у {{year}} році',
   'rp.dividendCount': 'Дивіденди: {{total}}',
   'rp.summary': 'Підсумок',
   'rp.created': 'Створено',
@@ -225,6 +229,8 @@ const ru: typeof en = {
     'В приложении Ф1 к украинской налоговой декларации у каждого актива есть строка с этими тремя суммами. Они округлены до копеек, поэтому итог может немного отличаться от расчёта налога.',
   'rp.saleHelp':
     'Если проданы единицы из нескольких покупок, для каждой покупки есть отдельная строка.',
+  'rp.dividendsByAsset': 'Дивиденды по активам',
+  'rp.dividendsByAssetIn': 'Дивиденды по активам в {{year}} году',
   'rp.dividendCount': 'Дивиденды: {{total}}',
   'rp.summary': 'Итог',
   'rp.created': 'Создан',

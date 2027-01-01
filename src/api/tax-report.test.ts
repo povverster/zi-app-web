@@ -67,6 +67,7 @@ it('rejects a response that is not complete or not consistent', () => {
     complete({ ...report, totalTaxUah: undefined }),
     complete({ ...report, to: '31.12.2025' }),
     complete({ ...report, assetSales: undefined }),
+    complete({ ...report, assetDividends: undefined }),
     complete({
       ...report,
       assetSales: [

@@ -100,6 +100,23 @@ function assetYear(v: unknown) {
   }
 }
 export type TaxAssetYear = ReturnType<typeof assetYear>
+function dividendYear(v: unknown) {
+  const r = record(v)
+  return {
+    year: year(r.year),
+    assets: list(r.assets, (v) => {
+      const asset = record(v)
+      return {
+        // Null for dividends entered by hand without an asset.
+        symbol: optional(asset.symbol),
+        name: optional(asset.name),
+        amounts: dividends(asset.amounts),
+      }
+    }),
+    total: dividends(r.total),
+  }
+}
+export type TaxDividendYear = ReturnType<typeof dividendYear>
 function sale(v: unknown) {
   const r = record(v)
   return {
@@ -157,6 +174,7 @@ function report(v: unknown) {
     dividends: dividends(r.dividends),
     years: list(r.years, taxYear),
     assetSales: list(r.assetSales, assetYear),
+    assetDividends: list(r.assetDividends, dividendYear),
     totalTaxUah: amount(r.totalTaxUah),
     portfolios: list(r.portfolios, portfolio),
   }

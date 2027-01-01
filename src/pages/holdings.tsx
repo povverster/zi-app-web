@@ -29,7 +29,8 @@ function Positions({
     <section className="portfolio-panel positions">
       {/* Each line has its own labels for screen readers and small screens. */}
       <div className="position-columns" aria-hidden="true">
-        <span>{t('dv.asset')}</span>
+        <span>{t('tr.symbol')}</span>
+        <span>{t('hs.colName')}</span>
         <span>{t('tr.quantity')}</span>
         <span>{t('hs.colResult')}, USD</span>
         <span>{t('hs.colResult')}, UAH</span>
@@ -59,9 +60,8 @@ function PositionLine({ position: p }: { position: Position }) {
   return (
     <summary>
       <ChevronRight size={16} aria-hidden="true" />
-      <span>
-        <strong>{symbol}</strong> {name !== symbol && name}
-      </span>
+      <strong>{symbol}</strong>
+      <span>{name !== symbol && name}</span>
       {figure(t('tr.quantity'), quantity(p.quantity))}
       {p.status === 'PendingRates' ? (
         <span className="position-pending">{t('hs.pending')}</span>

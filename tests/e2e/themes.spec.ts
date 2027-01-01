@@ -142,6 +142,8 @@ test('the sign-in page is light or dark like the device', async ({
     await page.goto('/login')
     await expect(page.locator('#login-email')).toBeVisible()
     expect(await isDark(page)).toBe(colorScheme === 'dark')
+    // Graphite, the default theme, has no tint.
+    expect(new Set(await background(page)).size).toBe(1)
     await expectReadable(page)
     await page.screenshot({ path: info.outputPath(`login-${colorScheme}.png`) })
   }
@@ -240,7 +242,7 @@ test('the picker fits every language and restores the default', async ({
     .poll(() => saved.at(-1))
     .toEqual({ mode: null, theme: null, hue: null })
   await expect(
-    page.getByRole('button', { name: t['color.green'], exact: true }),
+    page.getByRole('button', { name: t[`color.${themes[0]}`], exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   expect(
     await page.evaluate(() => ({ ...document.documentElement.dataset })),

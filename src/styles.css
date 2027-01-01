@@ -1177,6 +1177,9 @@ h1 {
   outline: 1px solid var(--line);
 }
 /* Assets on the holdings page: lines with columns that open. */
+.positions {
+  container-type: inline-size;
+}
 .positions > details {
   margin: 0;
   padding: 0;
@@ -1190,7 +1193,7 @@ h1 {
 .position-columns,
 .positions > details > summary {
   display: grid;
-  grid-template-columns: 1rem minmax(0, 1fr) repeat(3, minmax(0, 9.5rem));
+  grid-template-columns: 1rem 6.5rem minmax(0, 1fr) repeat(3, minmax(0, 9.5rem));
   gap: 0.25rem 0.75rem;
   align-items: center;
 }
@@ -1212,12 +1215,14 @@ h1 {
   font-weight: 600;
 }
 .position-columns > :first-child {
-  grid-column: span 2;
+  grid-column: 2;
 }
-.position-columns > :nth-child(n + 2),
-.positions > details > summary > :nth-child(n + 3) {
-  text-align: end;
+.positions > details > summary > * {
   overflow-wrap: anywhere;
+}
+.position-columns > :nth-child(n + 3),
+.positions > details > summary > :nth-child(n + 4) {
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 .positions > details > summary > .position-pending {
@@ -1230,7 +1235,21 @@ h1 {
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (max-width: 760px) {
+/* With less room the name is under the symbol. */
+@container (max-width: 48rem) {
+  .position-columns,
+  .positions > details > summary {
+    grid-template-columns: 1rem minmax(0, 1fr) repeat(3, minmax(0, 8rem));
+  }
+  .position-columns > :nth-child(2),
+  .positions > details > summary > :nth-child(3):empty {
+    display: none;
+  }
+  .positions > details > summary > :nth-child(3) {
+    grid-area: 2 / 2;
+  }
+}
+@container (max-width: 36rem) {
   .position-columns {
     display: none;
   }
@@ -1240,7 +1259,7 @@ h1 {
   .positions > details > summary {
     grid-template-columns: 1rem minmax(0, 1fr);
   }
-  .positions > details > summary > :nth-child(n + 3) {
+  .positions > details > summary > :nth-child(n + 4) {
     grid-column: 2;
     display: flex;
     justify-content: space-between;
@@ -1372,8 +1391,12 @@ h1 {
   text-align: start;
 }
 /* A long name must not fill a small screen. */
-.asset-sales tbody small {
+.asset-table .ledger-money :is(th, td):nth-child(2) {
+  text-align: start;
   white-space: normal;
+}
+.asset-table tbody td:nth-child(2) {
+  min-width: 10rem;
 }
 .report-table .report-sum :is(th, td) {
   font-weight: 600;

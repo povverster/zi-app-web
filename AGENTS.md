@@ -297,6 +297,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2027-01-02 graphite became the default theme, Holdings and the sales by asset got separate columns for symbol and name, and the [tax report](docs/tax-report-ui.md) got the dividends by asset. Holdings chooses its layout by the width of the list, not of the window, because the sidebar takes room too. `npm run check` passed with 318 unit/component tests. 97 stub browser cases passed on development and on the built preview, and all 21 real API cases passed on development. It needs the matching API and no migration.
+
 On 2027-01-02 [light, dark and color themes](docs/themes-ui.md) were added. The browser tests now use dark colors on the phone project. `npm run check` passed with 318 unit/component tests. 97 stub browser cases passed on development and on the built preview, and all 21 real API cases passed on development. The contrast test covers 13 themes and 36 own colors in both modes and runs once, on the desktop. It needs the matching API and its migration.
 
 On 2027-01-02 the [tax report](docs/tax-report-ui.md) got the sales by asset, and the tax report, Holdings, Dividends, the comparison with the S&P 500 and Tax settings got tabs. Holdings became a list that opens for details. `npm run check` passed with 315 unit/component tests. All 86 stub browser cases passed on development and on the built preview, and all 20 real API cases passed on development. Tests use invented figures. The tax report needs the matching API.
