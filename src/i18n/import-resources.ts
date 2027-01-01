@@ -109,7 +109,16 @@ const en = {
   'ti.replaceWarning':
     'Trades that will be deleted: {{deleted}}. Your corrections that will be overwritten: {{overwritten}}. This cannot be undone.',
   'ti.saved': 'Added: {{added}}. Updated: {{updated}}. Deleted: {{deleted}}.',
-  'ti.savedHelp': 'Open a trade to add its NBU rate for tax reports.',
+  'nr.title': 'NBU rates',
+  'nr.pending':
+    'Trades without an NBU rate: {{total}}. The rates are needed for profit and tax reports.',
+  'nr.start': 'Get NBU rates for all trades',
+  'nr.busy': 'Getting rates…',
+  'nr.progress': 'Rates added: {{added}} of {{total}}',
+  'nr.added': 'Rates added: {{added}}.',
+  'nr.left':
+    'Trades still without a rate: {{total}}. Open them in the trade history and check their dates.',
+  'nr.missing': 'NBU gave no usable rate for: {{dates}}',
   'ti.again': 'Check another file',
   'ti.unsupportedFile':
     'This is not a Freedom24 Trades export in English. Nothing was imported.',
@@ -231,8 +240,16 @@ const uk: Record<keyof typeof en, string> = {
     'Угоди, які буде видалено: {{deleted}}. Ваші виправлення, які буде перезаписано: {{overwritten}}. Скасувати це неможливо.',
   'ti.saved':
     'Додано: {{added}}. Оновлено: {{updated}}. Видалено: {{deleted}}.',
-  'ti.savedHelp':
-    'Відкрийте угоду, щоб додати її курс НБУ для податкових звітів.',
+  'nr.title': 'Курси НБУ',
+  'nr.pending':
+    'Угоди без курсу НБУ: {{total}}. Курси потрібні для розрахунку прибутку та податкових звітів.',
+  'nr.start': 'Отримати курси НБУ для всіх угод',
+  'nr.busy': 'Отримуємо курси…',
+  'nr.progress': 'Додано курсів: {{added}} з {{total}}',
+  'nr.added': 'Додано курсів: {{added}}.',
+  'nr.left':
+    'Угоди, які досі без курсу: {{total}}. Відкрийте їх в історії угод і перевірте дати.',
+  'nr.missing': 'НБУ не надав придатного курсу на дати: {{dates}}',
   'ti.again': 'Перевірити інший файл',
   'ti.unsupportedFile':
     'Це не файл Trades із Freedom24 англійською мовою. Нічого не імпортовано.',
@@ -357,8 +374,16 @@ const ru: Record<keyof typeof en, string> = {
     'Сделки, которые будут удалены: {{deleted}}. Ваши исправления, которые будут перезаписаны: {{overwritten}}. Отменить это невозможно.',
   'ti.saved':
     'Добавлено: {{added}}. Обновлено: {{updated}}. Удалено: {{deleted}}.',
-  'ti.savedHelp':
-    'Откройте сделку, чтобы добавить её курс НБУ для налоговых отчётов.',
+  'nr.title': 'Курсы НБУ',
+  'nr.pending':
+    'Сделки без курса НБУ: {{total}}. Курсы нужны для расчёта прибыли и налоговых отчётов.',
+  'nr.start': 'Получить курсы НБУ для всех сделок',
+  'nr.busy': 'Получаем курсы…',
+  'nr.progress': 'Добавлено курсов: {{added}} из {{total}}',
+  'nr.added': 'Добавлено курсов: {{added}}.',
+  'nr.left':
+    'Сделки, которые всё ещё без курса: {{total}}. Откройте их в истории сделок и проверьте даты.',
+  'nr.missing': 'НБУ не предоставил подходящий курс на даты: {{dates}}',
   'ti.again': 'Проверить другой файл',
   'ti.unsupportedFile':
     'Это не файл Trades из Freedom24 на английском языке. Ничего не импортировано.',

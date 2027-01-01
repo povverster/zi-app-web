@@ -40,6 +40,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- **Get NBU rates for all trades** adds the [missing USD to UAH rates](docs/trading-ui.md#get-nbu-rates-for-all-trades) of a whole portfolio at once. The button is on the trade history and holdings pages, and on the result page of a trade import. It shows its progress and names any dates without a rate. Deploy the matching API first.
+
 - Administrators can [delete one or several assets](docs/trading-ui.md#delete-assets-as-an-administrator) under **Stock and ETF splits**. Assets with trades or dividends are marked **In use** and cannot be selected. The page lists the chosen assets and their splits and asks for a typed confirmation. Deploy the matching API first.
 
 - Trades can be [imported from a Freedom24 file](docs/trading-ui.md#import-trades-from-freedom24) on the portfolio page. Every change is shown before it is saved. The normal import adds and updates trades. The danger zone replacement also deletes trades that are not in the file, and asks for the portfolio name first. Deploy the matching API first.

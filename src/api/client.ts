@@ -18,7 +18,11 @@ export function onUnauthorized(listener: () => void) {
   }
 }
 
-type Options = { signal?: AbortSignal; anonymous?: boolean }
+type Options = {
+  signal?: AbortSignal
+  anonymous?: boolean
+  timeout?: number
+}
 async function requestResponse(
   path: string,
   init: RequestInit,
@@ -40,7 +44,7 @@ async function requestResponse(
   )
     throw new Error('Use a same-origin /api/ path.')
   const signal = AbortSignal.any([
-    AbortSignal.timeout(15_000),
+    AbortSignal.timeout(options.timeout ?? 15_000),
     ...(options.signal ? [options.signal] : []),
   ])
   const response = await fetch(path, {

@@ -150,16 +150,19 @@ NBU rate APIs are available as of 2026-09-20. Read the
 - `GET /api/portfolios/{portfolioId}/trades/{tradeId}/exchange-rate` reads status.
 - `POST /api/portfolios/{portfolioId}/trades/{tradeId}/exchange-rate/resolve`
   selects and attaches a rate with an audit trail.
+- `GET /api/portfolios/{portfolioId}/trades/exchange-rates/pending` counts trades without a rate.
+- `POST /api/portfolios/{portfolioId}/trades/exchange-rates/resolve-pending` resolves a few dates
+  per call. Repeat it with the returned `nextAfter` until that is null. `MissingRates` does this.
 
 All require an active session; POST requires CSRF. Let the backend choose the
-trade date/rate; these POSTs need no body. The user confirmed all broker dates,
+trade date/rate; only `resolve-pending` has a body, `{ after }`. The user confirmed all broker dates,
 including old ones, are correct: never shift their rate dates to browser/UTC/Kyiv
 time. Keep original broker date visible even if another display timezone is offered.
 Rates are decimal strings. Show Pending, LinkedUnverified, and Resolved distinctly;
 none means filing-ready (`isTaxReady` remains false). Display NBU attribution/source
 links and provenance. Missing exact-date rates stay pending, without weekend fallback.
 Corrections retain the original's rate history and start replacements pending.
-No scheduler or automatic backfill is available; use explicit per-trade resolution.
+No scheduler is available; the user starts each resolution.
 
 Split and holdings APIs are available as of 2026-10-02. Read the
 [split/holdings contract](../zi-app-api/docs/holdings/splits-and-holdings.md):
@@ -350,6 +353,8 @@ Later broker imports, dividends, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-01 the trade history, holdings and trade import pages got one button for all missing NBU rates, shared as `src/pages/trading/missing-rates.tsx`. `npm run check` passed with 198 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. No changes to the development database.
 
 On 2026-12-31 the exchange of an asset was removed and administrators got a list that deletes one or several unused assets. `npm run check` passed with 192 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. Older saved reports still contain an exchange, which the screens ignore. No changes to the development database.
 

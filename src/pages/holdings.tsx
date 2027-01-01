@@ -7,6 +7,7 @@ import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { brokerInstant, displayDecimal } from '../api/trading'
 import { ledgerError, readHoldings, type Position } from '../api/holdings'
 import { Field } from './trading/controls'
+import { MissingRates } from './trading/missing-rates'
 
 import { MoneyTable, Totals } from '../components/ledger-money'
 function PositionPanel({
@@ -213,6 +214,12 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
           else setParams(value ? { asOf: value } : {})
         }}
       />
+      {!portfolio.isArchived && (
+        <MissingRates
+          portfolioId={portfolio.id}
+          onChange={() => setRefresh((n) => n + 1)}
+        />
+      )}
       {asOf && !brokerInstant.test(asOf) ? (
         <p role="alert">{t('hs.timeInvalid')}</p>
       ) : (

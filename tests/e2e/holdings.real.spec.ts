@@ -48,18 +48,11 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     position.getByRole('link', { name: /Rate pending/ }),
   ).toHaveCount(2)
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
-  for (const trade of [purchase, sale]) {
-    // The test runner seeded these two dates in its isolated cache.
-    expect(
-      (
-        await post(
-          page,
-          base + '/trades/' + trade.data.id + '/exchange-rate/resolve',
-        )
-      ).status,
-    ).toBe(200)
-  }
-  await page.reload()
+  // The test runner seeded these two dates in its isolated cache.
+  await page
+    .getByRole('button', { name: 'Get NBU rates for all trades' })
+    .click()
+  await expect(page.getByText('Rates added: 2.')).toBeFocused()
   const profit = page
     .getByRole('table', { name: 'Sales through the cutoff' })
     .getByRole('row', { name: /Net realized gain or loss/ })

@@ -8,7 +8,7 @@ The default view shows all sales through the current instant. To inspect an earl
 
 Expand a position's **Open FIFO lots** or **Realized FIFO matches** to inspect quantities, purchase costs, proceeds, fees and gains in USD and UAH. Source trade links, rate IDs, split records and the calculation version allow reconciliation with the backend. Cost and fee columns are separate. The UI displays the API's decimal strings at full precision.
 
-A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. An empty portfolio shows zero realized totals. These figures are cumulative through the cutoff. A tax-year report is generated separately.
+A missing or unverified exchange rate leaves the instrument quantity visible and links to the affected trades. [Get NBU rates for all trades](trading-ui.md#get-nbu-rates-for-all-trades) adds the missing ones together. The portfolio total stays pending until all positions are complete. Other instruments can still show their own results. A closed position retains its realized matches. An empty portfolio shows zero realized totals. These figures are cumulative through the cutoff. A tax-year report is generated separately.
 
 ## Recording a shared split
 

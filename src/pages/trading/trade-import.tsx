@@ -16,6 +16,7 @@ import { displayDecimal } from '../../api/trading'
 import { TypedConfirmation } from '../../components/typed-confirmation'
 import { Button } from '../../components/ui/button'
 import { Field } from './controls'
+import { MissingRates } from './missing-rates'
 import { useImportPost } from './use-import-post'
 
 function useTradeText() {
@@ -286,25 +287,27 @@ export function TradeImport({
   const [saved, setSaved] = useState<TradeImportResult | null>(null)
   if (saved)
     return (
-      <div className="portfolio-panel">
-        <h2 role="status">{t('ti.saved', saved)}</h2>
-        <p>{t('ti.savedHelp')}</p>
-        <div className="portfolio-actions">
-          <Button asChild>
-            <Link to={base}>{t('tr.back')}</Link>
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setFile(null)
-              setPreview(null)
-              setSaved(null)
-            }}
-          >
-            {t('ti.again')}
-          </Button>
+      <>
+        <div className="portfolio-panel">
+          <h2 role="status">{t('ti.saved', saved)}</h2>
+          <div className="portfolio-actions">
+            <Button asChild variant="secondary">
+              <Link to={base}>{t('tr.back')}</Link>
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFile(null)
+                setPreview(null)
+                setSaved(null)
+              }}
+            >
+              {t('ti.again')}
+            </Button>
+          </div>
         </div>
-      </div>
+        <MissingRates portfolioId={portfolio.id} primary />
+      </>
     )
   return (
     <>

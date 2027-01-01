@@ -87,6 +87,21 @@ test('the trade import fits every language and screen and stays accessible', asy
   await page.route('**/api' + base, (r) =>
     r.fulfill({ json: { added: 2, updated: 2, deleted: 2 } }),
   )
+  const rates = base.replace('import', 'exchange-rates')
+  await page.route('**/api' + rates + '/pending', (r) =>
+    r.fulfill({ json: { pending: 124 } }),
+  )
+  await page.route('**/api' + rates + '/resolve-pending', (r) => {
+    const first = r.request().postDataJSON().after === null
+    return r.fulfill({
+      json: {
+        resolved: first ? 100 : 22,
+        pending: first ? 24 : 2,
+        nextAfter: first ? '2025-03-01' : null,
+        missingDates: first ? [] : ['2025-06-29', '2025-06-30'],
+      },
+    })
+  })
   async function verify(name: string) {
     expect(
       await page.evaluate(
@@ -145,6 +160,14 @@ test('the trade import fits every language and screen and stays accessible', asy
     await expect(page.getByRole('status')).toHaveText(
       t['ti.saved'].replace(/\{\{\w+\}\}/g, '2'),
     )
+    const getRates = page.getByRole('button', { name: t['nr.start'] })
+    await expect(getRates).toBeVisible()
     await verify(language + '-saved')
+    await getRates.click()
+    await expect(page.getByRole('status').last()).toHaveText(
+      t['nr.added'].replace('{{added}}', '122'),
+    )
+    await expect(getRates).toHaveCount(0)
+    await verify(language + '-rates')
   }
 })
