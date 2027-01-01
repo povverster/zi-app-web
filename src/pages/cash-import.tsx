@@ -19,6 +19,7 @@ import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
 import { useCashText } from '../components/use-cash-text'
 import { Field } from './trading/controls'
+import { MissingRates } from './trading/missing-rates'
 import { useImportPost } from './trading/use-import-post'
 
 type Files = { cash: File; trades: File }
@@ -266,25 +267,28 @@ export function CashImport({ portfolio }: { portfolio: Portfolio }) {
   const ready = cash && trades ? { cash, trades } : null
   if (saved)
     return (
-      <div className="portfolio-panel">
-        <h2 role="status">{t('ti.saved', saved)}</h2>
-        <p>{t('ci.balanceNow', { amount: usd(saved.cashUsd) })}</p>
-        <div className="portfolio-actions">
-          <Button asChild>
-            <Link to={'/portfolios/' + portfolio.id}>{t('ci.done')}</Link>
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setFiles({})
-              setPreview(null)
-              setSaved(null)
-            }}
-          >
-            {t('ci.again')}
-          </Button>
+      <>
+        <div className="portfolio-panel">
+          <h2 role="status">{t('ti.saved', saved)}</h2>
+          <p>{t('ci.balanceNow', { amount: usd(saved.cashUsd) })}</p>
+          <div className="portfolio-actions">
+            <Button asChild>
+              <Link to={'/portfolios/' + portfolio.id}>{t('ci.done')}</Link>
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFiles({})
+                setPreview(null)
+                setSaved(null)
+              }}
+            >
+              {t('ci.again')}
+            </Button>
+          </div>
         </div>
-      </div>
+        <MissingRates kind="dividends" portfolioId={portfolio.id} />
+      </>
     )
   return (
     <>

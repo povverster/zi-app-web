@@ -92,6 +92,8 @@ function start(
       if (url.endsWith('/csrf')) return Response.json({ token: 'fresh' })
       if (init?.method) writes.push({ url, body: init.body })
       if (url === '/api' + base) return Response.json(data)
+      if (url.endsWith('/dividends/exchange-rates/pending'))
+        return Response.json({ pending: 3 })
       return replies[url]?.() ?? new Response(null, { status: 404 })
     }),
   )
@@ -169,6 +171,11 @@ describe('cash import', () => {
       await screen.findByText('Added: 6. Updated: 1. Deleted: 0.'),
     ).toBeVisible()
     expect(screen.getByText('Cash in the portfolio: 148.5 USD')).toBeVisible()
+    expect(
+      await screen.findByRole('button', {
+        name: 'Get NBU rates for all dividends',
+      }),
+    ).toBeVisible()
     expect(writes.map(({ url }) => url)).toEqual([
       importPath + '/preview',
       importPath,

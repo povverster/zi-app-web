@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   readDividends,
+  type DividendAmounts,
   type DividendPayment,
   type Dividends,
 } from '../api/dividends'
@@ -14,6 +15,7 @@ import {
 } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
 import { Pager } from './trading/controls'
+import { MissingRates } from './trading/missing-rates'
 import { useBalanceFormat } from './use-balance-format'
 import './performance.css'
 
@@ -24,15 +26,15 @@ function Amounts({
 }: {
   title: string
   column: string
-  rows: {
+  rows: (DividendAmounts & {
     key: string | number
     name: ReactNode
     detail?: string | null
-    receivedUsd: string
-    withheldUsd: string
-  }[]
+    rateToUah?: string | null
+  })[]
 }) {
-  const { t, usd } = useBalanceFormat()
+  const { t, usd, rate } = useBalanceFormat()
+  const withRate = rows.some((row) => row.rateToUah !== undefined)
   return (
     <div
       className="perf-scroll dividend-table"
@@ -44,8 +46,11 @@ function Amounts({
         <thead>
           <tr>
             <th scope="col">{column}</th>
-            <th scope="col">{t('dv.received')}, USD</th>
+            <th scope="col">{t('dv.beforeTax')}, USD</th>
+            {withRate && <th scope="col">{t('dv.rate')}</th>}
+            <th scope="col">{t('dv.beforeTax')}, UAH</th>
             <th scope="col">{t('dv.withheld')}, USD</th>
+            <th scope="col">{t('dv.received')}, USD</th>
           </tr>
         </thead>
         <tbody>
@@ -55,8 +60,11 @@ function Amounts({
                 {row.name}
                 {row.detail && <small>{row.detail}</small>}
               </th>
-              <td>{usd(row.receivedUsd)}</td>
+              <td>{usd(row.beforeTaxUsd)}</td>
+              {withRate && <td>{row.rateToUah ? rate(row.rateToUah) : '—'}</td>}
+              <td>{row.beforeTaxUah ? usd(row.beforeTaxUah) : '—'}</td>
               <td>{usd(row.withheldUsd)}</td>
+              <td>{usd(row.receivedUsd)}</td>
             </tr>
           ))}
         </tbody>
@@ -120,13 +128,16 @@ function Payments({ payments }: { payments: DividendPayment[] }) {
 
 function Overview({
   data,
+  year,
   portfolio,
 }: {
   data: Dividends
+  year: string
   portfolio: Portfolio
 }) {
   const { t, usd } = useBalanceFormat()
-  if (!data.payments.length)
+  const [, setParams] = useSearchParams()
+  if (!data.years.length)
     return (
       <p>
         {t('dv.none')}{' '}
@@ -137,35 +148,70 @@ function Overview({
         )}
       </p>
     )
+  // An old link can name a year that has no dividends.
+  if (!data.payments.length)
+    return (
+      <Navigate to={'/portfolios/' + portfolio.id + '/dividends'} replace />
+    )
+  const { total } = data
+  const metrics = [
+    ['dv.beforeTax', usd(total.beforeTaxUsd) + ' USD'],
+    [
+      'dv.beforeTaxUah',
+      total.beforeTaxUah ? usd(total.beforeTaxUah) + ' UAH' : '—',
+    ],
+    ['dv.withheld', usd(total.withheldUsd) + ' USD'],
+    ['dv.received', usd(total.receivedUsd) + ' USD'],
+  ] as const
   return (
     <>
+      <div className="field dividend-year">
+        <label htmlFor="dividend-year">{t('dv.year')}</label>
+        <select
+          id="dividend-year"
+          value={year}
+          onChange={({ target }) =>
+            setParams(target.value ? { year: target.value } : {})
+          }
+        >
+          <option value="">{t('dv.allYears')}</option>
+          {data.years.map((row) => (
+            <option key={row.year}>{row.year}</option>
+          ))}
+        </select>
+      </div>
       <section className="portfolio-panel">
-        <h2>{t('dv.all')}</h2>
-        <dl className="perf-metrics">
-          <div>
-            <dt>{t('dv.received')}</dt>
-            <dd>{usd(data.total.receivedUsd)} USD</dd>
-          </div>
-          <div>
-            <dt>{t('dv.withheld')}</dt>
-            <dd>{usd(data.total.withheldUsd)} USD</dd>
-          </div>
+        <h2>{year ? t('dv.inYear', { year }) : t('dv.all')}</h2>
+        <dl className="perf-metrics dividend-metrics">
+          {metrics.map(([label, value]) => (
+            <div key={label}>
+              <dt>{t(label)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
         </dl>
-        <p className="perf-note">{t('dv.note')}</p>
+        <p className="perf-note">
+          {t('dv.note')}{' '}
+          <a href="https://bank.gov.ua/ua/open-data">{t('tr.attribution')}</a>
+        </p>
+        <p className="perf-note">{t('dv.reports')}</p>
         <Known data={data} portfolio={portfolio} />
       </section>
-      <section className="portfolio-panel">
-        <h2>{t('dv.years')}</h2>
-        <Amounts
-          title={t('dv.years')}
-          column={t('dv.year')}
-          rows={data.years.map((row) => ({
-            ...row,
-            key: row.year,
-            name: row.year,
-          }))}
-        />
-      </section>
+      <p className="perf-note dividend-scroll">{t('dv.scroll')}</p>
+      {!year && (
+        <section className="portfolio-panel">
+          <h2>{t('dv.years')}</h2>
+          <Amounts
+            title={t('dv.years')}
+            column={t('dv.year')}
+            rows={data.years.map((row) => ({
+              ...row,
+              key: row.year,
+              name: row.year,
+            }))}
+          />
+        </section>
+      )}
       <section className="portfolio-panel">
         <h2>{t('dv.assets')}</h2>
         <Amounts
@@ -179,7 +225,37 @@ function Overview({
           }))}
         />
       </section>
-      <Payments payments={data.payments} />
+      <Payments key={year} payments={data.payments} />
+    </>
+  )
+}
+
+function Workspace({ portfolio }: { portfolio: Portfolio }) {
+  const [params] = useSearchParams()
+  const [refresh, setRefresh] = useState(0)
+  const asked = params.get('year') ?? ''
+  const year = /^[1-9]\d{3}$/.test(asked) ? asked : ''
+  return (
+    <>
+      <MissingRates
+        kind="dividends"
+        primary
+        portfolioId={portfolio.id}
+        onChange={() => setRefresh((count) => count + 1)}
+      />
+      {/* Without the year in the key, the select keeps the focus while the year loads. */}
+      <ApiRead
+        key={refresh}
+        path={
+          '/api/portfolios/' +
+          portfolio.id +
+          '/dividends' +
+          (year && '?year=' + year)
+        }
+        parse={readDividends}
+      >
+        {(data) => <Overview data={data} year={year} portfolio={portfolio} />}
+      </ApiRead>
     </>
   )
 }
@@ -201,12 +277,7 @@ export function DividendsPage() {
               </Link>
               <h1>{t('dv.title')}</h1>
               {portfolio.isArchived && <p>{t('tr.archived')}</p>}
-              <ApiRead
-                path={'/api/portfolios/' + portfolio.id + '/dividends'}
-                parse={readDividends}
-              >
-                {(data) => <Overview data={data} portfolio={portfolio} />}
-              </ApiRead>
+              <Workspace portfolio={portfolio} />
             </>
           )}
         </ApiRead>

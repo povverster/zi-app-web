@@ -7,11 +7,25 @@ import { ApiRead } from '../../components/api-read'
 import { Button } from '../../components/ui/button'
 import { Message } from './controls'
 
-type Props = { portfolioId: string; primary?: boolean; onChange?: () => void }
+type Props = {
+  portfolioId: string
+  kind?: keyof typeof texts
+  primary?: boolean
+  onChange?: () => void
+}
+const texts = {
+  trades: { pending: 'nr.pending', start: 'nr.start', left: 'nr.left' },
+  dividends: {
+    pending: 'nr.dividendPending',
+    start: 'nr.dividendStart',
+    left: 'nr.dividendLeft',
+  },
+}
 
 function Rates({
   path,
   initial,
+  kind = 'trades',
   primary,
   onChange,
 }: Omit<Props, 'portfolioId'> & { path: string; initial: number }) {
@@ -70,7 +84,7 @@ function Rates({
   return (
     <section className="portfolio-panel">
       <h2>{t('nr.title')}</h2>
-      {state === 'ready' && <p>{t('nr.pending', { total: pending })}</p>}
+      {state === 'ready' && <p>{t(texts[kind].pending, { total: pending })}</p>}
       {(state !== 'ready' || added > 0) && (
         <p role="status" tabIndex={-1} ref={result}>
           {t(state === 'busy' ? 'nr.progress' : 'nr.added', {
@@ -80,7 +94,7 @@ function Rates({
         </p>
       )}
       {state === 'finished' && pending > 0 && (
-        <p>{t('nr.left', { total: pending })}</p>
+        <p>{t(texts[kind].left, { total: pending })}</p>
       )}
       {state === 'finished' && missing.length > 0 && (
         <p>
@@ -96,7 +110,7 @@ function Rates({
             disabled={state === 'busy'}
             onClick={() => void start()}
           >
-            {t(state === 'busy' ? 'nr.busy' : 'nr.start')}
+            {t(state === 'busy' ? 'nr.busy' : texts[kind].start)}
           </Button>
         </div>
       )}
@@ -105,9 +119,14 @@ function Rates({
   )
 }
 
-/** Gets the NBU rates of all trades that have none. Renders nothing when no rate is missing. */
+/** Gets the NBU rates of all trades or dividends that have none. Renders nothing when no rate is missing. */
 export function MissingRates({ portfolioId, ...props }: Props) {
-  const path = '/api/portfolios/' + portfolioId + '/trades/exchange-rates'
+  const path =
+    '/api/portfolios/' +
+    portfolioId +
+    '/' +
+    (props.kind ?? 'trades') +
+    '/exchange-rates'
   return (
     <ApiRead
       path={path + '/pending'}

@@ -5,11 +5,20 @@ function total(v: unknown) {
   return {
     receivedUsd: amount(r.receivedUsd),
     withheldUsd: amount(r.withheldUsd),
+    beforeTaxUsd: amount(r.beforeTaxUsd),
+    // Null while an NBU rate is missing.
+    beforeTaxUah: r.beforeTaxUah === null ? null : amount(r.beforeTaxUah),
   }
 }
+export type DividendAmounts = ReturnType<typeof total>
 function payment(v: unknown) {
   const r = record(v)
-  return { ...total(r), date: day(r.date), symbol: optional(r.symbol) }
+  return {
+    ...total(r),
+    date: day(r.date),
+    symbol: optional(r.symbol),
+    rateToUah: r.rateToUah === null ? null : amount(r.rateToUah),
+  }
 }
 export type DividendPayment = ReturnType<typeof payment>
 

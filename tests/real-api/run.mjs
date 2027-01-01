@@ -187,7 +187,7 @@ try {
     ],
     {
       input: `
-      WITH fixture(day, rate) AS (VALUES (DATE '2025-01-01', 40), (DATE '2025-01-03', 41)),
+      WITH fixture(day, rate) AS (VALUES (DATE '2025-01-01', 40), (DATE '2025-01-03', 41), (DATE '2025-07-02', 42)),
       inputs AS (SELECT day, rate, json_build_object('fixture', 'holdings-browser', 'date', day, 'rate', rate)::text AS payload FROM fixture)
       INSERT INTO exchange_rates (id, currency_code, effective_date, rate_to_uah, source, retrieved_at_utc, calculation_date, source_url, response_sha256, raw_response_json)
       SELECT uuidv7(), 'USD', day, rate, 'NBU-ExchangeSite-v1', now(), day, 'https://bank.gov.ua/test', encode(sha256(convert_to(payload, 'UTF8')), 'hex'), payload FROM inputs;

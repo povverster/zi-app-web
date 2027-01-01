@@ -144,7 +144,7 @@ They record their balance on the portfolio page and compare it with the S&P 500 
 `/portfolios/:id/balances`. `/portfolios/:id/balances/import` is temporary: when the owner asks to remove it, follow
 the comment at the top of `src/pages/balance-import.tsx`. Read the
 [balance record contract](../zi-app-api/docs/portfolios/balance-records.md). The API calculates every figure.
-They see their dividends at `/portfolios/:id/dividends`, with totals by year and by asset. Read the
+They see their dividends in USD and UAH at `/portfolios/:id/dividends`, with totals by year and by asset. Read the
 [dividend contract](../zi-app-api/docs/portfolios/dividends.md). It is not a tax report.
 
 Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.
@@ -364,6 +364,8 @@ Dividend tax, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-01 the dividends page got hryvnia amounts, a year choice and a button for the missing NBU rates. `npm run check` passed with 267 unit/component tests. All 88 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures and rates.
 
 On 2027-01-01 the dividends page was added. `npm run check` passed with 263 unit/component tests. All 88 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures.
 
