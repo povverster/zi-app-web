@@ -1164,9 +1164,6 @@ h1 {
 .trade-table .ledger-money :is(th, td):is(:nth-child(2), :nth-child(3)) {
   text-align: start;
 }
-.trade-table .ledger-money td:last-child {
-  white-space: normal;
-}
 .trade-table .ledger-money td:nth-child(2) {
   font-weight: 600;
 }

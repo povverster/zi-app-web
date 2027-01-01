@@ -123,7 +123,7 @@ describe('trade history', () => {
       'page=1&pageSize=20&sort=Date&descending=true' + plain,
     ])
     expect(rows()).toEqual([
-      'Jun 2, 2025 10:15Replaced or deleted | STCK | Sell | 2 | 30.00 | — | 0.00 | Rate pending',
+      'Jun 2, 2025 10:15Replaced or deleted | STCK | Sell | 2 | 30.00 | — | 0.00 | Pending',
       'Dec 31, 2024 23:30 | FUND | Buy | 1,250.5 | 20.125 | 25,166.31 | 1.20 | 42.0385',
     ])
     expect(screen.getByRole('columnheader', { name: 'Date' })).toHaveAttribute(

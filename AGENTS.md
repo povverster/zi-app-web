@@ -189,6 +189,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - Preserve decimal result strings (possibly up to 28 fractional digits), source
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
+- GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
 - Show quantities and PendingRates blockers while an instrument's financials
   are null. Complete instruments can display their results, but portfolio totals
   remain null if any instrument is pending. Never substitute zero for null.

@@ -192,7 +192,7 @@ function Row({ base, row }: { base: string; row: TradeRow }) {
       <td>
         {row.rateStatus === 'Resolved' && row.rateToUah
           ? rate(row.rateToUah)
-          : t('tr.' + row.rateStatus)}
+          : t('th.' + row.rateStatus)}
       </td>
     </tr>
   )

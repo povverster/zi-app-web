@@ -62,6 +62,10 @@ test('the trade history fits every language and screen and stays accessible', as
     })
   })
   await page.goto(base)
+  // Computers without Segoe UI, such as GitHub's, show the wider Arial.
+  await page.addStyleTag({
+    content: ':root { --font-sans: Arial, sans-serif }',
+  })
   for (const { code } of languages) {
     const t = resources[code].translation
     await page.locator('#language').selectOption(code)
@@ -91,8 +95,14 @@ test('the trade history fits every language and screen and stays accessible', as
       ).toBeInViewport()
       expect((await date.boundingBox())!.x).toBeCloseTo(box.x, 0)
     } else {
-      // One line per trade, with all columns on the screen.
-      expect(box.height).toBeLessThan(50)
+      // One line per trade, with all columns on the screen. The third trade
+      // is replaced, which takes a second line.
+      const heights = await table
+        .getByRole('rowheader')
+        .evaluateAll((cells) =>
+          cells.map((cell) => cell.getBoundingClientRect().height),
+        )
+      expect(heights.filter((height) => height > 50)).toHaveLength(1)
       await expect(page.getByText(t['common.scrollTable'])).toHaveCount(0)
     }
     const scan = await new AxeBuilder({ page })
