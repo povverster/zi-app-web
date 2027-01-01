@@ -1,17 +1,16 @@
 const en = {
   'an.refreshDrafts': 'Refresh draft list',
-  'an.title': '2025 annual preparation summary',
-  'an.create': 'Prepare a 2025 summary',
+  'an.create': 'Prepare a summary',
   'an.history': 'Saved annual summaries',
-  'an.draft': '2025 preparation draft',
+  'an.draft': '{{year}} preparation draft',
   'an.scope':
-    'Prepare your 2025 stock and ETF sales across portfolios. Selected FIFO results, outside investments and prior losses are shown separately. Tax payable is available in each portfolio’s tax reports.',
+    'Prepare a year of stock and ETF sales across portfolios. Selected FIFO results, outside investments and prior losses are shown separately. Tax payable is available in each portfolio’s tax reports.',
   'an.noSummaries': 'No saved summaries on this page.',
   'an.sources': 'Portfolio drafts',
   'an.chooseHelp':
-    'Choose one saved 2025 FIFO draft for each portfolio you want to include. Archived portfolios are available.',
+    'Choose one saved {{year}} FIFO draft for each portfolio you want to include. Archived portfolios are available.',
   'an.choosePortfolio': 'Choose a portfolio',
-  'an.noDrafts': 'No 2025 drafts on this page.',
+  'an.noDrafts': 'No {{year}} drafts on this page.',
   'an.openDrafts': 'Open annual portfolio drafts in a new tab',
   'an.alias': 'Broker account reference (optional)',
   'an.atLimit': 'You can include up to 20 portfolios in one summary.',
@@ -95,18 +94,17 @@ const en = {
 
 const uk: Record<keyof typeof en, string> = {
   'an.refreshDrafts': 'Оновити список чернеток',
-  'an.title': 'Річне зведення за 2025 рік',
-  'an.create': 'Підготувати зведення за 2025 рік',
+  'an.create': 'Підготувати зведення',
   'an.history': 'Збережені річні зведення',
-  'an.draft': 'Чернетка зведення за 2025 рік',
+  'an.draft': 'Чернетка зведення за {{year}} рік',
   'an.scope':
-    'Підготуйте дані про продаж акцій та ETF за 2025 рік за всіма портфелями. Результати FIFO, інвестиції поза застосунком і збитки минулих років наведено окремо. Суми податків до сплати доступні у звітах кожного портфеля.',
+    'Підготуйте річні дані про продаж акцій та ETF за всіма портфелями. Результати FIFO, інвестиції поза застосунком і збитки минулих років наведено окремо. Суми податків до сплати доступні у звітах кожного портфеля.',
   'an.noSummaries': 'На цій сторінці немає збережених зведень.',
   'an.sources': 'Чернетки портфелів',
   'an.chooseHelp':
-    'Для кожного потрібного портфеля виберіть одну збережену чернетку FIFO за 2025 рік. Доступні й архівні портфелі.',
+    'Для кожного потрібного портфеля виберіть одну збережену чернетку FIFO за {{year}} рік. Доступні й архівні портфелі.',
   'an.choosePortfolio': 'Виберіть портфель',
-  'an.noDrafts': 'На цій сторінці немає чернеток за 2025 рік.',
+  'an.noDrafts': 'На цій сторінці немає чернеток за {{year}} рік.',
   'an.openDrafts': 'Відкрити річні чернетки портфеля в новій вкладці',
   'an.alias': 'Позначення брокерського рахунку (необов’язково)',
   'an.atLimit': 'В одне зведення можна включити до 20 портфелів.',
@@ -189,18 +187,17 @@ const uk: Record<keyof typeof en, string> = {
 
 const ru: Record<keyof typeof en, string> = {
   'an.refreshDrafts': 'Обновить список черновиков',
-  'an.title': 'Годовая сводка за 2025 год',
-  'an.create': 'Подготовить сводку за 2025 год',
+  'an.create': 'Подготовить сводку',
   'an.history': 'Сохранённые годовые сводки',
-  'an.draft': 'Черновик сводки за 2025 год',
+  'an.draft': 'Черновик сводки за {{year}} год',
   'an.scope':
-    'Подготовьте данные о продаже акций и ETF за 2025 год по всем портфелям. Результаты FIFO, инвестиции вне приложения и убытки прошлых лет показаны отдельно. Суммы налогов к уплате доступны в отчётах каждого портфеля.',
+    'Подготовьте годовые данные о продаже акций и ETF по всем портфелям. Результаты FIFO, инвестиции вне приложения и убытки прошлых лет показаны отдельно. Суммы налогов к уплате доступны в отчётах каждого портфеля.',
   'an.noSummaries': 'На этой странице нет сохранённых сводок.',
   'an.sources': 'Черновики портфелей',
   'an.chooseHelp':
-    'Для каждого нужного портфеля выберите один сохранённый черновик FIFO за 2025 год. Доступны и архивные портфели.',
+    'Для каждого нужного портфеля выберите один сохранённый черновик FIFO за {{year}} год. Доступны и архивные портфели.',
   'an.choosePortfolio': 'Выберите портфель',
-  'an.noDrafts': 'На этой странице нет черновиков за 2025 год.',
+  'an.noDrafts': 'На этой странице нет черновиков за {{year}} год.',
   'an.openDrafts': 'Открыть годовые черновики портфеля в новой вкладке',
   'an.alias': 'Обозначение брокерского счёта (необязательно)',
   'an.atLimit': 'В одну сводку можно включить до 20 портфелей.',

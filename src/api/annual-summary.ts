@@ -10,11 +10,10 @@ import {
 } from './ledger-values'
 import { totals } from './holdings'
 import { pageSize, readPortfolioPage } from './portfolios'
-import { readDraft, reportError } from './reports'
+import { readDraft, reportError, year } from './reports'
 import { pageOf, validAmount } from './trading'
 
 export const annualPath = '/api/annual-summaries'
-export const summaryYear = 2025
 export const inventoryPath = (page: number) =>
   '/api/portfolios?includeArchived=true&page=' + page + '&pageSize=' + pageSize
 export async function readInventory(raw: unknown, signal: AbortSignal) {
@@ -69,13 +68,12 @@ function portfolio(v: unknown) {
 }
 function header(v: unknown) {
   const r = record(v)
-  if (
-    r.status !== 'Draft' ||
-    r.isTaxReady !== false ||
-    r.taxYear !== summaryYear
-  )
-    invalid()
-  return { id: id(r.id), createdAtUtc: text(r.createdAtUtc) }
+  if (r.status !== 'Draft' || r.isTaxReady !== false) invalid()
+  return {
+    id: id(r.id),
+    taxYear: year(r.taxYear),
+    createdAtUtc: text(r.createdAtUtc),
+  }
 }
 export const summaryPage = pageOf(header)
 function external(v: unknown): External {
@@ -93,8 +91,7 @@ function claim(v: unknown): Claim {
   if (
     typeof r.originYear !== 'number' ||
     !Number.isInteger(r.originYear) ||
-    r.originYear < 2000 ||
-    r.originYear >= summaryYear
+    r.originYear < 2000
   )
     invalid()
   return {
@@ -111,7 +108,7 @@ export function readSummary(v: unknown) {
     inputs = record(r.inputs)
   if (
     r.schemaVersion !== 'ziapp-annual-preparation-v1' ||
-    inputs.taxYear !== summaryYear ||
+    inputs.taxYear !== h.taxYear ||
     inputs.portfolioCoverageConfirmed !== true ||
     inputs.noOverlapConfirmed !== true
   )
@@ -132,7 +129,7 @@ export function readSummary(v: unknown) {
     const selected = selections.find(
       (x) => x.portfolioId === draft.portfolioId && x.reportId === draft.id,
     )
-    if (!selected || draft.taxYear !== summaryYear) invalid()
+    if (!selected || draft.taxYear !== h.taxYear) invalid()
     return {
       draft,
       hash: text(s.snapshotSha256),
@@ -160,7 +157,8 @@ export function readSummary(v: unknown) {
     (externalSubtotal === null) !== (outside === 'Unknown') ||
     (outside === 'None' && externalSubtotal !== '0') ||
     (outside === 'Provided') !== Boolean(investments.length) ||
-    (prior === 'Provided') !== Boolean(claims.length)
+    (prior === 'Provided') !== Boolean(claims.length) ||
+    claims.some((c) => c.originYear >= h.taxYear)
   )
     invalid()
   return {
@@ -244,11 +242,11 @@ function scaled(value: string) {
   const [whole, fraction = ''] = value.split('.')
   return BigInt(whole! + fraction.padEnd(12, '0'))
 }
-export function validClaim(claim: Claim) {
+export function validClaim(claim: Claim, taxYear: number) {
   return (
     Number.isInteger(claim.originYear) &&
     claim.originYear >= 2000 &&
-    claim.originYear < summaryYear &&
+    claim.originYear < taxYear &&
     validAnnualAmount(claim.amountUah) &&
     validAnnualAmount(claim.previouslyUsedUah) &&
     scaled(claim.previouslyUsedUah) <= scaled(claim.amountUah) &&

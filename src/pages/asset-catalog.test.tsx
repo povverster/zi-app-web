@@ -76,7 +76,7 @@ describe('asset list', () => {
     await userEvent.click(box('AAA'))
     // A selected asset stays selected while the search hides it.
     await userEvent.type(screen.getByLabelText('Symbol or name'), 'bbb')
-    expect(screen.queryByText('AAA · AAA Fund')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'AAA AAA Fund' })).toBeNull()
     await userEvent.click(box('BBB'))
     await userEvent.click(remove(2))
     const zone = within(screen.getByRole('region', { name: 'Danger zone' }))
@@ -138,7 +138,7 @@ describe('asset list', () => {
   it('opens an asset and adds a new one', async () => {
     start()
     expect(
-      await screen.findByRole('link', { name: 'AAA · AAA Fund' }),
+      await screen.findByRole('link', { name: 'AAA AAA Fund' }),
     ).toHaveAttribute('href', '/instruments/' + rows[0]!.id + '/splits')
     await userEvent.click(
       screen.getByRole('button', { name: 'Add catalog instrument' }),

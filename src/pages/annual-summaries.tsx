@@ -4,7 +4,6 @@ import { Link, useSearchParams, useParams } from 'react-router'
 import {
   annualPath,
   annualError,
-  summaryYear,
   readSummary,
   readAnnualStatus,
   summaryPage,
@@ -27,7 +26,7 @@ function History() {
   const path = annualPath + '?page=' + page + '&pageSize=' + pageSize
   return (
     <>
-      <h1>{t('an.title')}</h1>
+      <h1>{t('tx.annual')}</h1>
       <p className="intro-copy">{t('an.scope')}</p>
       <div className="portfolio-actions">
         <Button asChild>
@@ -60,7 +59,7 @@ function History() {
                     {data.items.map((s) => (
                       <li key={s.id}>
                         <Link to={'/annual-summaries/' + s.id}>
-                          {t('an.draft')} ·{' '}
+                          {t('an.draft', { year: s.taxYear })} ·{' '}
                           {new Date(s.createdAtUtc).toLocaleString(
                             i18n.resolvedLanguage,
                           )}
@@ -152,7 +151,7 @@ function Detail({ s }: { s: Summary }) {
       <Link className="portfolio-back" to="/annual-summaries">
         {t('an.history')}
       </Link>
-      <h1>{t('an.draft')}</h1>
+      <h1>{t('an.draft', { year: s.taxYear })}</h1>
       <p className="intro-copy">
         {new Date(s.createdAtUtc).toLocaleString(i18n.resolvedLanguage)} ·{' '}
         {s.id}
@@ -174,7 +173,7 @@ function Detail({ s }: { s: Summary }) {
         <ReportDownload
           path={annualPath + '/' + s.id}
           id={s.id}
-          year={summaryYear}
+          year={s.taxYear}
           kind="annual-preparation"
         />
       </section>

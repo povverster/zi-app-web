@@ -34,7 +34,7 @@ Open **Holdings** on a portfolio to see positions, open lots and realized FIFO m
 
 Open **Reports** on a portfolio to save a [yearly FIFO draft](docs/annual-report-ui.md). Under **Tax settings**, save the rates for that year. Open a draft and select **Calculate tax from this draft** to save amounts payable and the signed loss for declaration preparation. [Tax report guide](docs/configured-tax-ui.md)
 
-Open **Annual preparation summary** to bring selected 2025 portfolio drafts together and record omissions, outside investments and prior-year loss claims. [2025 summary guide](docs/annual-preparation-ui.md)
+Open **Annual preparation summary** to bring the selected portfolio drafts of one year together and record omissions, outside investments and prior-year loss claims. [Annual summary guide](docs/annual-preparation-ui.md)
 
 ## Start locally
 
@@ -226,6 +226,6 @@ they apply to future major releases as well.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap, the [2025 summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
+Read [AGENTS.md](AGENTS.md) for the roadmap, the [annual summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
 
 Open `/portfolios/:id/performance` for USD cash entry, daily charts and S&P 500 comparison tables in English, Ukrainian or Russian. Prices and benchmark levels are synthetic. Without observations you will see gaps. See the [performance screen guide](docs/performance-ui.md) for the example, date controls and test instructions.

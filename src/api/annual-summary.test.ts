@@ -58,6 +58,29 @@ it('keeps unknown coverage distinct from confirmed zero and refuses mismatched c
   ).toThrow()
   expect(() => readSummary({ ...base, taxYear: 2024 })).toThrow()
 })
+it('reads any year and refuses a loss that is not from an earlier one', () => {
+  const claim = {
+    originYear: 2025,
+    amountUah: '1',
+    previouslyUsedUah: '0',
+    evidenceReference: '2025 declaration',
+  }
+  const of = (taxYear: number) => ({
+    ...base,
+    taxYear,
+    inputs: {
+      ...inputs,
+      taxYear,
+      priorLossCoverage: 'Provided',
+      priorLossClaims: [claim],
+    },
+  })
+  expect(readSummary(of(2026))).toMatchObject({
+    taxYear: 2026,
+    claims: [claim],
+  })
+  expect(() => readSummary(of(2025))).toThrow()
+})
 it('preserves a declared zero and treats evidence as literal text', () => {
   const row = {
     reference: 'external',
@@ -87,11 +110,11 @@ it('validates signed decimals and compares prior losses at full precision', () =
     previouslyUsedUah: '9999999999999999.000000000002',
     evidenceReference: '2024',
   }
-  expect(validClaim(c)).toBe(false)
-  expect(validClaim({ ...c, previouslyUsedUah: c.amountUah })).toBe(true)
-  expect(validClaim({ ...c, originYear: 2025, previouslyUsedUah: '0' })).toBe(
-    false,
-  )
+  expect(validClaim(c, 2025)).toBe(false)
+  expect(validClaim({ ...c, previouslyUsedUah: c.amountUah }, 2025)).toBe(true)
+  const recent = { ...c, originYear: 2025, previouslyUsedUah: '0' }
+  expect(validClaim(recent, 2025)).toBe(false)
+  expect(validClaim(recent, 2026)).toBe(true)
 })
 it('rejects unsupported or filing-ready comparison responses', () => {
   const status = {

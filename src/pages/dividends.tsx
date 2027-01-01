@@ -148,11 +148,10 @@ function Overview({
         )}
       </p>
     )
-  // An old link can name a year that has no dividends.
+  // The current year, or the year in an old link, can be without dividends.
+  // The API lists only years that have some, the newest first.
   if (!data.payments.length)
-    return (
-      <Navigate to={'/portfolios/' + portfolio.id + '/dividends'} replace />
-    )
+    return <Navigate to={'?year=' + data.years[0]!.year} replace />
   const { total } = data
   const metrics = [
     ['dv.beforeTax', usd(total.beforeTaxUsd) + ' USD'],
@@ -170,9 +169,7 @@ function Overview({
         <select
           id="dividend-year"
           value={year}
-          onChange={({ target }) =>
-            setParams(target.value ? { year: target.value } : {})
-          }
+          onChange={({ target }) => setParams({ year: target.value || 'all' })}
         >
           <option value="">{t('dv.allYears')}</option>
           {data.years.map((row) => (
@@ -234,7 +231,12 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
   const [params] = useSearchParams()
   const [refresh, setRefresh] = useState(0)
   const asked = params.get('year') ?? ''
-  const year = /^[1-9]\d{3}$/.test(asked) ? asked : ''
+  const year =
+    asked === 'all'
+      ? ''
+      : /^[1-9]\d{3}$/.test(asked)
+        ? asked
+        : String(new Date().getUTCFullYear())
   return (
     <>
       <MissingRates

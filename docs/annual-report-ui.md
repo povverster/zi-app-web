@@ -18,4 +18,4 @@ On 2026-12-04, 79 frontend unit/component tests, 48 desktop/mobile browser cases
 
 ## Calculate tax from a draft
 
-Open **Calculate tax from this draft** and select saved rates for the same year. See the [configured tax guide](configured-tax-ui.md) for amounts payable and the [2025 annual preparation guide](annual-preparation-ui.md) for combining FIFO drafts across portfolios.
+Open **Calculate tax from this draft** and select saved rates for the same year. See the [configured tax guide](configured-tax-ui.md) for amounts payable and the [annual preparation guide](annual-preparation-ui.md) for combining FIFO drafts across portfolios.

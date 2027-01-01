@@ -183,7 +183,8 @@ for (const scenario of [
           .join(','),
       )
       await followNavigation(page, 'Annual preparation summary')
-      await link(page, 'Prepare a 2025 summary').click()
+      await link(page, 'Prepare a summary').click()
+      await page.getByLabel('Report year').selectOption('2025')
       await page.getByLabel('Choose a portfolio').selectOption({ label: name })
       await page.getByRole('radio').check()
       await page.getByLabel('Outside investment coverage').selectOption('None')
