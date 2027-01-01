@@ -4,6 +4,7 @@ import { useAuth } from '../auth/context'
 import { isStrongPassword, readAccount, type Account } from '../auth/contracts'
 import { useAccountWrite } from '../auth/use-account-write'
 import { AccountField, AccountForm } from '../components/account-form'
+import { LookForm } from '../theme/look-form'
 
 function DetailsForm({ account }: { account: Account }) {
   const { store } = useAuth()
@@ -171,6 +172,7 @@ export function MyAccountPage() {
         <p className="intro-copy">{t('acct.subtitle')}</p>
       </div>
       <DetailsForm account={account} />
+      <LookForm account={account} />
       <PasswordForm />
     </div>
   )

@@ -13,16 +13,16 @@
 .perf-metrics dt {
   font-size: 0.85rem;
   line-height: 1.55;
-  color: #4d625b;
+  color: var(--muted);
 }
 .performance .perf-note a,
 .performance .perf-warning a {
-  color: var(--color-forest);
+  color: var(--accent);
   text-decoration: underline;
 }
 .performance .perf-warning {
-  background: #fff3d9;
-  color: #744609;
+  background: var(--warning-soft);
+  color: var(--warning);
   border-radius: 9px;
   padding: 10px 14px;
   margin-block: 14px;
@@ -70,12 +70,12 @@
 .perf-swatch {
   display: inline-block;
   width: 18px;
-  border-top: 3px solid #126450;
+  border-top: 3px solid var(--series-0);
   vertical-align: middle;
   margin-right: 6px;
 }
 .perf-swatch.series-1 {
-  border-top: 3px dashed #995308;
+  border-top: 3px dashed var(--series-1);
 }
 .perf-plot {
   padding: 8px 6px 0 0;
@@ -99,7 +99,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--line);
 }
 .perf-grid span {
   width: 72px;
@@ -116,19 +116,19 @@
 .perf-cursor {
   top: 0;
   bottom: 0;
-  border-left: 1px dashed #79948b;
+  border-left: 1px dashed var(--edge);
 }
 .perf-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid white;
+  border: 2px solid var(--surface);
   transform: translate(-50%, -50%);
 }
 .perf-grid,
 .perf-axis {
   font-size: 12px;
-  color: #52635d;
+  color: var(--muted);
 }
 .perf-axis {
   display: flex;
@@ -137,7 +137,7 @@
   margin: 12px 0 0 76px;
 }
 .perf-plot input {
-  accent-color: var(--color-forest);
+  accent-color: var(--accent);
   width: calc(100% - 68px);
   margin: 6px 0 0 68px;
   min-height: 26px;
@@ -161,12 +161,12 @@
 }
 .perf-scroll :is(th, td) {
   padding: 12px 10px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--line);
   min-width: 100px;
 }
 .perf-scroll thead {
-  background: #f1f5ef;
-  color: #3c584e;
+  background: var(--soft);
+  color: var(--muted);
 }
 .perf-scroll th:first-child {
   text-align: left;
@@ -176,7 +176,7 @@
   min-width: 145px;
 }
 .perf-scroll button {
-  color: var(--color-forest);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -196,19 +196,19 @@
 .dividend-table th:first-child {
   position: sticky;
   left: 0;
-  background: white;
+  background: var(--surface);
 }
 .dividend-table thead th:first-child {
-  background: #f1f5ef;
+  background: var(--soft);
 }
 .dividend-table small {
   display: block;
   white-space: normal;
   font-weight: 400;
-  color: #4d625b;
+  color: var(--muted);
 }
 .perf-scroll tr[aria-current='true'] {
-  background: #e3f2e9;
+  background: var(--tint);
 }
 .perf-editor,
 .perf-row {
@@ -231,7 +231,7 @@
   margin: 0 0 8px;
 }
 .perf-row {
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 12px;
   margin: 18px 0;
   padding: 12px;

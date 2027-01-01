@@ -9,6 +9,7 @@ import { taxResources } from './tax-resources'
 import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
 import { accountResources } from './account-resources'
+import { lookResources } from './look-resources'
 import { dividendResources } from './dividend-resources'
 import { portfolioResources } from './portfolio-resources'
 const en = {
@@ -197,6 +198,7 @@ export const resources = {
       ...en,
       ...authResources.en,
       ...accountResources.en,
+      ...lookResources.en,
       ...portfolioResources.en,
       ...tradingResources.en,
       ...holdingsResources.en,
@@ -215,6 +217,7 @@ export const resources = {
       ...uk,
       ...authResources.uk,
       ...accountResources.uk,
+      ...lookResources.uk,
       ...portfolioResources.uk,
       ...tradingResources.uk,
       ...holdingsResources.uk,
@@ -233,6 +236,7 @@ export const resources = {
       ...ru,
       ...authResources.ru,
       ...accountResources.ru,
+      ...lookResources.ru,
       ...portfolioResources.ru,
       ...tradingResources.ru,
       ...holdingsResources.ru,

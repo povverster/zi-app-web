@@ -189,6 +189,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - Preserve decimal result strings (possibly up to 28 fractional digits), source
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
+- Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
 - GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
@@ -295,6 +296,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 [light, dark and color themes](docs/themes-ui.md) were added. The browser tests now use dark colors on the phone project. `npm run check` passed with 318 unit/component tests. 97 stub browser cases passed on development and on the built preview, and all 21 real API cases passed on development. The contrast test covers 13 themes and 36 own colors in both modes and runs once, on the desktop. It needs the matching API and its migration.
 
 On 2027-01-02 the [tax report](docs/tax-report-ui.md) got the sales by asset, and the tax report, Holdings, Dividends, the comparison with the S&P 500 and Tax settings got tabs. Holdings became a list that opens for details. `npm run check` passed with 315 unit/component tests. All 86 stub browser cases passed on development and on the built preview, and all 20 real API cases passed on development. Tests use invented figures. The tax report needs the matching API.
 

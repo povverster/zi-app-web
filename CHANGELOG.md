@@ -70,6 +70,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account. The sign-in page is light or dark like the device. Deploy the matching API first.
+
 - The [tax report](docs/tax-report-ui.md#read-the-report) and its Excel file have the sales by asset, as appendix Ф1 of the tax return needs them: sold for, bought for with fees, and profit or loss in UAH. Deploy the matching API first.
 
 - A portfolio has a [Dividends](docs/portfolio-ui.md#dividends) page with the received amounts and the withheld tax, in total, by year, by asset and for each payment.

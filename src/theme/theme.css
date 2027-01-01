@@ -1,0 +1,162 @@
+/*
+ * All colors of the app. A theme is three numbers: the hue in degrees, the strength of the color, and how light the accent is on
+ * a light page. Every color below follows from them, so texts keep the same contrast in every theme. tests/e2e/themes.spec.ts
+ * measures it.
+ */
+:root,
+[data-theme] {
+  --h: 170;
+  --c: 0.062;
+  --l: 0.375;
+}
+[data-theme='graphite'] {
+  --h: 0;
+  --c: 0;
+  --l: 0.32;
+}
+[data-theme='blue'] {
+  --h: 260;
+  --c: 0.14;
+  --l: 0.46;
+}
+[data-theme='slate'] {
+  --h: 255;
+  --c: 0.045;
+  --l: 0.43;
+}
+[data-theme='teal'] {
+  --h: 195;
+  --c: 0.08;
+  --l: 0.45;
+}
+[data-theme='sage'] {
+  --h: 140;
+  --c: 0.035;
+  --l: 0.42;
+}
+[data-theme='gold'] {
+  --h: 92;
+  --c: 0.09;
+  --l: 0.47;
+}
+[data-theme='orange'] {
+  --h: 52;
+  --c: 0.12;
+  --l: 0.5;
+}
+[data-theme='brown'] {
+  --h: 55;
+  --c: 0.05;
+  --l: 0.42;
+}
+[data-theme='red'] {
+  --h: 22;
+  --c: 0.15;
+  --l: 0.47;
+}
+[data-theme='rose'] {
+  --h: 10;
+  --c: 0.06;
+  --l: 0.47;
+}
+[data-theme='pink'] {
+  --h: 345;
+  --c: 0.15;
+  --l: 0.48;
+}
+[data-theme='purple'] {
+  --h: 300;
+  --c: 0.15;
+  --l: 0.46;
+}
+[data-theme='custom'] {
+  --h: var(--own-hue);
+  --c: 0.12;
+  --l: 0.46;
+}
+
+:root {
+  --own-hue: 220;
+  color-scheme: light dark;
+}
+:root[data-mode='Light'] {
+  color-scheme: light;
+}
+:root[data-mode='Dark'] {
+  color-scheme: dark;
+}
+
+/* Also for an element with its own theme, such as a circle in the theme picker. */
+:root,
+[data-theme] {
+  /* Backgrounds: the page, cards and fields, table headings, highlighted rows. */
+  --canvas: light-dark(
+    oklch(0.975 calc(var(--c) * 0.1) var(--h)),
+    oklch(0.215 calc(var(--c) * 0.22) var(--h))
+  );
+  --surface: light-dark(white, oklch(0.258 calc(var(--c) * 0.26) var(--h)));
+  --soft: light-dark(
+    oklch(0.962 calc(var(--c) * 0.13) var(--h)),
+    oklch(0.3 calc(var(--c) * 0.3) var(--h))
+  );
+  --tint: light-dark(
+    oklch(0.945 calc(var(--c) * 0.22) var(--h)),
+    oklch(0.325 calc(var(--c) * 0.35) var(--h))
+  );
+  /* Borders: between rows and cards, around fields. */
+  --line: light-dark(
+    oklch(0.915 calc(var(--c) * 0.2) var(--h)),
+    oklch(0.38 calc(var(--c) * 0.3) var(--h))
+  );
+  --edge: light-dark(
+    oklch(0.63 calc(var(--c) * 0.45) var(--h)),
+    oklch(0.63 calc(var(--c) * 0.35) var(--h))
+  );
+  /* Texts. */
+  --ink: light-dark(
+    oklch(0.28 calc(var(--c) * 0.45) var(--h)),
+    oklch(0.95 calc(var(--c) * 0.08) var(--h))
+  );
+  --muted: light-dark(
+    oklch(0.5 calc(var(--c) * 0.4) var(--h)),
+    oklch(0.785 calc(var(--c) * 0.22) var(--h))
+  );
+  /* Links and filled buttons, the button under the pointer, and the text on both. */
+  --accent: light-dark(
+    oklch(var(--l) var(--c) var(--h)),
+    oklch(0.83 calc(var(--c) * 0.8) var(--h))
+  );
+  --accent-strong: light-dark(
+    oklch(calc(var(--l) - 0.08) var(--c) var(--h)),
+    oklch(0.9 calc(var(--c) * 0.5) var(--h))
+  );
+  --on-accent: light-dark(white, oklch(0.22 calc(var(--c) * 0.3) var(--h)));
+}
+
+/* These have a meaning, so they are the same in every theme. */
+:root {
+  --danger: light-dark(oklch(0.5 0.18 28), oklch(0.78 0.13 25));
+  --danger-strong: light-dark(oklch(0.42 0.15 28), oklch(0.86 0.09 25));
+  --danger-soft: light-dark(oklch(0.965 0.015 20), oklch(0.31 0.06 22));
+  --warning: light-dark(oklch(0.45 0.09 65), oklch(0.86 0.1 80));
+  --warning-soft: light-dark(oklch(0.965 0.035 85), oklch(0.33 0.05 75));
+  --success: light-dark(oklch(0.4 0.08 140), oklch(0.86 0.1 145));
+  --success-soft: light-dark(oklch(0.955 0.03 135), oklch(0.32 0.045 150));
+  --focus: light-dark(oklch(0.5 0.11 68), oklch(0.84 0.14 85));
+  --series-0: light-dark(oklch(0.45 0.082 172), oklch(0.8 0.1 172));
+  --series-1: light-dark(oklch(0.515 0.12 58), oklch(0.8 0.12 65));
+}
+
+/* Names for the utility classes, such as bg-surface. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+}

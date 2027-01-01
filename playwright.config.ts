@@ -23,7 +23,11 @@ export default defineConfig({
         viewport: { width: 1440, height: 1000 },
       },
     },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+    {
+      // The accessibility checks of every page cover light colors on the desktop and dark ones here.
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 7'], colorScheme: 'dark' },
+    },
   ],
   webServer: [
     {

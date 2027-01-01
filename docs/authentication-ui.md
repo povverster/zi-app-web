@@ -52,7 +52,7 @@ workbooks were not accessed or changed.
 - **My account** opens from the signed-in name or the menu. The current password is
   asked only when the email changes, and always for a new password. A wrong one is an
   error in the form and does not end the session. This browser stays signed in; other
-  sessions end.
+  sessions end. The same page has the [light, dark and color themes](themes-ui.md).
 - **Accounts** lists everyone except the signed-in administrator. A person's page changes
   the name, email and role, resets the password, and disables, enables or deletes the account.
   Making someone an administrator needs a confirmation. Disabling and deleting need the

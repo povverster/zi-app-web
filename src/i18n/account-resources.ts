@@ -1,7 +1,7 @@
 const en = {
   'acct.title': 'My account',
   'acct.subtitle':
-    'Change your name, the email address you sign in with, or your password.',
+    'Change your name, the email address you sign in with, your colors or your password.',
   'acct.details': 'Name and email',
   'acct.save': 'Save changes',
   'acct.saving': 'Saving…',
@@ -69,7 +69,8 @@ const en = {
 type AccountTranslation = Record<keyof typeof en, string>
 const uk: AccountTranslation = {
   'acct.title': 'Мій обліковий запис',
-  'acct.subtitle': 'Змініть ім’я, електронну пошту для входу або пароль.',
+  'acct.subtitle':
+    'Змініть ім’я, електронну пошту для входу, кольори або пароль.',
   'acct.details': 'Ім’я та пошта',
   'acct.save': 'Зберегти зміни',
   'acct.saving': 'Збереження…',
@@ -137,7 +138,8 @@ const uk: AccountTranslation = {
 }
 const ru: AccountTranslation = {
   'acct.title': 'Моя учётная запись',
-  'acct.subtitle': 'Измените имя, электронную почту для входа или пароль.',
+  'acct.subtitle':
+    'Измените имя, электронную почту для входа, цвета или пароль.',
   'acct.details': 'Имя и почта',
   'acct.save': 'Сохранить изменения',
   'acct.saving': 'Сохранение…',

@@ -1,4 +1,5 @@
 import { fromApiLanguage, type ApiLanguage } from '../i18n/languages'
+import { readPersonalization, type Personalization } from '../theme/theme'
 export type AccountRole = 'User' | 'SuperAdmin'
 export type Account = {
   id: string
@@ -6,6 +7,7 @@ export type Account = {
   displayName: string
   role: AccountRole
   preferredLanguage: ApiLanguage
+  personalization: Personalization
   isActive: true
 }
 export type NewAccount = {
@@ -15,7 +17,7 @@ export type NewAccount = {
   role: AccountRole
   preferredLanguage: ApiLanguage
 }
-export type ManagedAccount = Omit<Account, 'isActive'> & {
+export type ManagedAccount = Omit<Account, 'isActive' | 'personalization'> & {
   isActive: boolean
   createdAtUtc: string
 }
@@ -65,5 +67,8 @@ export function readAccount(value: unknown): Account {
     a.isActive !== true
   )
     throw new Error('Invalid account response.')
-  return a as Account
+  return {
+    ...(a as Account),
+    personalization: readPersonalization(a.personalization),
+  }
 }
