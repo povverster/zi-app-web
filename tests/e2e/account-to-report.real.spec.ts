@@ -116,8 +116,8 @@ for (const scenario of [
         .getByRole('table', { name: 'Realized result for the report year' })
         .getByRole('row', { name: /Net realized gain or loss/ })
       await expect(result.getByRole('cell')).toHaveText([
-        scenario.usd,
-        scenario.uah,
+        scenario.usd + '.00',
+        scenario.uah + '.00',
       ])
       await fits(page)
       await button(page, 'Calculate tax from this draft').click()
@@ -160,7 +160,9 @@ for (const scenario of [
           locale === 'en' ? scenario.tax : scenario.tax.replace('.', ','),
         )
         if (scenario.tax === '0.00')
-          await expect(amount(t['tx.lossUah'])).toHaveText(scenario.uah)
+          await expect(amount(t['tx.lossUah'])).toHaveText(
+            scenario.uah + (locale === 'en' ? '.00' : ',00'),
+          )
         await fits(page)
         await checkAccessibility(page)
       }

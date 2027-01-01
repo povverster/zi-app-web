@@ -80,10 +80,12 @@ test('localized charts, keyboard selection, tables and cash form', async ({
     const slider = page.getByRole('slider')
     await expect(slider).toHaveValue('3')
     await expect(page.locator('.perf-metrics dd').first()).toHaveText(
-      lang === 'en' ? '11.1%' : '11,1%',
+      lang === 'en' ? '11.10%' : '11,10%',
     )
     await slider.press('ArrowLeft')
-    await expect(page.locator('.perf-metrics dd').first()).toHaveText('10%')
+    await expect(page.locator('.perf-metrics dd').first()).toHaveText(
+      lang === 'en' ? '10.00%' : '10,00%',
+    )
     await slider.press('End')
     for (const screen of ['chart', 'editor']) {
       if (screen === 'editor') {
@@ -192,11 +194,11 @@ test('error retry, missing benchmark, independent portfolio and empty sessions',
     'Missing index close',
   )
   await page.getByRole('button', { name: 'Portfolio return' }).click()
-  await expect(page.locator('.perf-metrics dd').first()).toHaveText('10%')
+  await expect(page.locator('.perf-metrics dd').first()).toHaveText('10.00%')
   await page
     .getByRole('button', { name: 'Daily balances and flows (USD)' })
     .click()
-  await expect(page.getByRole('table')).toContainText('1122.1')
+  await expect(page.getByRole('table')).toContainText('1,122.10')
   stage = 'empty'
   await page.reload()
   await expect(

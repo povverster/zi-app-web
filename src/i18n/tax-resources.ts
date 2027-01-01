@@ -58,7 +58,6 @@ const en = {
   'tx.ArithmeticNotRepresentable':
     'The calculated amount exceeds the supported range.',
   'tx.annual': 'Annual preparation summary',
-  'tx.annualHelp': 'Review coverage across portfolios for a tax year',
 }
 
 const uk: Record<keyof typeof en, string> = {
@@ -120,7 +119,6 @@ const uk: Record<keyof typeof en, string> = {
   'tx.ArithmeticNotRepresentable':
     'Розрахована сума перевищує допустимий діапазон.',
   'tx.annual': 'Річне зведення для декларування',
-  'tx.annualHelp': 'Перегляд охоплення портфелів за звітний рік',
 }
 
 const ru: Record<keyof typeof en, string> = {
@@ -182,6 +180,5 @@ const ru: Record<keyof typeof en, string> = {
   'tx.ArithmeticNotRepresentable':
     'Рассчитанная сумма превышает допустимый диапазон.',
   'tx.annual': 'Годовая сводка для декларирования',
-  'tx.annualHelp': 'Проверка охвата портфелей за отчётный год',
 }
 export const taxResources = { en, uk, ru }

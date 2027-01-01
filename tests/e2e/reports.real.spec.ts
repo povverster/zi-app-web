@@ -79,7 +79,7 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
     .getByRole('table', { name: 'Realized result for the report year' })
     .getByRole('row', { name: /Net realized gain or loss/ })
     .getByRole('cell')
-  await expect(result).toHaveText(['-12', '-391'])
+  await expect(result).toHaveText(['-12.00', '-391.00'])
   await page.getByText('Realized FIFO matches (1)').click()
   await expect(
     page.getByRole('table', { name: 'Result for matched units' }),
@@ -116,14 +116,14 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
   await expect(head).toBeVisible()
   await compare()
   await expect(page.getByText(/Source inputs have changed/)).toBeVisible()
-  await expect(result).toHaveText(['-12', '-391'])
+  await expect(result).toHaveText(['-12.00', '-391.00'])
   expect(await download(page, 'csv')).toEqual(originalCsv)
   expect(await download(page, 'json')).toEqual(originalJson)
   await page.getByRole('link', { name: 'Saved drafts' }).click()
   await expect(page.getByText('Archived', { exact: true })).toBeVisible()
   await save()
   await expect(head).toBeVisible()
-  await expect(result).toHaveText(['18', '839'])
+  await expect(result).toHaveText(['18.00', '839.00'])
   expect(new URL(page.url()).pathname).not.toBe(oldPath)
   await page.getByRole('link', { name: 'Saved drafts' }).click()
   await expect(page.getByRole('link', { name: /Draft for 2025/ })).toHaveCount(
@@ -134,7 +134,7 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
   await expect(
     page.getByRole('heading', { name: 'Draft for 2024' }),
   ).toBeVisible()
-  await expect(result).toHaveText(['0', '0'])
+  await expect(result).toHaveText(['0.00', '0.00'])
   await switchTo(page)
   await page.goto(oldPath)
   await expectRestricted(page)

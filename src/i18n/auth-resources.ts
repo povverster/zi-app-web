@@ -31,7 +31,6 @@ const en = {
     'Administrators do not have portfolios. Sign in with a regular user account to open this page.',
   'auth.rateLimited': 'Too many attempts. Wait before trying again.',
   'auth.signedIn': 'Signed in as',
-  'auth.account': 'Account',
   'accounts.nav': 'Accounts',
   'accounts.eyebrow': 'ADMINISTRATION',
   'accounts.title': 'Give someone access.',
@@ -68,9 +67,6 @@ const en = {
   'admin.catalogBody':
     'Add the stocks and ETFs that users can trade, and record their splits.',
   'home.sessionTitle': 'Your account is connected',
-  'home.sessionBody':
-    'Sign-in and account access are ready. Portfolio and reporting screens are the next stages; no financial data is loaded here yet.',
-  'home.sessionAction': 'Check the connection',
 }
 type AuthTranslation = Record<keyof typeof en, string>
 const uk: AuthTranslation = {
@@ -107,7 +103,6 @@ const uk: AuthTranslation = {
     'Адміністратори не мають портфелів. Щоб відкрити цю сторінку, увійдіть зі звичайним обліковим записом користувача.',
   'auth.rateLimited': 'Забагато спроб. Зачекайте перед наступною спробою.',
   'auth.signedIn': 'Ви увійшли як',
-  'auth.account': 'Обліковий запис',
   'accounts.nav': 'Облікові записи',
   'accounts.eyebrow': 'АДМІНІСТРУВАННЯ',
   'accounts.title': 'Надайте доступ.',
@@ -144,9 +139,6 @@ const uk: AuthTranslation = {
   'admin.catalogBody':
     'Додавайте акції та ETF, доступні користувачам для угод, і записуйте їхні спліти.',
   'home.sessionTitle': 'Ваш обліковий запис підключено',
-  'home.sessionBody':
-    'Вхід і доступ до облікового запису готові. Екрани портфелів і звітності — наступні етапи; фінансові дані тут ще не завантажуються.',
-  'home.sessionAction': 'Перевірити з’єднання',
 }
 const ru: AuthTranslation = {
   'auth.eyebrow': 'ЛИЧНЫЙ ДОСТУП',
@@ -183,7 +175,6 @@ const ru: AuthTranslation = {
   'auth.rateLimited':
     'Слишком много попыток. Подождите перед следующей попыткой.',
   'auth.signedIn': 'Вы вошли как',
-  'auth.account': 'Учётная запись',
   'accounts.nav': 'Учётные записи',
   'accounts.eyebrow': 'АДМИНИСТРИРОВАНИЕ',
   'accounts.title': 'Предоставьте доступ.',
@@ -220,8 +211,5 @@ const ru: AuthTranslation = {
   'admin.catalogBody':
     'Добавляйте акции и ETF, доступные пользователям для сделок, и записывайте их сплиты.',
   'home.sessionTitle': 'Ваша учётная запись подключена',
-  'home.sessionBody':
-    'Вход и доступ к учётной записи готовы. Экраны портфелей и отчётности — следующие этапы; финансовые данные здесь ещё не загружаются.',
-  'home.sessionAction': 'Проверить соединение',
 }
 export const authResources = { en, uk, ru }

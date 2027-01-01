@@ -4,12 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
-import { brokerInstant, displayDecimal } from '../api/trading'
 import { ledgerError, readHoldings, type Position } from '../api/holdings'
 import { Field } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
+import { Totals } from '../components/ledger-money'
+import { useAmounts } from '../components/amounts'
+import { useBalanceFormat } from './use-balance-format'
+import { LotTable, SaleTable, TradeLink } from './holdings-tables'
+import { ExactAmounts } from '../components/exact-amounts'
 
-import { MoneyTable, Totals } from '../components/ledger-money'
+const isHeld = (p: Position) => Number(p.quantity) !== 0
 function PositionPanel({
   position: p,
   base,
@@ -17,10 +21,10 @@ function PositionPanel({
   position: Position
   base: string
 }) {
-  const { t, i18n } = useTranslation()
-  const local = (value: string) => displayDecimal(value, i18n.resolvedLanguage)
+  const { t } = useTranslation()
+  const { quantity } = useAmounts()
+  const { moment } = useBalanceFormat()
   const splits = '/instruments/' + p.instrument.id + '/splits'
-  const trade = (id: string) => base + '/trades/' + id
   return (
     <section className="portfolio-panel ledger-position">
       <div className="ledger-heading">
@@ -30,17 +34,20 @@ function PositionPanel({
         <Link to={splits}>{t('hs.splits')}</Link>
       </div>
       <p>
-        {t('tr.quantity')} <strong>{local(p.quantity)}</strong>
+        {t('tr.quantity')} <strong>{quantity(p.quantity)}</strong>
       </p>
-      {p.splitIds.length > 0 && (
+      {p.splits.length > 0 && (
         <details>
           <summary>
-            {t('hs.appliedSplits')} ({p.splitIds.length})
+            {t('hs.appliedSplits')} ({p.splits.length})
           </summary>
           <ul>
-            {p.splitIds.map((id) => (
-              <li key={id}>
-                <Link to={splits + '/' + id}>{id}</Link>
+            {p.splits.map((s) => (
+              <li key={s.id}>
+                <Link to={splits + '/' + s.id}>
+                  {moment(s.effectiveAtOriginal ?? s.effectiveAtUtc)}
+                </Link>{' '}
+                · {quantity(s.numerator)} : {quantity(s.denominator)}
               </li>
             ))}
           </ul>
@@ -53,9 +60,8 @@ function PositionPanel({
           <ul>
             {p.rateBlockers.map((b) => (
               <li key={b.tradeId}>
-                <Link to={trade(b.tradeId)}>
-                  {t('tr.' + b.status)} · {b.tradeId}
-                </Link>
+                <TradeLink base={base} trade={b.trade} /> ·{' '}
+                {t('tr.' + b.trade.side)} · {t('tr.' + b.status)}
               </li>
             ))}
           </ul>
@@ -67,73 +73,31 @@ function PositionPanel({
             <summary>
               {t('hs.lots')} ({p.openLots.length})
             </summary>
-            {p.openLots.length === 0 && <p>{t('hs.noLots')}</p>}
-            <ul className="ledger-records">
-              {p.openLots.map((lot) => (
-                <li key={lot.purchaseTradeId}>
-                  <Link to={trade(lot.purchaseTradeId)}>
-                    {t('hs.purchase')} · {lot.purchaseTradeId}
-                  </Link>
-                  <p>
-                    {t('tr.quantity')} <strong>{local(lot.quantity)}</strong>
-                  </p>
-                  <MoneyTable
-                    caption="hs.remaining"
-                    rows={[
-                      ['hs.cost', lot.purchaseCostUsd, lot.purchaseCostUah],
-                      ['hs.buyFee', lot.purchaseFeeUsd, lot.purchaseFeeUah],
-                    ]}
-                  />
-                  <p>
-                    {t('hs.purchaseRate')} · {lot.exchangeRateId}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            {p.openLots.length === 0 ? (
+              <p>{t('hs.noLots')}</p>
+            ) : (
+              <LotTable base={base} lots={p.openLots} />
+            )}
           </details>
           <details>
             <summary>
               {t('hs.matches')} ({p.realizedMatches.length})
             </summary>
-            {p.realizedMatches.length === 0 && <p>{t('hs.noMatches')}</p>}
-            <ul className="ledger-records">
-              {p.realizedMatches.map((m) => (
-                <li key={m.purchaseTradeId + '/' + m.saleTradeId}>
-                  <Link to={trade(m.purchaseTradeId)}>
-                    {t('hs.purchase')} · {m.purchaseTradeId}
-                  </Link>
-                  <Link to={trade(m.saleTradeId)}>
-                    {t('hs.sale')} · {m.saleTradeId}
-                  </Link>
-                  <p>
-                    {t('hs.matched')} <strong>{local(m.quantity)}</strong>
-                  </p>
-                  <MoneyTable
-                    caption="hs.matchResult"
-                    rows={[
-                      ['hs.cost', m.purchaseCostUsd, m.purchaseCostUah],
-                      ['hs.proceeds', m.saleProceedsUsd, m.saleProceedsUah],
-                      ['hs.buyFee', m.purchaseFeeUsd, m.purchaseFeeUah],
-                      ['hs.sellFee', m.saleFeeUsd, m.saleFeeUah],
-                      ['hs.profit', m.profitUsd, m.profitUah],
-                    ]}
-                  />
-                  <p>
-                    {t('hs.purchaseRate')} · {m.purchaseRateId}
-                  </p>
-                  <p>
-                    {t('hs.saleRate')} · {m.saleRateId}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            {p.realizedMatches.length === 0 ? (
+              <p>{t('hs.noMatches')}</p>
+            ) : (
+              <SaleTable base={base} sales={p.realizedMatches} />
+            )}
           </details>
         </>
       )}
     </section>
   )
 }
-function Cutoff({
+const today = () => new Date().toISOString().slice(0, 10)
+const isDate = (value: string) =>
+  /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value))
+function DateFilter({
   initial,
   apply,
 }: {
@@ -142,33 +106,23 @@ function Cutoff({
 }) {
   const { t } = useTranslation()
   const [value, setValue] = useState(initial)
-  const [invalid, setInvalid] = useState(false)
   return (
     <form
       className="portfolio-panel ledger-filter"
       onSubmit={(e) => {
         e.preventDefault()
-        if (value && !brokerInstant.test(value)) {
-          setInvalid(true)
-          return
-        }
-        setInvalid(false)
         apply(value)
       }}
     >
       <Field
-        label="hs.cutoff"
+        label="hs.date"
+        type="date"
         value={value}
-        maxLength={32}
-        placeholder="2025-12-31T23:59:59+02:00"
-        aria-describedby="cutoff-help"
-        aria-invalid={invalid || undefined}
-        onChange={(e) => {
-          setValue(e.target.value)
-          setInvalid(false)
-        }}
+        max={today()}
+        aria-describedby="date-help"
+        onChange={(e) => setValue(e.target.value)}
       />
-      <p id="cutoff-help">{t('hs.cutoffHelp')}</p>
+      <p id="date-help">{t('hs.dateHelp')}</p>
       <div className="portfolio-actions">
         <Button type="submit">{t('hs.apply')}</Button>
         {(initial || value) && (
@@ -176,7 +130,6 @@ function Cutoff({
             variant="secondary"
             onClick={() => {
               setValue('')
-              setInvalid(false)
               apply('')
             }}
           >
@@ -184,21 +137,35 @@ function Cutoff({
           </Button>
         )}
       </div>
-      {invalid && <p role="alert">{t('hs.timeInvalid')}</p>}
     </form>
   )
 }
 function Holdings({ portfolio }: { portfolio: Portfolio }) {
   const { t } = useTranslation()
+  const { moment } = useBalanceFormat()
   const [params, setParams] = useSearchParams()
   const [refresh, setRefresh] = useState(0)
-  const asOf = params.get('asOf') ?? ''
+  // Older links contain a time after the date.
+  const asOf = (params.get('asOf') ?? '').slice(0, 10)
+  // The address keeps the choice for the way back from a trade.
+  const [all, setAll] = useState(params.get('assets') === 'all')
+  const view = (time: string, withSold: boolean) =>
+    setParams(
+      {
+        ...(time && { asOf: time }),
+        ...(withSold && { assets: 'all' }),
+      },
+      { replace: time === asOf },
+    )
   const base = '/portfolios/' + portfolio.id
   const path =
     '/api' +
     base +
     '/holdings' +
-    (asOf ? '?' + new URLSearchParams({ asOf }) : '')
+    // The API takes a moment that is not in the future. Today is the current view.
+    (asOf && asOf < today()
+      ? '?' + new URLSearchParams({ asOf: asOf + 'T23:59:59.999999Z' })
+      : '')
   return (
     <>
       <Link className="portfolio-back" to={base}>
@@ -206,12 +173,12 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
       </Link>
       <h1>{t('hs.holdings')}</h1>
       {portfolio.isArchived && <p>{t('pf.archived')}</p>}
-      <Cutoff
+      <DateFilter
         key={asOf}
         initial={asOf}
         apply={(value) => {
           if (value === asOf) setRefresh((n) => n + 1)
-          else setParams(value ? { asOf: value } : {})
+          else view(value, all)
         }}
       />
       {!portfolio.isArchived && (
@@ -220,8 +187,8 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
           onChange={() => setRefresh((n) => n + 1)}
         />
       )}
-      {asOf && !brokerInstant.test(asOf) ? (
-        <p role="alert">{t('hs.timeInvalid')}</p>
+      {asOf && !isDate(asOf) ? (
+        <p role="alert">{t('hs.dateInvalid')}</p>
       ) : (
         <ApiRead
           key={path + ':' + refresh}
@@ -233,6 +200,8 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
           {(data) => {
             if (data.portfolioId !== portfolio.id)
               return <p role="alert">{t('pf.missing')}</p>
+            const held = data.positions.filter(isHeld)
+            const sold = data.positions.length - held.length
             return (
               <>
                 <section className="portfolio-panel">
@@ -242,18 +211,29 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
                   ) : (
                     <p role="status">{t('hs.totalPending')}</p>
                   )}
-                  <p>
-                    {t('hs.asOf')}{' '}
-                    <time dateTime={data.asOfUtc}>{data.asOfUtc}</time>
-                  </p>
-                  <p>
-                    {t('hs.version')} · {data.calculationVersion}
-                  </p>
+                  <ExactAmounts />
+                  <p>{t('hs.asOfTime', { time: moment(data.asOfUtc) })}</p>
                 </section>
                 {!data.positions.length && (
                   <p className="portfolio-panel">{t('hs.empty')}</p>
                 )}
-                {data.positions.map((p) => (
+                {sold > 0 && (
+                  <label className="view-option">
+                    <input
+                      type="checkbox"
+                      checked={all}
+                      onChange={({ target }) => {
+                        setAll(target.checked)
+                        view(asOf, target.checked)
+                      }}
+                    />{' '}
+                    {t('hs.showSold', { count: sold })}
+                  </label>
+                )}
+                {sold > 0 && !held.length && !all && (
+                  <p className="portfolio-panel">{t('hs.allSold')}</p>
+                )}
+                {(all ? data.positions : held).map((p) => (
                   <PositionPanel
                     key={p.instrument.id}
                     position={p}

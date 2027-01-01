@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { Wallet, ArrowLeft } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { ApiRead } from '../components/api-read'
+import { moneyReader } from '../components/amounts'
 import {
   isPortfolioId,
   readPortfolio,
   type Portfolio,
   pageSize,
 } from '../api/portfolios'
-import { displayDecimal } from '../api/trading'
 import {
   readPerformance,
   performanceError,
@@ -38,10 +38,11 @@ function useFormat() {
     dateStyle: 'medium',
     timeZone: 'UTC',
   })
+  const money = moneyReader(locale)
   return {
     day: (s: string) => date.format(new Date(s)),
     num: (v: string | null | undefined, suffix = '') =>
-      v == null ? '—' : displayDecimal(v, locale) + suffix,
+      v == null ? '—' : money(v) + suffix,
   }
 }
 

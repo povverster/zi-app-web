@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Activity,
-  Database,
-  RefreshCw,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react'
+import { Activity, Database, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { checkHealth, type HealthResult } from '../api/health'
 import { Button } from '../components/ui/button'
@@ -85,20 +79,6 @@ export function ConnectionPage() {
       <p className="connection-message" role="status" aria-live="polite">
         {t(message)}
       </p>
-      <div className="info-grid">
-        {(
-          [
-            [Terminal, 'local'],
-            [ShieldCheck, 'limit'],
-          ] as const
-        ).map(([Icon, key]) => (
-          <section className="info-card" key={key}>
-            <Icon size={20} aria-hidden="true" />
-            <h2>{t('system.' + key + 'Title')}</h2>
-            <p>{t('system.' + key + 'Body')}</p>
-          </section>
-        ))}
-      </div>
     </div>
   )
 }

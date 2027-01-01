@@ -66,11 +66,11 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
   }
   await page.getByRole('button', { name: 'Save statement' }).click()
   const metrics = page.locator('.perf-metrics dd')
-  await expect(metrics).toHaveText(['11.1%', '7.1%', '4 pp'])
+  await expect(metrics).toHaveText(['11.10%', '7.10%', '4.00 pp'])
   await page.reload()
-  await expect(metrics).toHaveText(['11.1%', '7.1%', '4 pp'])
+  await expect(metrics).toHaveText(['11.10%', '7.10%', '4.00 pp'])
   await page.getByRole('button', { name: 'Value (USD)', exact: true }).click()
-  await expect(metrics).toHaveText(['1122.1', '123.1', '999'])
+  await expect(metrics).toHaveText(['1,122.10', '123.10', '999.00'])
   await statement.click()
   await expect(page.locator('.perf-row')).toHaveCount(3)
   await expect(

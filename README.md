@@ -65,8 +65,8 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 The shell runs without Docker or the API, but signing in requires the backend.
-An unavailable backend shows a session retry state. **Connection** remains public;
-its checks stay “Not checked” until requested.
+An unavailable backend shows a session retry state. The page at `/connection` works
+without signing in; its checks stay “Not checked” until requested.
 
 For real sign-in:
 
@@ -81,7 +81,8 @@ For real sign-in:
    Administrators only administer: they see **Accounts** and **Stock and ETF
    splits**, without portfolios. Use a separate user account for your own portfolios.
    There is no public registration or automated email invitation.
-5. Optionally use **Connection → Check connection** for API/database health.
+5. Optionally open `/connection` and select **Check connection** for API/database health.
+   Administrators also have it in the menu.
 
 Readiness does **not** establish that migrations are current or that login works.
 This frontend stage never applies migrations or changes investment records.

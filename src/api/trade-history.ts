@@ -1,0 +1,71 @@
+import { readTrade, validAmount, type Trade } from './trading'
+import { isPortfolioId } from './portfolios'
+
+export const tradeSorts = [
+  'Date',
+  'Symbol',
+  'Side',
+  'Quantity',
+  'Price',
+  'Amount',
+  'Fee',
+  'Rate',
+] as const
+export type TradeSort = (typeof tradeSorts)[number]
+export const pageSizes = [20, 50, 100]
+// The newest trades come first. Empty filters are not sent.
+export const firstView = {
+  page: 1,
+  pageSize: 20,
+  sort: 'Date' as TradeSort,
+  descending: true,
+  instrumentId: '',
+  side: '',
+  year: '',
+  includeSuperseded: false,
+}
+export type TradeView = typeof firstView
+export const tradeQuery = (view: TradeView) =>
+  new URLSearchParams(
+    Object.entries(view)
+      .filter(([, value]) => value !== '')
+      .map(([key, value]) => [key, String(value)]),
+  ).toString()
+
+export type TradeRow = Trade & {
+  symbol: string
+  amountUsd: string | null
+  rateToUah: string | null
+}
+export type TradeHistory = {
+  items: TradeRow[]
+  totalCount: number
+  years: number[]
+  assets: { id: string; symbol: string }[]
+}
+const amount = (value: unknown, allowZero: boolean) =>
+  value === null || (typeof value === 'string' && validAmount(value, allowZero))
+export function readTradeHistory(raw: unknown): TradeHistory {
+  const r = raw as TradeHistory | null
+  const valid =
+    r &&
+    [r.items, r.years, r.assets].every(Array.isArray) &&
+    Number.isSafeInteger(r.totalCount) &&
+    r.totalCount >= 0 &&
+    r.years.every(Number.isSafeInteger) &&
+    r.assets.every(
+      (row) =>
+        typeof row?.id === 'string' &&
+        isPortfolioId(row.id) &&
+        typeof row.symbol === 'string',
+    ) &&
+    r.items.every(
+      (row) =>
+        readTrade(row) &&
+        typeof row.symbol === 'string' &&
+        amount(row.amountUsd, true) &&
+        amount(row.rateToUah, false),
+    )
+  if (!valid) throw new Error('Invalid trade history')
+  return r
+}

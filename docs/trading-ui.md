@@ -1,6 +1,17 @@
 # Manual trading workspace
 
-Open **Portfolios → a portfolio → Trade history** to review trades. Choose **Record a trade** to search by symbol or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Import assets from broker files**](#import-assets-as-an-administrator). See the [asset import contract](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset. To correct a symbol, name, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
+Open **Portfolios → a portfolio → Trade history** to [review trades](#find-a-trade). Choose **Record a trade** to search by symbol or name, select a stock or ETF, and record a USD buy or sell. If it is missing, an administrator can add it under **Stock and ETF splits → Add catalog instrument**, or add several at once with [**Import assets from broker files**](#import-assets-as-an-administrator). See the [asset import contract](../../zi-app-api/docs/imports/asset-import.md). Each symbol is one asset. To correct a symbol, name, type or ISIN, an administrator selects the asset there and chooses **Edit asset**. The [asset rules](../../zi-app-api/docs/trading/manual-trade-entry.md#instrument-rules-and-corrections) are the same for adding, importing and editing.
+
+## Find a trade
+
+The newest trades come first. Each one takes one line: date and time as the broker recorded them, asset, type, quantity, price, amount without the fee, fee and NBU rate.
+
+- Select a column heading to sort by it. Select it again to turn the order around.
+- **Asset**, **Type** and **Year** filter the list. **Clear filters** removes them.
+- **Trades per page** shows 20, 50 or 100.
+- Select a date to open the trade. Your filters are still set when you come back. They start again when you leave the trade history.
+
+Sorting and filters cover all pages. On a phone, the columns move sideways and the date stays in view. The page is in `src/pages/trading/history.tsx` and `src/api/trade-history.ts`. See the [API parameters](../../zi-app-api/docs/trading/manual-trade-entry.md#trade-history).
 
 ## Records, corrections and rates
 
@@ -56,6 +67,6 @@ On 2026-11-30, 72 unit/component tests, 36 desktop/mobile browser cases on each 
 The [holdings guide](holdings-ui.md) covers splits and positions. The [annual preparation guide](annual-preparation-ui.md) links the reporting workflow and current stage brief.
 
 1. Start at portfolio detail and trade history. Use the existing [split and holdings API](../../zi-app-api/docs/holdings/splits-and-holdings.md) for owner-scoped positions, open FIFO lots, realized matches and an optional as-of cutoff with explicit offset. Include archived portfolios.
-2. Display the calculation version and exact decimal strings, preserve source trade and rate references, and keep incomplete totals visibly pending. The API performs the FIFO calculations.
+2. Display the calculation version and keep exact amounts [one click away](holdings-ui.md#reading-a-portfolio), preserve source trade and rate references, and keep incomplete totals visibly pending. The API performs the FIFO calculations.
 3. Show shared instrument splits, source, actor, effective time and correction history. Restrict split writes to administrators. Explain their effect across portfolios before submission.
 4. Verify split-adjusted quantities, partial sales, historical cutoffs and pending-rate blockers against the existing backend fixtures. Exercise owner isolation and role checks in the disposable browser suite. Use synthetic fixtures in Git.

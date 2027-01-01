@@ -83,7 +83,7 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
   const total = page
     .getByRole('table', { name: 'Selected portfolio subtotal' })
     .getByRole('row', { name: /Net realized gain or loss/ })
-  await expect(total.getByRole('cell')).toHaveText(['150', '6000'])
+  await expect(total.getByRole('cell')).toHaveText(['150.00', '6,000.00'])
   const compare = () =>
     page.getByRole('button', { name: 'Compare with current inputs' }).click()
   await compare()

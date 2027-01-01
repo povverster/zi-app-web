@@ -69,7 +69,7 @@ test('a Freedom24 file adds, updates and replaces the trades of one portfolio', 
   await page.getByRole('button', { name: 'Import trades: 1' }).click()
   await expect(status).toHaveText('Added: 0. Updated: 1. Deleted: 0.')
   await page.getByRole('link', { name: 'All trades' }).last().click()
-  await expect(page.locator('.trade-list li')).toHaveCount(3)
+  await expect(page.locator('.trade-table tbody tr')).toHaveCount(3)
 
   await page.getByRole('link', { name: 'Import trades from Freedom24' }).click()
   await check(first)
@@ -83,7 +83,7 @@ test('a Freedom24 file adds, updates and replaces the trades of one portfolio', 
   await expect(status).toHaveText('Added: 0. Updated: 0. Deleted: 2.')
   await page.getByRole('link', { name: 'All trades' }).last().click()
   await page.getByLabel('Include replaced and deleted trades').check()
-  await expect(page.locator('.trade-list li')).toHaveCount(1)
+  await expect(page.locator('.trade-table tbody tr')).toHaveCount(1)
   await page.getByRole('link', { name: 'Correction history' }).click()
   await expect(page.getByText('No corrections on this page.')).toBeVisible()
 })

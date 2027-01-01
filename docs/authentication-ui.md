@@ -12,7 +12,8 @@ workbooks were not accessed or changed.
   `/admin/accounts/:id` additionally require `SuperAdmin`. Portfolio, tax settings and
   annual summary routes require `User`. `/instruments` is open to both roles, and
   administrators get their own overview. `/connection` and
-  unknown-route screens remain public. The backend remains the authority:
+  unknown-route screens remain public. Only administrators see **Connection** in the menu. Its address
+  works without signing in, because nobody can sign in while the API is down. The backend remains the authority:
   hiding links or redirecting is not authorization.
 - `AuthProvider` starts the external session store in `src/auth/store.ts`.
   GET `/api/auth/me` distinguishes anonymous 401 from unavailable/invalid data.

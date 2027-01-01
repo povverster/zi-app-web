@@ -394,55 +394,6 @@
   background: var(--color-forest);
   color: #fff;
 }
-.up-next {
-  margin-top: 29px;
-}
-.future-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px;
-  color: #6a776f;
-  font-size: 13px;
-}
-.future-item small {
-  margin-left: auto;
-  font-size: 10px;
-  color: #66735d;
-  padding: 2px 5px;
-  background: #f2f4ee;
-  border-radius: 4px;
-}
-.sidebar-note {
-  background: #f5f7f1;
-  border: 1px solid #e8ecdf;
-  border-radius: 13px;
-  margin-top: auto;
-  padding: 18px;
-}
-.sidebar-note svg {
-  color: #527946;
-  margin-bottom: 12px;
-}
-.sidebar-note strong {
-  display: block;
-  font-size: 13px;
-}
-.sidebar-note p {
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--color-muted);
-  margin-top: 6px;
-}
-.sidebar-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #596e56;
-  margin: 28px 5px 0;
-  font-size: 10px;
-  letter-spacing: 2px;
-}
 .workspace {
   flex: 1;
   min-width: 0;
@@ -494,7 +445,7 @@ main {
   min-width: 0;
 }
 .page {
-  padding: 43px 46px 32px;
+  padding: 43px 46px 64px;
   max-width: 1320px;
   margin: auto;
 }
@@ -528,25 +479,14 @@ h1 {
   overflow: hidden;
 }
 .welcome-copy {
+  align-self: center;
   padding: 32px;
-}
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  background: #edf4e4;
-  color: #3c653c;
-  border-radius: 20px;
-  padding: 6px 9px;
 }
 .welcome-copy h2 {
   font-size: 23px;
   letter-spacing: -0.6px;
   line-height: 1.3;
   max-width: 370px;
-  margin-top: 17px;
   font-weight: 600;
 }
 .welcome-copy p {
@@ -656,102 +596,6 @@ h1 {
 .feature-card p + a {
   margin-top: 17px;
 }
-.roadmap {
-  margin-top: 34px;
-}
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-.section-heading h2 {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-}
-.section-heading p {
-  font-size: 12px;
-  color: var(--color-muted);
-  margin-top: 6px;
-}
-.stage-count {
-  color: var(--color-forest);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-.stage-count span {
-  color: #596e56;
-  font-size: 12px;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 26px;
-  padding: 0;
-  margin-top: 18px;
-  list-style: none;
-}
-.steps li {
-  padding: 15px 0;
-  border-top: 1px solid var(--color-line);
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.step-number {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #d8e0d1;
-  border-radius: 50%;
-  font-size: 10px;
-  color: #596e56;
-}
-.step-number.completed {
-  background: #e5eedb;
-  border-color: #e5eedb;
-  color: #426a34;
-}
-.steps h3 {
-  font-size: 12px;
-  font-weight: 600;
-  margin-top: 1px;
-}
-.steps p {
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--color-muted);
-  margin-top: 4px;
-}
-.step-label {
-  margin-left: auto;
-  font-size: 10px;
-  color: #876823;
-  white-space: nowrap;
-}
-.step-label.ready {
-  color: #4f753b;
-}
-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 46px 25px;
-  font-size: 10px;
-  color: #647261;
-}
-.preview-dot {
-  width: 5px;
-  height: 5px;
-  background: #739958;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
 .skip-link {
   position: fixed;
   left: 12px;
@@ -771,8 +615,7 @@ footer {
 .connection-controls {
   margin: 28px 0;
 }
-.health-grid,
-.info-grid {
+.health-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
@@ -819,24 +662,6 @@ footer {
   line-height: 1.7;
   color: #53664c;
   min-height: 42px;
-}
-.info-card {
-  border-top: 1px solid var(--color-line);
-  padding-top: 23px;
-}
-.info-card > svg {
-  color: #67815b;
-  margin-bottom: 12px;
-}
-.info-card h2 {
-  font-size: 14px;
-  font-weight: 600;
-}
-.info-card p {
-  font-size: 12px;
-  line-height: 1.9;
-  color: var(--color-muted);
-  margin-top: 9px;
 }
 .not-found {
   padding-top: 90px;
@@ -995,9 +820,6 @@ footer {
   .page {
     padding-inline: 28px;
   }
-  footer {
-    padding-inline: 28px;
-  }
   .welcome-copy {
     padding: 25px;
   }
@@ -1006,7 +828,6 @@ footer {
   }
 }
 @media (min-width: 761px) and (max-width: 980px) {
-  .steps,
   .feature-grid {
     grid-template-columns: 1fr;
   }
@@ -1099,10 +920,7 @@ footer {
   .account-person {
     grid-column: 1/-1;
   }
-  .nav-caption,
-  .up-next,
-  .sidebar-note,
-  .sidebar-bottom {
+  .nav-caption {
     display: none;
   }
   .topbar {
@@ -1114,7 +932,7 @@ footer {
     gap: 8px;
   }
   .page {
-    padding: 22px 16px;
+    padding: 22px 16px 56px;
   }
   h1 {
     letter-spacing: -1px;
@@ -1138,16 +956,8 @@ footer {
   .feature-card {
     padding: 22px;
   }
-  .steps {
+  .health-grid {
     grid-template-columns: 1fr;
-  }
-  .health-grid,
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
-  footer {
-    padding: 8px 20px 25px;
-    flex-wrap: wrap;
   }
 }
 .field :is(input, textarea)[aria-invalid='true'] {
@@ -1275,6 +1085,10 @@ footer {
   font-weight: 600;
   color: var(--color-forest);
 }
+.view-option {
+  display: block;
+  margin-block: 16px;
+}
 .ledger-heading,
 .ratio-fields {
   display: flex;
@@ -1326,6 +1140,86 @@ footer {
   }
   .ledger-money th:first-child {
     min-width: 6rem;
+  }
+}
+/* One line per trade. On a phone the amounts move sideways under the date. */
+.trade-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+.trade-filters .field {
+  margin-bottom: 0;
+}
+:is(.trade-table, .lot-table) .ledger-money {
+  /* Collapsed borders disappear under the sticky date. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:is(.trade-table, .lot-table) .ledger-money :is(th, td) {
+  white-space: nowrap;
+  padding-inline: 0.5rem;
+}
+.trade-table .ledger-money :is(th, td):is(:nth-child(2), :nth-child(3)) {
+  text-align: start;
+}
+.trade-table .ledger-money td:last-child {
+  white-space: normal;
+}
+.trade-table .ledger-money td:nth-child(2) {
+  font-weight: 600;
+}
+:is(.trade-table, .lot-table) .ledger-money th:first-child {
+  width: auto;
+  position: sticky;
+  left: 0;
+  background: white;
+}
+:is(.trade-table, .lot-table) .ledger-money thead th:nth-child(n) {
+  background: #f1f5ef;
+}
+.lot-table .ledger-money thead th:nth-child(n) {
+  white-space: normal;
+  overflow-wrap: normal;
+  vertical-align: bottom;
+}
+/* The two currencies of a sale belong together. */
+.sale-table tbody tr:not(:last-child) td:not([rowspan]) {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.sale-table .ledger-money :is(thead th, [rowspan]):nth-child(2) {
+  text-align: start;
+}
+/* The heading that opens the table already names it. */
+.lot-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.trade-table thead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(.trade-table, .lot-table) tbody :is(span, small) {
+  color: var(--color-muted);
+}
+:is(.trade-table, .lot-table) tbody small {
+  display: block;
+}
+@media (max-width: 650px) {
+  .trade-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trade-table tbody th span {
+    display: block;
   }
 }
 .tax-amounts th:first-child {

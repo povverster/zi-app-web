@@ -17,11 +17,19 @@ const instrument = {
   currencyCode: 'USD',
   isin: null,
 }
+const trade = {
+  id,
+  side: 'Buy',
+  executedAtUtc: '2024-12-31T12:00:00Z',
+  executedAtOriginal: null,
+  rateToUah: '40.000000000001',
+}
 const position = {
   instrument,
   quantity: '9007199254740993.000000000001',
   status: 'Complete',
-  splitIds: [],
+  splits: [],
+  trades: [trade],
   rateBlockers: [],
   openLots: [],
   realizedMatches: [],
@@ -65,6 +73,18 @@ it('preserves missing versus zero and rejects inconsistent partial results', () 
   }
   expect(readHoldings(mixed).realizedTotals).toBeNull()
   expect(readHoldings(mixed).positions[0]?.realizedTotals).toEqual(totals)
+  expect(readHoldings(mixed).positions[1]?.rateBlockers[0]?.trade).toEqual(
+    trade,
+  )
+  // A trade without a name, or with a wrong one, is not shown.
+  for (const trades of [
+    [],
+    [{ ...trade, side: 'Hold' }],
+    [{ ...trade, rateToUah: 40 }],
+  ])
+    expect(() =>
+      readHoldings({ ...mixed, positions: [{ ...pending, trades }] }),
+    ).toThrow()
   expect(() => readHoldings({ ...mixed, realizedTotals: totals })).toThrow()
   expect(() =>
     readHoldings({ ...mixed, positions: [{ ...pending, openLots: [] }] }),

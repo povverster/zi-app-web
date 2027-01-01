@@ -65,6 +65,20 @@ test('summary history, form and saved detail are accessible in English, Ukrainia
     const t = resources[lang].translation
     await page.goto('/annual-summaries')
     await page.locator('#language').selectOption(lang)
+    const heading = page.getByRole('heading', { level: 1 })
+    const intro = page.getByText(t['an.scope'])
+    const create = page.getByRole('link', { name: t['an.create'] })
+    await expect(create).toBeVisible()
+    // The title, its text and the button must not touch each other.
+    for (const [above, below] of [
+      [heading, intro],
+      [intro, create],
+    ] as const) {
+      const top = (await above.boundingBox())!
+      expect(
+        (await below.boundingBox())!.y - top.y - top.height,
+      ).toBeGreaterThanOrEqual(12)
+    }
     for (const view of ['history', 'form', 'detail']) {
       if (view === 'form') {
         await page.getByRole('link', { name: t['an.create'] }).click()

@@ -40,11 +40,7 @@ describe('app foundation', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         resources[language.code].translation['home.title'],
       )
-      expect(
-        screen.getByText(
-          resources[language.code].translation['common.preview'],
-        ),
-      ).toBeVisible()
+      expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
       expect(fetcher).not.toHaveBeenCalled()
     },
   )

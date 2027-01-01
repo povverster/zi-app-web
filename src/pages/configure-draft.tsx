@@ -8,8 +8,9 @@ import {
   taxError,
   type Settings,
 } from '../api/configured-tax'
-import { displayDecimal, type Page } from '../api/trading'
+import { type Page } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { useAmounts } from '../components/amounts'
 import { Button } from '../components/ui/button'
 import { RatesList } from './tax-settings'
 import { settingsPath } from '../api/configured-tax'
@@ -25,6 +26,7 @@ function ChooseRevision({
   draft: Draft
   onPage: (n: number) => void
 }) {
+  const { money } = useAmounts()
   const { t, i18n } = useTranslation(),
     navigate = useNavigate(),
     write = useTradePost(taxError)
@@ -53,8 +55,7 @@ function ChooseRevision({
   return (
     <>
       <p>
-        {t('tx.sourceNet')} ·{' '}
-        {displayDecimal(draft.totals.profitUah, i18n.resolvedLanguage)} UAH
+        {t('tx.sourceNet')} · {money(draft.totals.profitUah)} UAH
       </p>
       {data.items.length === 0 ? (
         <p>{t('tx.noSettings', { year: draft.taxYear })}</p>

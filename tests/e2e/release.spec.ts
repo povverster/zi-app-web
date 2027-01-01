@@ -124,6 +124,11 @@ test('long decimal results scroll within the named table region and keep keyboar
   const figures = region
     .getByRole('row', { name: /Net realized gain or loss/ })
     .getByRole('cell')
+  await expect(figures).toHaveText([
+    '-9,007,199,254,740,993.00',
+    '-1,234,567,890,123,456.00',
+  ])
+  await page.getByLabel('Show exact amounts without rounding').check()
   await expect(figures).toHaveText([usd, uah])
   await expect(figures.first()).toHaveCSS('white-space', 'nowrap')
   await checkLayout(page)
@@ -132,6 +137,10 @@ test('long decimal results scroll within the named table region and keep keyboar
   await expect
     .poll(() => region.evaluate((el) => el.scrollLeft))
     .toBeGreaterThan(0)
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByLabel('Show exact amounts without rounding'),
+  ).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Download CSV' })).toBeFocused()
   await page.setViewportSize({ width: 1440, height: 900 })

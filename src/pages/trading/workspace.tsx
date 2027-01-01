@@ -10,112 +10,18 @@ import {
 } from '../../api/portfolios'
 import {
   correctionPage,
-  tradeHistory,
   displayDecimal,
   readInstrument,
   readTrade,
   type Trade,
 } from '../../api/trading'
+import { firstView } from '../../api/trade-history'
 import { TradeRead, Pager } from './controls'
 import { ExchangeRate } from './rate'
-import { MissingRates } from './missing-rates'
 import { TradeEditor } from './editor'
+import { History } from './history'
 import { TradeImport } from './trade-import'
 
-function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
-  const { t, i18n } = useTranslation()
-  const [page, setPage] = useState(1)
-  const [all, setAll] = useState(false)
-  const [refresh, setRefresh] = useState(0)
-  const path =
-    '/api' +
-    base +
-    '?' +
-    new URLSearchParams({
-      page: String(page),
-      pageSize: '20',
-      includeSuperseded: String(all),
-    })
-  return (
-    <>
-      <h1>{t('nav.trades')}</h1>
-      <div className="portfolio-actions">
-        <Button asChild variant="secondary">
-          <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
-            {t('hs.holdings')}
-          </Link>
-        </Button>
-        {!portfolio.isArchived && (
-          <>
-            <Button asChild>
-              <Link to={base + '/import'}>{t('ti.title')}</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link to={base + '/new'}>{t('tr.new')}</Link>
-            </Button>
-          </>
-        )}
-        <Button variant="secondary" asChild>
-          <Link to={base + '/audit'}>{t('tr.audit')}</Link>
-        </Button>
-      </div>
-      {!portfolio.isArchived && (
-        <MissingRates
-          portfolioId={portfolio.id}
-          onChange={() => setRefresh((n) => n + 1)}
-        />
-      )}
-      <div className="portfolio-panel">
-        <label>
-          <input
-            type="checkbox"
-            checked={all}
-            onChange={(e) => {
-              setAll(e.target.checked)
-              setPage(1)
-            }}
-          />{' '}
-          {t('tr.include')}
-        </label>
-        <TradeRead key={refresh} path={path} parse={tradeHistory}>
-          {(result) => (
-            <>
-              {!result.items.length && <p>{t('tr.empty')}</p>}
-              <ul className="trade-list">
-                {result.items.map((row) => (
-                  <li key={row.id}>
-                    <Link to={base + '/' + row.id}>
-                      <strong>
-                        {t('tr.' + row.side)} ·{' '}
-                        {displayDecimal(row.quantity, i18n.resolvedLanguage)} ×{' '}
-                        {displayDecimal(
-                          row.unitPriceUsd,
-                          i18n.resolvedLanguage,
-                        )}{' '}
-                        USD
-                      </strong>
-                      <span>{row.executedAtOriginal ?? row.executedAtUtc}</span>
-                    </Link>
-                    <span>{row.instrument.symbol}</span>
-                    <span>
-                      {t('tr.' + row.rateStatus)}
-                      {row.isSuperseded && ' · ' + t('tr.notUsed')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <Pager
-                page={page}
-                totalCount={result.totalCount}
-                onPage={setPage}
-              />
-            </>
-          )}
-        </TradeRead>
-      </div>
-    </>
-  )
-}
 function Audit({ base }: { base: string }) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
@@ -282,6 +188,8 @@ function RecordView({
 function Workspace({ portfolio }: { portfolio: Portfolio }) {
   const { t } = useTranslation()
   const base = '/portfolios/' + portfolio.id + '/trades'
+  // Kept here, so the filters are still set after a trade was opened.
+  const [view, setView] = useState(firstView)
   const back = (
     <Link className="portfolio-back" to={base}>
       {t('tr.back')}
@@ -294,7 +202,17 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
       </Link>
       {portfolio.isArchived && <p>{t('tr.archived')}</p>}
       <Routes>
-        <Route index element={<List base={base} portfolio={portfolio} />} />
+        <Route
+          index
+          element={
+            <History
+              base={base}
+              portfolio={portfolio}
+              view={view}
+              onView={setView}
+            />
+          }
+        />
         <Route
           path="new"
           element={

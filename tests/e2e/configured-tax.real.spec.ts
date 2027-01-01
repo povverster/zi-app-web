@@ -89,12 +89,14 @@ test('year-specific settings preserve signed losses and immutable tax amounts fo
       .getByRole('rowheader', { name, exact: true })
       .locator('..')
       .getByRole('cell')
-  await expect(amount('Loss for declaration preparation')).toHaveText('-10000')
+  await expect(amount('Loss for declaration preparation')).toHaveText(
+    '-10,000.00',
+  )
   await expect(amount('Total tax payable')).toHaveText('0.00')
   const oldGain = await configure(page, gain.path, original)
-  await expect(amount('Investment income tax')).toHaveText('1800.00')
+  await expect(amount('Investment income tax')).toHaveText('1,800.00')
   await expect(amount('Military levy')).toHaveText('500.00')
-  await expect(amount('Total tax payable')).toHaveText('2300.00')
+  await expect(amount('Total tax payable')).toHaveText('2,300.00')
   const json = await exportBytes(page, 'json'),
     csv = await exportBytes(page, 'csv')
   expect(JSON.parse(json.toString()).settings.id).toBe(original)
@@ -111,13 +113,13 @@ test('year-specific settings preserve signed losses and immutable tax amounts fo
   await page.getByRole('button', { name: 'Check source and rates' }).click()
   await expect(page.getByText(/earlier rate revision/)).toBeVisible()
   await expect(page.getByText(/inputs match the saved source/)).toBeVisible()
-  await expect(amount('Total tax payable')).toHaveText('2300.00')
+  await expect(amount('Total tax payable')).toHaveText('2,300.00')
   expect(await exportBytes(page, 'json')).toEqual(json)
   expect(await exportBytes(page, 'csv')).toEqual(csv)
   await configure(page, gain.path, revised)
-  await expect(amount('Total tax payable')).toHaveText('1100.00')
+  await expect(amount('Total tax payable')).toHaveText('1,100.00')
   await configure(page, gain.path, original)
-  await expect(amount('Total tax payable')).toHaveText('2300.00')
+  await expect(amount('Total tax payable')).toHaveText('2,300.00')
   await page.getByRole('link', { name: 'Saved tax reports' }).click()
   await expect(
     page.getByRole('link', { name: /Tax report for 2025/ }),

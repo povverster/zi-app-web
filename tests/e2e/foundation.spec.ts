@@ -52,6 +52,18 @@ test('deep links reload; explicit checks use the real Vite proxy to the isolated
   await page.goto('/connection')
   await page.reload()
   await expect(page.getByText('Not checked', { exact: true })).toHaveCount(2)
+  const api = (await page
+    .getByRole('region', { name: 'Application API' })
+    .boundingBox())!
+  const database = (await page
+    .getByRole('region', { name: 'Database readiness' })
+    .boundingBox())!
+  // Side by side on desktop, one below the other on a phone, always apart.
+  expect(
+    testInfo.project.name.includes('mobile')
+      ? database.y - api.y - api.height
+      : database.x - api.x - api.width,
+  ).toBeGreaterThanOrEqual(12)
   await page.getByRole('button', { name: 'Check connection' }).click()
   await expect(page.getByRole('status')).toContainText('Both checks passed')
   expect(
@@ -106,7 +118,7 @@ test('keyboard skip link, route focus and unknown routes work', async ({
   await expect(page.getByRole('main')).toBeFocused()
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()
-  await page.getByRole('link', { name: 'Connection', exact: true }).click()
+  await page.getByRole('link', { name: 'My account', exact: true }).click()
   await expect(page.getByRole('main')).toBeFocused()
   await page.goto('/not-built')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -114,6 +126,22 @@ test('keyboard skip link, route focus and unknown routes work', async ({
   )
   await page.getByRole('link', { name: 'Back to overview' }).click()
   await expect(page).toHaveURL('/')
+})
+
+test('a page opens at its top, also from the middle of another page', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  const top = () => page.evaluate(() => window.scrollY)
+  for (const name of ['My account', 'Overview', 'My account']) {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    if (await menu.isVisible()) await menu.click()
+    await page.getByRole('link', { name, exact: true }).click()
+    await expect(page).toHaveTitle(name + ' · ZiApp')
+    await expect(page.getByRole('main')).toBeFocused()
+    expect(await top(), name).toBe(0)
+  }
 })
 
 test('proxy preserves HttpOnly cookie flags, request headers and decimal strings', async ({
