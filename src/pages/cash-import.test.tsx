@@ -279,7 +279,7 @@ describe('cash import', () => {
     start({}, base)
     await userEvent.click(
       await screen.findByRole('link', {
-        name: 'Import deposits and dividends from Freedom24',
+        name: 'Import deposits and dividends',
       }),
     )
     expect(await screen.findByLabelText('Cash flow file (.xlsx)')).toBeVisible()

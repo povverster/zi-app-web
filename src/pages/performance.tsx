@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Wallet, ArrowLeft } from 'lucide-react'
 import { Button } from '../components/ui/button'
@@ -357,7 +357,8 @@ function Dashboard({ points }: { points: Point[] }) {
 function Workspace({ portfolio }: { portfolio: Portfolio }) {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const [editor, setEditor] = useState(false)
+  const { hash } = useLocation()
+  const [editor, setEditor] = useState(hash === '#cash')
   const [refresh, setRefresh] = useState(0)
   const [invalid, setInvalid] = useState(false)
   const today = new Date().toISOString().slice(0, 10)
@@ -373,7 +374,7 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
         {portfolio.name}
       </Link>
       <div className="portfolio-toolbar">
-        <h1>{t('perf.title')}</h1>
+        <h1>{t(editor ? 'perf.statement' : 'perf.title')}</h1>
         <Button onClick={() => setEditor(!editor)} aria-expanded={editor}>
           <Wallet size={17} />
           {t(editor ? 'perf.close' : 'perf.statement')}
@@ -429,8 +430,7 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
           {invalid && <p role="alert">{t('perf.rangeError')}</p>}
           <p className="perf-warning">{t('perf.synthetic')}</p>
           <p className="perf-note">
-            {t('bl.fromPerformance')}{' '}
-            <Link to={base + '/balances'}>{t('bl.title')}</Link>
+            {t('bl.fromPerformance')} <Link to={base}>{t('bl.add')}</Link>
           </p>
           <ApiRead
             key={path + ':' + refresh}

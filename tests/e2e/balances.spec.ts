@@ -83,21 +83,30 @@ test('the comparison fits every language and screen and stays accessible', async
     data = empty
     await page.goto(base)
     await page.locator('#language').selectOption(language)
-    await page.getByRole('link', { name: t['bl.title'] }).click()
+    await expect(page.getByRole('heading', { name: t['bl.add'] })).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: t['bl.title'], exact: true }),
-    ).toBeVisible()
-    await expect(page).toHaveTitle(t['bl.title'] + ' · ZiApp')
+      page.getByRole('heading', { name: t['bl.yourResult'] }),
+    ).toHaveCount(0)
     await verify(language + '-empty')
 
-    await page.getByLabel(t['bl.date']).fill('2024-12-01')
+    await page.getByLabel(t['bl.date'], { exact: true }).fill('2024-12-01')
     await page.getByLabel(t['bl.balanceUsd']).fill('146456')
     await page.getByLabel(t['bl.level']).fill('6150')
     await page.getByRole('button', { name: t['bl.save'] }).click()
     await expect(page.getByText(t['bl.saved'])).toBeVisible()
-    await expect(page.getByText(t['bl.details'])).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: t['bl.yourResult'] }),
+    ).toBeVisible()
     await page.getByLabel(t['bl.level']).fill('615')
-    await verify(language + '-result')
+    await verify(language + '-portfolio')
+
+    await page.getByRole('link', { name: t['bl.all'] }).click()
+    await expect(
+      page.getByRole('heading', { name: t['bl.title'], exact: true }),
+    ).toBeVisible()
+    await expect(page).toHaveTitle(t['bl.title'] + ' · ZiApp')
+    await expect(page.getByText(t['bl.details'])).toBeVisible()
+    await verify(language + '-details')
 
     await page.getByRole('button', { name: t['pf.next'] }).click()
     const list = page.locator('.perf-scroll')

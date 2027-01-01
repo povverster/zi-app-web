@@ -138,7 +138,7 @@ test('the cash import fits every language and screen and stays accessible', asyn
     const t = resources[language].translation
     await page.goto(base)
     await page.locator('#language').selectOption(language)
-    await page.getByRole('link', { name: t['ci.title'] }).click()
+    await page.getByRole('link', { name: t['pf.importCash'] }).click()
     await expect(
       page.getByRole('heading', { name: t['ci.title'] }),
     ).toBeVisible()

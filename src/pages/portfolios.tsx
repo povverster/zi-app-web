@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
@@ -14,6 +14,7 @@ import {
   readPortfolioPage,
   type Portfolio,
 } from '../api/portfolios'
+import { BalanceCard } from './balance-card'
 
 function AllPortfolios() {
   const { t } = useTranslation()
@@ -266,7 +267,7 @@ export function PortfolioDetailPage() {
   const { id = '' } = useParams()
   const path = portfoliosPath + '/' + id
   return (
-    <section className="page portfolio-page">
+    <section className="page portfolio-page performance">
       <AllPortfolios />
       {isPortfolioId(id) ? (
         <PortfolioRead
@@ -284,42 +285,57 @@ export function PortfolioDetailPage() {
   )
 }
 
-const views = [
-  ['/holdings', 'hs.holdings'],
-  ['/performance', 'perf.title'],
-  ['/balances', 'bl.title'],
-  ['/trades', 'nav.trades'],
-  ['/tax-reports', 'rp.title'],
-  ['/configured-tax-reports', 'tx.title'],
+const links = [
+  ['/holdings', 'hs.holdings', 'pf.holdingsHelp'],
+  ['/trades', 'nav.trades', 'pf.tradesHelp'],
+  ['/tax-reports', 'pf.reports', 'pf.reportsHelp'],
 ] as const
 
-function ButtonGroup({
-  title,
-  help,
-  children,
-}: {
-  title: string
-  help?: string
-  children: ReactNode
-}) {
-  const id = useId()
+function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {
+  const { t } = useTranslation()
+  const base = '/portfolios/' + portfolio.id
   return (
-    <section className="portfolio-group" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
-      <div className="portfolio-actions">{children}</div>
-      {help && <p>{help}</p>}
-    </section>
+    <>
+      <BalanceCard portfolio={portfolio} />
+      <ul className="portfolio-panel portfolio-links">
+        {links.map(([page, label, help]) => (
+          <li key={page}>
+            <div>
+              <Link to={base + page}>{t(label)}</Link>
+              <p>{t(help)}</p>
+            </div>
+            <ArrowRight size={18} aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+      {!portfolio.isArchived && (
+        <section className="portfolio-panel" aria-labelledby="broker-files">
+          <h2 id="broker-files">{t('pf.update')}</h2>
+          <p>{t('pf.updateHelp')}</p>
+          <div className="portfolio-actions">
+            <Button variant="secondary" asChild>
+              <Link to={base + '/trades/import'}>{t('pf.importTrades')}</Link>
+            </Button>
+            <Button variant="secondary" asChild>
+              <Link to={base + '/cash/import'}>{t('pf.importCash')}</Link>
+            </Button>
+          </div>
+          <p className="perf-note">
+            <Link to={base + '/performance#cash'}>{t('pf.cash')}</Link>
+          </p>
+        </section>
+      )}
+    </>
   )
 }
 
 function PortfolioEditor({ initial }: { initial: Portfolio }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [portfolio, setPortfolio] = useState(initial)
   const [mode, setMode] = useState<'view' | 'rename' | 'confirm'>('view')
   const [saved, setSaved] = useState(false)
   const write = usePortfolioWrite()
   const path = portfoliosPath + '/' + portfolio.id
-  const base = '/portfolios/' + portfolio.id
   const action = portfolio.isArchived ? 'pf.restore' : 'pf.archive'
   function edit(next: typeof mode) {
     setMode(next)
@@ -336,109 +352,68 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
   return (
     <>
       <h1>{portfolio.name}</h1>
-      <div className="portfolio-panel">
-        <dl className="portfolio-metadata">
-          <div>
-            <dt>{t('pf.status')}</dt>
-            <dd>{t(portfolio.isArchived ? 'pf.archived' : 'pf.active')}</dd>
+      {portfolio.isArchived && <p>{t('pf.archived')}</p>}
+      {saved && <p role="status">{t('pf.saved')}</p>}
+      {mode === 'view' ? (
+        <>
+          <PortfolioHome portfolio={portfolio} />
+          <div className="portfolio-actions portfolio-settings">
+            <Button variant="secondary" onClick={() => edit('rename')}>
+              {t('pf.rename')}
+            </Button>
+            <Button variant="secondary" onClick={() => edit('confirm')}>
+              {t(action)}
+            </Button>
           </div>
-          <div>
-            <dt>{t('pf.currency')}</dt>
-            <dd>{portfolio.baseCurrencyCode}</dd>
-          </div>
-          <div>
-            <dt>{t('pf.created')}</dt>
-            <dd>
-              <time dateTime={portfolio.createdAtUtc}>
-                {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                  dateStyle: 'medium',
-                }).format(new Date(portfolio.createdAtUtc))}
-              </time>
-            </dd>
-          </div>
-        </dl>
-        {saved && <p role="status">{t('pf.saved')}</p>}
-        {mode === 'view' && (
-          <>
-            <ButtonGroup title={t('pf.view')}>
-              {views.map(([page, label]) => (
-                <Button key={page} variant="secondary" asChild>
-                  <Link to={base + page}>{t(label)}</Link>
+        </>
+      ) : (
+        <div className="portfolio-panel">
+          {mode === 'rename' && (
+            <NameForm
+              initial={portfolio.name}
+              busy={write.busy}
+              action="pf.save"
+              onCancel={() => edit('view')}
+              onSave={(name) => void write.submit('PUT', path, { name }, done)}
+            />
+          )}
+          {mode === 'confirm' && (
+            <section className="portfolio-confirm">
+              <h2>{t(action)}</h2>
+              <p>
+                {t(
+                  portfolio.isArchived
+                    ? 'pf.confirmRestore'
+                    : 'pf.confirmArchive',
+                )}
+              </p>
+              <div className="portfolio-actions">
+                <Button
+                  disabled={write.busy}
+                  onClick={() =>
+                    void write.submit(
+                      'POST',
+                      path + (portfolio.isArchived ? '/restore' : '/archive'),
+                      undefined,
+                      done,
+                    )
+                  }
+                >
+                  {t(write.busy ? 'pf.busy' : 'pf.confirm')}
                 </Button>
-              ))}
-            </ButtonGroup>
-            {!portfolio.isArchived && (
-              <ButtonGroup title={t('pf.addTrades')} help={t('ti.unknown')}>
-                <Button asChild>
-                  <Link to={base + '/trades/import'}>{t('ti.title')}</Link>
+                <Button
+                  variant="secondary"
+                  disabled={write.busy}
+                  onClick={() => edit('view')}
+                >
+                  {t('pf.cancel')}
                 </Button>
-                <Button variant="secondary" asChild>
-                  <Link to={base + '/trades/new'}>{t('tr.new')}</Link>
-                </Button>
-              </ButtonGroup>
-            )}
-            {!portfolio.isArchived && (
-              <ButtonGroup title={t('pf.addCash')} help={t('pf.addCashHelp')}>
-                <Button variant="secondary" asChild>
-                  <Link to={base + '/cash/import'}>{t('ci.title')}</Link>
-                </Button>
-              </ButtonGroup>
-            )}
-            <ButtonGroup title={t('pf.manage')}>
-              <Button variant="secondary" onClick={() => edit('rename')}>
-                {t('pf.rename')}
-              </Button>
-              <Button variant="secondary" onClick={() => edit('confirm')}>
-                {t(action)}
-              </Button>
-            </ButtonGroup>
-          </>
-        )}
-        {mode === 'rename' && (
-          <NameForm
-            initial={portfolio.name}
-            busy={write.busy}
-            action="pf.save"
-            onCancel={() => edit('view')}
-            onSave={(name) => void write.submit('PUT', path, { name }, done)}
-          />
-        )}
-        {mode === 'confirm' && (
-          <section className="portfolio-confirm">
-            <h2>{t(action)}</h2>
-            <p>
-              {t(
-                portfolio.isArchived
-                  ? 'pf.confirmRestore'
-                  : 'pf.confirmArchive',
-              )}
-            </p>
-            <div className="portfolio-actions">
-              <Button
-                disabled={write.busy}
-                onClick={() =>
-                  void write.submit(
-                    'POST',
-                    path + (portfolio.isArchived ? '/restore' : '/archive'),
-                    undefined,
-                    done,
-                  )
-                }
-              >
-                {t(write.busy ? 'pf.busy' : 'pf.confirm')}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={write.busy}
-                onClick={() => edit('view')}
-              >
-                {t('pf.cancel')}
-              </Button>
-            </div>
-          </section>
-        )}
-        {write.error && <p role="alert">{t(write.error)}</p>}
-      </div>
+              </div>
+            </section>
+          )}
+          {write.error && <p role="alert">{t(write.error)}</p>}
+        </div>
+      )}
     </>
   )
 }

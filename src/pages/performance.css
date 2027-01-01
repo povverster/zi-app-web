@@ -15,7 +15,8 @@
   line-height: 1.55;
   color: #4d625b;
 }
-.performance .perf-note a {
+.performance .perf-note a,
+.performance .perf-warning a {
   color: var(--color-forest);
   text-decoration: underline;
 }
@@ -34,6 +35,10 @@
   align-items: end;
   flex-wrap: wrap;
   min-width: 0;
+}
+.balance-form .field {
+  flex: 1 1 11rem;
+  margin: 4px 0;
 }
 .perf-dates {
   margin: 20px 0;

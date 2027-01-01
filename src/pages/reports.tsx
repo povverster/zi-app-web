@@ -112,6 +112,13 @@ function History({ portfolio, base }: { portfolio: Portfolio; base: string }) {
   return (
     <>
       <h1>{t('rp.title')}</h1>
+      <div className="portfolio-actions">
+        <Button variant="secondary" asChild>
+          <Link to={'/portfolios/' + portfolio.id + '/configured-tax-reports'}>
+            {t('tx.title')}
+          </Link>
+        </Button>
+      </div>
       <section className="portfolio-panel ledger-filter">
         <ReportYear year={year} onChange={(y) => select(y, all, 1)} />
         <p>{t('rp.scope')}</p>

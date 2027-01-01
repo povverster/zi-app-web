@@ -140,7 +140,9 @@ They import deposits and dividends at `/portfolios/:id/cash/import`. Read the
 [cash import contract](../zi-app-api/docs/imports/cash-import.md). `CashMovements` shows imported movements there and
 in the cash editor. The editor sends `brokerOperationIds` back unchanged and never lets the user edit such a movement.
 
-They compare their balance with the S&P 500 at `/portfolios/:id/balances`. Read the
+They record their balance on the portfolio page and compare it with the S&P 500 there and at
+`/portfolios/:id/balances`. `/portfolios/:id/balances/import` is temporary: when the owner asks to remove it, follow
+the comment at the top of `src/pages/balance-import.tsx`. Read the
 [balance record contract](../zi-app-api/docs/portfolios/balance-records.md). The API calculates every figure.
 
 Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.

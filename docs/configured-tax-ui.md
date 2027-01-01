@@ -3,7 +3,7 @@
 ## Generate a report
 
 1. Open **Tax settings**, select the report year and enter your investment income, military levy and dividend percentages. A new year starts with empty fields. Saving adds a dated revision for your account. An explicit zero is valid.
-2. Open **Portfolios → your portfolio → Annual portfolio reports**. Select the year and save or open the FIFO draft you want to use. You can also use an archived portfolio.
+2. Open **Portfolios → your portfolio → Reports**. Select the year and save or open the FIFO draft you want to use. You can also use an archived portfolio.
 3. Choose **Calculate tax from this draft**, select a saved rate revision for the same year, review the rates and source result, then choose **Save tax report**. If rates are missing, follow **Manage rates** and return to the source draft.
 4. Open **Tax reports** on the portfolio to revisit a saved report, download its CSV or JSON, or choose **Check source and rates**. This compares the ledger inputs and the latest rate revision separately. Save a new draft to pick up ledger corrections and a new tax report to apply another revision.
 

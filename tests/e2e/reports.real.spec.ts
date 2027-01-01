@@ -52,7 +52,7 @@ test('saved annual reports keep signed figures and export bytes after a sale cor
     sell = await post(page, base + '/trades', sale)
   expect([buy.status, sell.status]).toEqual([201, 201])
   await page.goto(base)
-  await page.getByRole('link', { name: 'Annual portfolio reports' }).click()
+  await page.getByRole('link', { name: 'Reports', exact: true }).click()
   const selectYear = () => page.getByLabel('Report year').selectOption('2025')
   const save = () =>
     page.getByRole('button', { name: 'Save a new draft' }).click()

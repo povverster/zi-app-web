@@ -43,9 +43,7 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   async function check(...rows: Parameters<typeof cashRows>) {
     await page.goto(base)
     await page
-      .getByRole('link', {
-        name: 'Import deposits and dividends from Freedom24',
-      })
+      .getByRole('link', { name: 'Import deposits and dividends' })
       .click()
     await page
       .getByLabel('Cash flow file (.xlsx)')
@@ -122,8 +120,10 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   await expect(status).toHaveText('Added: 1. Updated: 0. Deleted: 0.')
 
   // A movement entered by hand keeps the imported ones, and a replacement deletes it.
-  await page.getByRole('link', { name: 'Performance', exact: true }).click()
-  await page.getByRole('button', { name: 'Cash statement' }).click()
+  await page.getByRole('link', { name: 'Back to the portfolio' }).click()
+  await page
+    .getByRole('link', { name: 'See or correct deposits and dividends' })
+    .click()
   await page.getByText('Imported from Freedom24: 4').click()
   await expect(page.getByText(symbol + ' · Tax refund · 3 USD')).toBeVisible()
   await page.getByRole('button', { name: 'Add movement' }).click()
