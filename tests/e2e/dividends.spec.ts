@@ -1,0 +1,110 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { testAccount } from '../../src/test/accounts'
+import { resources } from '../../src/i18n/resources'
+
+const portfolio = {
+  id: '00000000-0000-4000-8000-000000000012',
+  name: 'Invented portfolio with a rather long name',
+  baseCurrencyCode: 'USD',
+  isArchived: false,
+  createdAtUtc: '2025-01-01T00:00:00Z',
+}
+const base = '/portfolios/' + portfolio.id
+// Invented figures with amounts that are longer than usual.
+const money = { receivedUsd: '123456.78', withheldUsd: '18518.5' }
+const filled = {
+  knownFrom: '2023-02-01',
+  knownThrough: '2025-12-20',
+  total: money,
+  years: [2025, 2024, 2023].map((year) => ({ year, ...money })),
+  assets: [
+    {
+      symbol: 'LONGNAME',
+      name: 'Invented International Dividend Growth Equity Fund UCITS',
+      ...money,
+    },
+    { symbol: 'AB', name: 'Invented Company', ...money },
+    { symbol: null, name: null, ...money },
+  ],
+  payments: Array.from({ length: 24 }, (_, i) => ({
+    date: `${2025 - Math.floor(i / 12)}-${String(12 - (i % 12)).padStart(2, '0')}-20`,
+    symbol: i % 3 ? 'LONGNAME' : 'AB',
+    receivedUsd: ['12.34', '-1234.56', '0.45'][i % 3]!,
+    withheldUsd: ['1.85', '-185.18', '-0.45'][i % 3]!,
+  })),
+}
+const empty = {
+  knownFrom: null,
+  knownThrough: null,
+  total: { receivedUsd: '0', withheldUsd: '0' },
+  years: [],
+  assets: [],
+  payments: [],
+}
+
+test('dividends fit every language and screen and stay accessible', async ({
+  page,
+}, info) => {
+  test.slow()
+  if (info.project.name.includes('mobile'))
+    await page.setViewportSize({ width: 320, height: 800 })
+  let data: unknown = empty
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
+  await page.route('**/api' + base, (r) => r.fulfill({ json: portfolio }))
+  await page.route('**/api' + base + '/dividends', (r) =>
+    r.fulfill({ json: data }),
+  )
+  async function verify(name: string) {
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
+    await page.screenshot({
+      path: info.outputPath(name + '.png'),
+      fullPage: true,
+    })
+  }
+  for (const language of ['en', 'uk', 'ru'] as const) {
+    const t = resources[language].translation
+    data = empty
+    await page.goto(base + '/dividends')
+    await page.locator('#language').selectOption(language)
+    await expect(page.getByText(t['dv.none'])).toBeVisible()
+    await verify(language + '-empty')
+
+    data = filled
+    await page.reload()
+    await expect(page.getByRole('heading', { name: t['dv.all'] })).toBeVisible()
+    await expect(page).toHaveTitle(t['dv.title'] + ' · ZiApp')
+    await verify(language + '-dividends')
+    if (info.project.name.includes('mobile')) {
+      // No sideways scrolling on a phone of common size.
+      await page.setViewportSize({ width: 360, height: 800 })
+      expect(
+        await page
+          .locator('.dividend-table')
+          .evaluateAll((tables) =>
+            tables.map((table) => table.scrollWidth - table.clientWidth),
+          ),
+      ).toEqual([0, 0, 0])
+      await page.screenshot({
+        path: info.outputPath(language + '-360.png'),
+        fullPage: true,
+      })
+      await page.setViewportSize({ width: 320, height: 800 })
+    }
+    await page.getByRole('button', { name: t['pf.next'] }).click()
+    await expect(
+      page.locator('.dividend-table').last().getByRole('row'),
+    ).toHaveCount(5)
+  }
+})

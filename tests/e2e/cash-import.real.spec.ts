@@ -119,8 +119,26 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   await page.getByRole('button', { name: 'Import operations: 1' }).click()
   await expect(status).toHaveText('Added: 1. Updated: 0. Deleted: 0.')
 
-  // A movement entered by hand keeps the imported ones, and a replacement deletes it.
+  // 20 less a tax of 3, which was paid back 39 days later.
   await page.getByRole('link', { name: 'Back to the portfolio' }).click()
+  await page.getByRole('link', { name: 'Dividends', exact: true }).click()
+  await expect(page.locator('.perf-metrics dd')).toHaveText([
+    '20.00 USD',
+    '0.00 USD',
+  ])
+  await expect(
+    page.getByRole('region', { name: 'By asset' }).getByRole('row').last(),
+  ).toHaveText(symbol + 'Invented asset20.000.00')
+  await expect(
+    page.getByRole('region', { name: 'Payments: 2' }).getByRole('row'),
+  ).toHaveText([
+    /^Date/,
+    new RegExp(symbol + ' · Tax refund3\\.00-3\\.00$'),
+    new RegExp(symbol + '17\\.003\\.00$'),
+  ])
+  await page.getByRole('link', { name: 'Cash acceptance' }).click()
+
+  // A movement entered by hand keeps the imported ones, and a replacement deletes it.
   await page
     .getByRole('link', { name: 'See or correct deposits and dividends' })
     .click()

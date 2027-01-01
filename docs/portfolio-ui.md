@@ -5,21 +5,36 @@ current account's portfolios in API order. It starts with active portfolios and
 uses pages of 20. The archive filter and page are in the URL, so reload and
 browser history preserve the view.
 
-| Route                      | Actions                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `/portfolios`              | Browse portfolios, include archived records, move between pages                                                     |
-| `/portfolios/new`          | Create a USD portfolio and open its saved details                                                                   |
-| `/portfolios/:id`          | Your result and the balance form, links to holdings, trades and reports, broker imports, rename, archive or restore |
-| `/portfolios/:id/balances` | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500              |
+| Route                       | Actions                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/portfolios`               | Browse portfolios, include archived records, move between pages                                        |
+| `/portfolios/new`           | Create a USD portfolio and open its saved details                                                      |
+| `/portfolios/:id`           | Your result and the balance form, links to the other pages, broker imports, rename, archive or restore |
+| `/portfolios/:id/balances`  | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
+| `/portfolios/:id/dividends` | See [dividends](#dividends) by year, by asset and one by one                                           |
 
 The portfolio page has four parts, from top to bottom:
 
 1. **Your result** compares the last recorded balance with the same money in the S&P 500. It appears after the first record.
 2. **Record your balance** is the form for a new record. It holds the page's only green button.
-3. **Holdings**, **Trade history** and **Reports**. Reports opens the annual reports, which link to the tax reports.
+3. **Holdings**, **Trade history**, **Reports** and **Dividends**. Reports opens the annual reports, which link to the tax reports.
 4. **Update from Freedom24** has both imports and a link to the cash statement.
 
 The Performance page stays at `/portfolios/:id/performance` but has no link here until real market prices exist.
+
+## Dividends
+
+Open **Portfolios → a portfolio → Dividends**. The page shows what the account received and the tax withheld from it:
+
+1. **All dividends** has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
+2. **By year** and **By asset** split the same amounts.
+3. **Payments** lists every dividend, the newest first. A cancelled dividend is negative, and a tax refund is marked.
+
+The page only shows dividends. To correct one, select **See or correct deposits and dividends** on the portfolio page. It is not a tax report.
+
+The page is in `src/pages/dividends.tsx`. The API calculates every total. See the [dividend contract](../../zi-app-api/docs/portfolios/dividends.md).
+
+## Archive and rename
 
 Archive and restore require confirmation. Archiving retains records, and archived
 portfolios still reserve their names. The API permits renaming an archived portfolio.

@@ -131,6 +131,7 @@ describe('authentication screens', () => {
     '/portfolios/' + testAccount.id + '/trades',
     '/portfolios/' + testAccount.id + '/performance',
     '/portfolios/' + testAccount.id + '/holdings',
+    '/portfolios/' + testAccount.id + '/dividends',
     '/portfolios/' + testAccount.id + '/tax-reports',
     '/portfolios/' + testAccount.id + '/configured-tax-reports',
     '/tax-settings',
