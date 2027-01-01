@@ -36,7 +36,7 @@ test('portfolio lifecycle persists across reloads and administrators cannot use 
   await page.getByRole('button', { name: 'Archive portfolio' }).click()
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.getByText('Archived', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'All portfolios' }).click()
+  await page.getByRole('link', { name: 'All portfolios', exact: true }).click()
   await expect(
     page.getByText('You have no active portfolios.', { exact: false }),
   ).toBeVisible()
@@ -57,7 +57,7 @@ test('portfolio lifecycle persists across reloads and administrators cannot use 
   await page.reload()
   await expect(archive).toBeVisible()
   await expect(page.getByText('Archived', { exact: true })).toHaveCount(0)
-  await page.getByRole('link', { name: 'All portfolios' }).click()
+  await page.getByRole('link', { name: 'All portfolios', exact: true }).click()
   await expect(page.getByRole('link', { name: /Long term/ })).toBeVisible()
 
   // Switch to the administrator in the same browser. Administration accounts

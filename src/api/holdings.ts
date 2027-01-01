@@ -27,7 +27,7 @@ function openLot(v: unknown) {
     ...amounts(r, costs),
   }
 }
-export function match(v: unknown) {
+function match(v: unknown) {
   const r = record(v)
   return {
     purchaseTradeId: id(r.purchaseTradeId),
@@ -46,7 +46,7 @@ export function match(v: unknown) {
     ] as const),
   }
 }
-export function totals(v: unknown) {
+function totals(v: unknown) {
   return amounts(record(v), [
     'grossDifferenceUsd',
     'grossDifferenceUah',
@@ -56,7 +56,7 @@ export function totals(v: unknown) {
     'profitUah',
   ] as const)
 }
-export function blocker(v: unknown) {
+function blocker(v: unknown) {
   const r = record(v)
   if (r.status !== 'Pending' && r.status !== 'LinkedUnverified') invalid()
   return { tradeId: id(r.tradeId), status: r.status }

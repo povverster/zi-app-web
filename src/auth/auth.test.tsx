@@ -151,10 +151,9 @@ describe('authentication screens', () => {
     '/portfolios/' + testAccount.id + '/performance',
     '/portfolios/' + testAccount.id + '/holdings',
     '/portfolios/' + testAccount.id + '/dividends',
-    '/portfolios/' + testAccount.id + '/tax-reports',
-    '/portfolios/' + testAccount.id + '/configured-tax-reports',
+    '/portfolios/' + testAccount.id + '/tax-report',
     '/tax-settings',
-    '/annual-summaries',
+    '/tax-report',
   ])('refuses %s for an administrator', async (path) => {
     const fetcher = vi.fn(async () => Response.json(testAdmin))
     vi.stubGlobal('fetch', fetcher)

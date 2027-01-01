@@ -32,9 +32,7 @@ Open **Trade history** on a portfolio to record a buy or sell, correct a trade, 
 
 Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in navigation for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
 
-Open **Reports** on a portfolio to save a [yearly FIFO draft](docs/annual-report-ui.md). Under **Tax settings**, save the rates for that year. Open a draft and select **Calculate tax from this draft** to save amounts payable and the signed loss for declaration preparation. [Tax report guide](docs/configured-tax-ui.md)
-
-Open **Annual preparation summary** to bring the selected portfolio drafts of one year together and record omissions, outside investments and prior-year loss claims. [Annual summary guide](docs/annual-preparation-ui.md)
+Open **Tax report** on a portfolio, or **Tax report for all portfolios** in the menu, to see the sales, dividends and tax of a year, a quarter or your own dates and to download them as an Excel file. Enter the rates of each year under **Tax settings**. [Tax report guide](docs/tax-report-ui.md)
 
 ## Start locally
 
@@ -178,7 +176,7 @@ CSRF, wrong credentials, inactive/locked accounts, regular-user denial, administ
 provisioning, duplicate email, language mapping, simulated cookie expiry and
 cross-tab sign-out. Test credentials are generated at runtime; no saved auth state
 or real-auth network traces are retained. See [test isolation and cleanup](docs/authentication-ui.md).
-This opt-in suite is separate from remote CI. It also covers a desktop gain and a mobile loss from account creation to saved FIFO, configured tax and annual preparation reports. Run `npm run check` first, then set `PLAYWRIGHT_PREVIEW=1` for a second pass against the built frontend. See [release checks](docs/release-checks.md) for commands, expected results and manual review.
+This opt-in suite is separate from remote CI. It also covers a desktop gain and a mobile loss from account creation to the tax report and its Excel file. Run `npm run check` first, then set `PLAYWRIGHT_PREVIEW=1` for a second pass against the built frontend. See [release checks](docs/release-checks.md) for commands, expected results and manual review.
 
 ## Structure and dependencies
 
@@ -226,6 +224,6 @@ they apply to future major releases as well.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap, the [annual summary guide](docs/annual-preparation-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
+Read [AGENTS.md](AGENTS.md) for the roadmap, the [tax report guide](docs/tax-report-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
 
 Open `/portfolios/:id/performance` for USD cash entry, daily charts and S&P 500 comparison tables in English, Ukrainian or Russian. Prices and benchmark levels are synthetic. Without observations you will see gaps. See the [performance screen guide](docs/performance-ui.md) for the example, date controls and test instructions.

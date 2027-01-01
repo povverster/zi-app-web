@@ -10,7 +10,7 @@ workbooks were not accessed or changed.
 - `/login` is public; `/` restores a session before showing overview.
   `/account` is for both roles. `/admin/accounts`, `/admin/accounts/new` and
   `/admin/accounts/:id` additionally require `SuperAdmin`. Portfolio, tax settings and
-  annual summary routes require `User`. `/instruments` is open to both roles, and
+  tax report routes require `User`. `/instruments` is open to both roles, and
   administrators get their own overview. `/connection` and
   unknown-route screens remain public. Only administrators see **Connection** in the menu. Its address
   works without signing in, because nobody can sign in while the API is down. The backend remains the authority:
@@ -127,7 +127,7 @@ and actual controllers remain authoritative for this application.
 ## Portfolio UI brief at authentication handoff
 
 Completed 2026-11-29. Read the [portfolio UI handoff](portfolio-ui.md) for
-implementation. The [annual preparation guide](annual-preparation-ui.md) covers the current reporting workflow and next stage.
+implementation. The [tax report guide](tax-report-ui.md) covers the reporting pages.
 
 1. Read all three AGENTS files and inspect Git status; preserve uncommitted work.
    Read the full [portfolio API contract](../../zi-app-api/docs/portfolios/portfolio-management.md)

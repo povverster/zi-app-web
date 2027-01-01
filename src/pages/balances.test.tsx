@@ -321,7 +321,7 @@ describe('balance records', () => {
     expect([
       links('Holdings'),
       links('Trade history'),
-      links('Reports'),
+      links('Tax report'),
       links('Import trades'),
       links('Import deposits and dividends'),
       links('See or correct deposits and dividends'),
@@ -329,7 +329,7 @@ describe('balance records', () => {
       [
         '/holdings',
         '/trades',
-        '/tax-reports',
+        '/tax-report',
         '/trades/import',
         '/cash/import',
         '/performance#cash',

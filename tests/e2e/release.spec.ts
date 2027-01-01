@@ -3,7 +3,15 @@ import { expect, test, type Page } from '@playwright/test'
 import { resources } from '../../src/i18n/resources'
 import { languages } from '../../src/i18n/languages'
 import { testAccount } from '../../src/test/accounts'
-import { base, draft, pid, portfolio, rid } from './report-fixture'
+import { complete, report } from '../../src/test/tax-report'
+
+const portfolio = {
+  id: '00000000-0000-4000-8000-000000000001',
+  name: 'Saved portfolio',
+  baseCurrencyCode: 'USD',
+  isArchived: false,
+  createdAtUtc: '2025-01-01T14:00:00Z',
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/auth/me', (route) =>
@@ -61,7 +69,7 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
     await menu.focus()
     await page.keyboard.press('Space')
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
-    await expect(nav.getByRole('link', { name: t['tx.annual'] })).toBeVisible()
+    await expect(nav.getByRole('link', { name: t['rp.all'] })).toBeVisible()
     await page.keyboard.press('Tab')
     await expect(
       nav.getByRole('link', { name: t['nav.overview'] }),
@@ -80,7 +88,7 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
     await expect(
-      nav.getByRole('link', { name: t['nav.portfolios'] }),
+      nav.getByRole('link', { name: t['nav.portfolios'], exact: true }),
     ).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
@@ -100,36 +108,41 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
 test('long decimal results scroll within the named table region and keep keyboard focus on the page', async ({
   page,
 }) => {
-  const usd = '-9007199254740993.000000000001'
+  const loss = '-9007199254740993.000000000001'
   const uah = '-1234567890123456.000000000001'
-  await page.route('**/api/portfolios/' + pid, (r) =>
-    r.fulfill({ json: portfolio }),
-  )
-  await page.route('**/api' + base + '/' + rid, (r) =>
+  const year = report.years[0]!
+  await page.route('**/api/tax-report?*', (r) =>
     r.fulfill({
-      json: {
-        ...draft,
-        totals: { ...draft.totals, profitUsd: usd, profitUah: uah },
-      },
+      json: complete({
+        ...report,
+        years: [
+          {
+            ...year,
+            sales: { ...year.sales, incomeUah: uah },
+            earlierLossUah: loss,
+          },
+        ],
+      }),
     }),
   )
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto(base + '/' + rid)
-  const name = 'Realized result for the report year'
+  await page.goto('/tax-report')
+  await page.getByRole('button', { name: 'Generate tax report' }).click()
+  const name = 'Tax for 2025'
   const region = page.getByRole('region', { name })
   await expect(region).toHaveAttribute('tabindex', '0')
   await expect(region).toHaveAccessibleDescription(
     resources.en.translation['common.scrollTable'],
   )
-  const figures = region
-    .getByRole('row', { name: /Net realized gain or loss/ })
-    .getByRole('cell')
-  await expect(figures).toHaveText([
-    '-9,007,199,254,740,993.00',
+  const figures = region.getByRole('row', { name: /Sales/ }).getByRole('cell')
+  const shown = () =>
+    figures.evaluateAll((cells) => cells.slice(0, 2).map((c) => c.textContent))
+  expect(await shown()).toEqual([
     '-1,234,567,890,123,456.00',
+    '-9,007,199,254,740,993.00',
   ])
   await page.getByLabel('Show exact amounts without rounding').check()
-  await expect(figures).toHaveText([usd, uah])
+  expect(await shown()).toEqual([uah, loss])
   await expect(figures.first()).toHaveCSS('white-space', 'nowrap')
   await checkLayout(page)
   await region.focus()
@@ -139,10 +152,13 @@ test('long decimal results scroll within the named table region and keep keyboar
     .toBeGreaterThan(0)
   await page.keyboard.press('Tab')
   await expect(
-    page.getByLabel('Show exact amounts without rounding'),
+    page.getByRole('link', { name: 'National Bank of Ukraine open data' }),
   ).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeFocused()
+  const exact = page.getByLabel('Show exact amounts without rounding')
+  await expect(exact).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(exact).not.toBeChecked()
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.getByRole('table', { name })).toBeVisible()
   await expect(region).toHaveCount(0)

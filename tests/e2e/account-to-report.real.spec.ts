@@ -2,11 +2,18 @@ import AxeBuilder from '@axe-core/playwright'
 import { resources } from '../../src/i18n/resources'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { signIn, createAccount, followNavigation } from '../real-api/accounts'
-import { switchTo } from '../real-api/portfolio-fixture'
+import { readWorkbook } from '../../src/test/read-workbook'
+import {
+  signIn,
+  createAccount,
+  expectRestricted,
+  followNavigation,
+} from '../real-api/accounts'
+import { cashRows, tradeRows } from '../real-api/broker-workbook'
+import { post, switchTo } from '../real-api/portfolio-fixture'
 
-// Only the disposable harness supplies reference data (catalog instrument and two rates).
-// All account, ledger and report writes here go through the visible UI.
+// Only the disposable harness supplies reference data (catalog instrument and three rates).
+// All account, trade, dividend and tax rate writes of the first tests go through the visible UI.
 function link(page: Page, name: string) {
   return page.getByRole('link', { name, exact: true })
 }
@@ -44,42 +51,110 @@ async function trade(page: Page, side: 'Buy' | 'Sell', price: string) {
   await fits(page)
   await button(page, 'Save trade').click()
   await expect(page.getByText('Rate pending', { exact: true })).toBeVisible()
-  await button(page, 'Resolve rate for broker date').click()
-  await expect(page.getByText('Rate resolved', { exact: true })).toBeFocused()
-  await expect(
-    page.getByText(buy ? /1 USD = 40(\.0+)? UAH/ : /1 USD = 41(\.0+)? UAH/),
-  ).toBeVisible()
+  // The sale gets its rate later, on the report page.
+  if (buy) {
+    await button(page, 'Resolve rate for broker date').click()
+    await expect(page.getByText('Rate resolved', { exact: true })).toBeFocused()
+    await expect(page.getByText(/1 USD = 40(\.0+)? UAH/)).toBeVisible()
+  }
   await fits(page)
 }
-async function download(page: Page, format: 'JSON' | 'CSV') {
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
-    button(page, 'Download ' + format).click(),
-  ])
-  expect(file.suggestedFilename()).toContain('2025-')
-  return readFile(await file.path(), 'utf8')
+const workbook = (name: string, buffer: Buffer) => ({
+  name,
+  mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  buffer,
+})
+// 10 USD before tax on 2025-07-02, when the rate is 42.
+async function importDividend(page: Page) {
+  const comment =
+    'security (Synthetic comparison (ZPERF.US)), record date 2025-07-01. Per security 5 USD.'
+  await link(page, 'Import deposits and dividends').click()
+  await page.getByLabel('Cash flow file (.xlsx)').setInputFiles(
+    workbook(
+      'cash_flow.xlsx',
+      cashRows(
+        { number: 1, direction: 'Card payment', amount: 500, day: -185 },
+        {
+          number: 2,
+          direction: 'Dividends',
+          amount: 10,
+          day: 1,
+          comment: 'Dividends on ' + comment,
+        },
+        {
+          number: 3,
+          direction: 'Taxes',
+          amount: -1.5,
+          day: 1,
+          comment: 'Corporate action tax on ' + comment,
+        },
+      ),
+    ),
+  )
+  await page
+    .getByLabel('Trades file (.xlsx)')
+    .setInputFiles(
+      workbook('Trades.xlsx', tradeRows({ number: 90, ticker: 'ZPERF.US' })),
+    )
+  await button(page, 'Check files').click()
+  await button(page, 'Import operations: 2').click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Added: 2.' }),
+  ).toBeVisible()
 }
+async function saveRates(
+  page: Page,
+  income: string,
+  levy: string,
+  dividend: string,
+) {
+  const field = (name: string) => page.getByLabel(name, { exact: true })
+  await field('Investment income tax (%)').fill(income)
+  await field('Military levy (%)').fill(levy)
+  await field('Dividend income tax (%)').fill(dividend)
+  await button(page, 'Save rates for this year').click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Rates saved for 2025.' }),
+  ).toBeFocused()
+}
+const generate = (page: Page) => button(page, 'Generate tax report').click()
+/** The report opens with last year, which changes with the calendar. */
+async function generate2025(page: Page) {
+  // Tax settings has a year too, so wait for the right page.
+  await expect(button(page, 'Generate tax report')).toBeVisible()
+  await page.getByLabel('Report year').selectOption('2025')
+  await generate(page)
+}
+const metrics = (page: Page) => page.locator('.perf-metrics dd')
+const cells = (page: Page, table: string, row: string) =>
+  page
+    .getByRole('table', { name: table })
+    .getByRole('row', { name: new RegExp('^' + row) })
+    .getByRole('cell')
 
 for (const scenario of [
   {
     name: 'desktop gain',
     width: 1440,
     price: '120',
-    usd: '18',
-    uah: '839',
-    income: '151.02',
-    levy: '41.95',
-    tax: '192.97',
+    usd: 18,
+    uah: 839,
+    sales: ['839.00', '839.00', '151.0218%', '41.955%', '192.97'],
+    total: 251.77,
+    firstQuarter: '192.97',
+    // 839 and 420 at 10% and 8%, and 1% of both.
+    otherRates: '130.09',
   },
   {
     name: 'narrow mobile loss',
     width: 320,
     price: '90',
-    usd: '-12',
-    uah: '-391',
-    income: '0.00',
-    levy: '0.00',
-    tax: '0.00',
+    usd: -12,
+    uah: -391,
+    sales: ['-391.00', '0.00', '0.0018%', '0.005%', '0.00'],
+    total: 58.8,
+    firstQuarter: '0.00',
+    otherRates: '37.80',
   },
 ]) {
   test.describe(scenario.name, () => {
@@ -88,7 +163,7 @@ for (const scenario of [
       isMobile: scenario.width === 320,
       hasTouch: scenario.width === 320,
     })
-    test('admin provisions an investor who records trades, resolves rates and exports saved 2025 reports', async ({
+    test('an investor records trades and a dividend and generates the 2025 tax report', async ({
       page,
     }) => {
       test.slow()
@@ -109,101 +184,207 @@ for (const scenario of [
       await link(page, 'All trades').click()
       await trade(page, 'Sell', scenario.price)
       await link(page, name).click()
-      await link(page, 'Reports').click()
-      await page.getByLabel('Report year').selectOption('2025')
-      await button(page, 'Save a new draft').click()
-      const result = page
-        .getByRole('table', { name: 'Realized result for the report year' })
-        .getByRole('row', { name: /Net realized gain or loss/ })
-      await expect(result.getByRole('cell')).toHaveText([
-        scenario.usd + '.00',
-        scenario.uah + '.00',
-      ])
+      await importDividend(page)
+      await link(page, 'Back to the portfolio').click()
+      await link(page, 'Tax report').click()
+
+      // First the missing NBU rate, then the missing tax rates.
+      await generate2025(page)
+      await expect(
+        page.getByText('Without a rate: trades 1, dividends 0.'),
+      ).toBeVisible()
       await fits(page)
-      await button(page, 'Calculate tax from this draft').click()
-      await expect(
-        page.getByRole('heading', { name: 'Tax reports', exact: true }),
-      ).toBeFocused()
-      await link(page, 'Manage rates for 2025').click()
-      await page
-        .getByLabel('Investment income tax (%)', { exact: true })
-        .fill('18')
-      await page.getByLabel('Military levy (%)', { exact: true }).fill('5')
-      await page
-        .getByLabel('Dividend income tax (%)', { exact: true })
-        .fill('9')
-      await button(page, 'Save rates for this year').click()
-      await expect(
-        page.getByRole('status').filter({ hasText: 'Rates saved for 2025.' }),
-      ).toBeFocused()
-      await link(page, 'Open source portfolio draft').click()
-      await button(page, 'Calculate tax from this draft').click()
-      await page.getByLabel('Rate revision for 2025').selectOption({ index: 1 })
-      await button(page, 'Save tax report').click()
-      const total = page
-        .getByRole('row', { name: /Total tax payable/ })
-        .getByRole('cell')
-      await expect(total).toHaveText(scenario.tax)
-      await page.reload()
-      await expect(total).toHaveText(scenario.tax)
+      await button(page, 'Get NBU rates for all trades').click()
+      await link(page, 'Enter tax rates for 2025').click()
+      await saveRates(page, '18', '5', '9')
+      await page.goBack()
+      await generate2025(page)
+
+      const money = (value: number) => value.toFixed(2) + ' UAH'
+      await expect(metrics(page)).toHaveText([
+        money(scenario.uah),
+        money(420),
+        money(scenario.total),
+      ])
+      await expect(cells(page, 'Tax for 2025', 'Sales')).toHaveText(
+        scenario.sales,
+      )
+      await expect(cells(page, 'Tax for 2025', 'Dividends')).toHaveText([
+        '420.00',
+        '420.00',
+        '37.809%',
+        '21.005%',
+        '58.80',
+      ])
+      await expect(page.getByText(/reduces the profit from sales/)).toHaveCount(
+        scenario.uah < 0 ? 1 : 0,
+      )
       await fits(page)
       for (const locale of ['uk', 'ru', 'en'] as const) {
         await page.locator('#language').selectOption(locale)
         const t = resources[locale].translation
-        const table = page.getByRole('table', { name: t['tx.totals'] })
-        const amount = (key: string) =>
-          table
-            .getByRole('rowheader', { name: key, exact: true })
-            .locator('..')
-            .getByRole('cell')
-        await expect(amount(t['tx.totalTaxUah'])).toHaveText(
-          locale === 'en' ? scenario.tax : scenario.tax.replace('.', ','),
+        await expect(
+          page.getByRole('heading', {
+            name: t['rp.forYear'].replace('{{year}}', '2025'),
+          }),
+        ).toBeVisible()
+        await expect(metrics(page).last()).toHaveText(
+          locale === 'en'
+            ? money(scenario.total)
+            : money(scenario.total).replace('.', ','),
         )
-        if (scenario.tax === '0.00')
-          await expect(amount(t['tx.lossUah'])).toHaveText(
-            scenario.uah + (locale === 'en' ? '.00' : ',00'),
-          )
         await fits(page)
         await checkAccessibility(page)
       }
-      const report = JSON.parse(await download(page, 'JSON'))
-      expect(report.amounts).toMatchObject({
-        netProfitUah: scenario.uah,
-        investmentTaxUah: scenario.income,
-        militaryTaxUah: scenario.levy,
-        totalTaxUah: scenario.tax,
-      })
-      if (scenario.tax === '0.00')
-        expect(report.amounts.lossUah).toBe(scenario.uah)
-      const csv = await download(page, 'CSV')
-      expect(csv).toContain('"InvestmentTaxUah","MilitaryTaxUah","TotalTaxUah"')
-      expect(csv).toContain(
-        [scenario.income, scenario.levy, scenario.tax]
-          .map((value) => '"' + value + '"')
-          .join(','),
-      )
-      await followNavigation(page, 'Annual preparation summary')
-      await link(page, 'Prepare a summary').click()
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        button(page, 'Download Excel file').click(),
+      ])
+      expect(file.suggestedFilename()).toBe('Tax report 2025 ' + name + '.xlsx')
+      const sheets = readWorkbook(await readFile(await file.path()))
+      const totalRow = (sheet: string) => Object.values(sheets[sheet]!.at(-1)!)
+      expect(
+        sheets['Summary']!.find((row) => row.A === 'Total tax to pay')!.J,
+      ).toBe(scenario.total)
+      expect(totalRow('Sales').slice(-2)).toEqual([scenario.usd, scenario.uah])
+      expect(totalRow('Dividends')).toEqual(['Total', 10, 420, 1.5])
+
+      // The sale was in January and the dividend in July.
+      const period = page.getByRole('combobox', { name: 'Period', exact: true })
+      await period.selectOption('quarter')
       await page.getByLabel('Report year').selectOption('2025')
-      await page.getByLabel('Choose a portfolio').selectOption({ label: name })
-      await page.getByRole('radio').check()
-      await page.getByLabel('Outside investment coverage').selectOption('None')
-      await page.getByLabel('Prior-loss coverage').selectOption('None')
-      await page.getByLabel(/I reviewed the selected portfolios/).check()
-      await page.getByLabel(/I checked the selected drafts/).check()
+      await page
+        .getByRole('combobox', { name: 'Quarter', exact: true })
+        .selectOption('1')
+      await generate(page)
+      await expect(metrics(page)).toHaveText([
+        money(scenario.uah),
+        '0.00 UAH',
+        scenario.firstQuarter + ' UAH',
+      ])
+      await expect(page.getByText(/is an estimate/)).toBeVisible()
+      await period.selectOption('dates')
+      await page.getByLabel('First day').fill('2025-01-04')
+      await page.getByLabel('Last day').fill('2025-07-02')
+      await generate(page)
+      await expect(metrics(page)).toHaveText([
+        '0.00 UAH',
+        '420.00 UAH',
+        '58.80 UAH',
+      ])
       await fits(page)
-      await button(page, 'Save preparation draft').click()
+
+      // All portfolios, also archived ones. Nothing is saved, so new rates apply at once.
+      await followNavigation(page, 'Tax settings')
+      await page.getByLabel('Report year').selectOption('2025')
+      await expect(page.getByLabel('Investment income tax (%)')).toHaveValue(
+        '18',
+      )
+      await saveRates(page, '10', '1', '8')
+      await followNavigation(page, 'Tax report for all portfolios')
+      await generate2025(page)
+      await expect(metrics(page).last()).toHaveText(
+        scenario.otherRates + ' UAH',
+      )
       await expect(
-        page.getByRole('heading', { name: '2025 preparation draft' }),
+        page.getByRole('heading', { name: name + ' · Sales: 1' }),
       ).toBeVisible()
       await fits(page)
-      await checkAccessibility(page)
-      const summary = JSON.parse(await download(page, 'JSON'))
-      expect(summary.selectedReportsSubtotal.profitUah).toBe(scenario.uah)
-      expect(summary.inputs.reports).toHaveLength(1)
-      expect(summary.inputs.reports[0].reportId).toBe(report.sourceReport.id)
       await button(page, 'Sign out').click()
       await expect(page).toHaveURL('/login')
     })
   })
 }
+
+test('the report for all portfolios adds them up and stays private', async ({
+  page,
+}) => {
+  await signIn(page)
+  const first = await createAccount(page)
+  const second = await createAccount(page)
+  await switchTo(page, first)
+  const ids: string[] = []
+  // The rates are 40 for the purchases and 41 for the sales.
+  for (const [name, price] of [
+    ['Invented gain', '150'],
+    ['Invented loss', '80'],
+  ]) {
+    const portfolio = await post(page, '/portfolios', { name })
+    expect(portfolio.status).toBe(201)
+    ids.push(portfolio.data.id)
+    const base = '/portfolios/' + portfolio.data.id
+    for (const [side, day, unitPriceUsd] of [
+      ['Buy', '01', '100'],
+      ['Sell', '03', price],
+    ]) {
+      const saved = await post(page, base + '/trades', {
+        instrumentId: '01900000-0000-7000-8000-000000000001',
+        side,
+        executedAt: `2025-01-${day}T11:00:00+02:00`,
+        quantity: '1',
+        unitPriceUsd,
+        feeUsd: '0',
+      })
+      expect(saved.status).toBe(201)
+    }
+  }
+  expect(
+    (
+      await post(page, '/tax-settings/2025', {
+        investmentIncomePercent: '18',
+        militaryPercent: '5',
+        dividendIncomePercent: '9',
+      })
+    ).status,
+  ).toBe(201)
+  await page.goto('/tax-report')
+  await generate2025(page)
+  const start = page.getByRole('button', {
+    name: 'Get NBU rates for all trades',
+  })
+  await expect(start).toHaveCount(2)
+  await start.first().click()
+  await expect(start).toHaveCount(1)
+  await start.click()
+  // 150 * 41 - 100 * 40 = 2150 and 80 * 41 - 100 * 40 = -720.
+  await expect(metrics(page)).toHaveText([
+    '1,430.00 UAH',
+    '0.00 UAH',
+    '328.90 UAH',
+  ])
+  const totals = page.getByRole('table', { name: 'Totals' })
+  await expect(totals.getByRole('row', { name: /^UAH/ })).toHaveText([
+    /2,150\.00/,
+    /-720\.00/,
+    /1,430\.00/,
+  ])
+  const loss = '/portfolios/' + ids[1] + '/tax-report'
+  expect((await post(page, '/portfolios/' + ids[1] + '/archive')).status).toBe(
+    200,
+  )
+  await generate2025(page)
+  await expect(metrics(page).last()).toHaveText('328.90 UAH')
+  await page.goto(loss)
+  await generate2025(page)
+  await expect(metrics(page)).toHaveText([
+    '-720.00 UAH',
+    '0.00 UAH',
+    '0.00 UAH',
+  ])
+
+  const ask = (query: string) =>
+    page.evaluate(async (path) => {
+      const response = await fetch(path)
+      return [response.status, await response.json().catch(() => null)]
+    }, '/api/tax-report?from=2025-01-01&to=2025-12-31' + query)
+  await switchTo(page, second)
+  await page.goto(loss)
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect((await ask('&portfolioId=' + ids[1]))[0]).toBe(404)
+  const [status, own] = await ask('')
+  expect([status, own.report.portfolios]).toEqual([200, []])
+  await switchTo(page)
+  await page.goto('/tax-report')
+  await expectRestricted(page)
+  expect((await ask(''))[0]).toBe(403)
+})

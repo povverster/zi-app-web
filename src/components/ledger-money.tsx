@@ -8,11 +8,9 @@ import { useAmounts } from './amounts'
 export function AmountTable({
   caption,
   children,
-  tax = false,
 }: {
   caption: string
   children: ReactNode
-  tax?: boolean
 }) {
   const { t } = useTranslation()
   const hint = useId()
@@ -43,7 +41,7 @@ export function AmountTable({
         aria-label={scrollable ? caption : undefined}
         tabIndex={scrollable ? 0 : undefined}
       >
-        <table className={tax ? 'ledger-money tax-amounts' : 'ledger-money'}>
+        <table className="ledger-money">
           <caption>{caption}</caption>
           {children}
         </table>
@@ -52,13 +50,7 @@ export function AmountTable({
   )
 }
 type MoneyRow = [labelKey: string, usd: string, uah: string]
-export function MoneyTable({
-  caption,
-  rows,
-}: {
-  caption: string
-  rows: MoneyRow[]
-}) {
+function MoneyTable({ caption, rows }: { caption: string; rows: MoneyRow[] }) {
   const { t } = useTranslation()
   const { money } = useAmounts()
   return (

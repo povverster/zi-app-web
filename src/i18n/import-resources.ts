@@ -97,7 +97,7 @@ const en = {
   'ti.import': 'Import trades: {{total}}',
   'ti.replaceTitle': 'Replace all trades with this file',
   'ti.replaceHelp':
-    'This imports the changes above, then deletes every trade that is not in the file, including trades you entered by hand, and overwrites your own corrections. Deleted trades cannot be restored. Saved tax reports do not change.',
+    'This imports the changes above, then deletes every trade that is not in the file, including trades you entered by hand, and overwrites your own corrections. Deleted trades cannot be restored.',
   'ti.replaceNothing':
     'There is nothing to delete: every trade in this portfolio is also in the file.',
   'ti.outside':
@@ -230,7 +230,7 @@ const uk: Record<keyof typeof en, string> = {
   'ti.import': 'Імпортувати угоди: {{total}}',
   'ti.replaceTitle': 'Замінити всі угоди цим файлом',
   'ti.replaceHelp':
-    'Буде імпортовано зміни вище, а потім видалено всі угоди, яких немає у файлі, зокрема введені вручну, і перезаписано ваші виправлення. Видалені угоди не можна відновити. Збережені податкові звіти не зміняться.',
+    'Буде імпортовано зміни вище, а потім видалено всі угоди, яких немає у файлі, зокрема введені вручну, і перезаписано ваші виправлення. Видалені угоди не можна відновити.',
   'ti.replaceNothing': 'Видаляти нічого: усі угоди цього портфеля є у файлі.',
   'ti.outside':
     'Угоди поза періодом цього файлу ({{first}} – {{last}}): {{total}}. Щоб зберегти їх, спочатку експортуйте з Freedom24 весь період.',
@@ -365,7 +365,7 @@ const ru: Record<keyof typeof en, string> = {
   'ti.import': 'Импортировать сделки: {{total}}',
   'ti.replaceTitle': 'Заменить все сделки этим файлом',
   'ti.replaceHelp':
-    'Будут импортированы изменения выше, а затем удалены все сделки, которых нет в файле, включая введённые вручную, и перезаписаны ваши исправления. Удалённые сделки нельзя восстановить. Сохранённые налоговые отчёты не изменятся.',
+    'Будут импортированы изменения выше, а затем удалены все сделки, которых нет в файле, включая введённые вручную, и перезаписаны ваши исправления. Удалённые сделки нельзя восстановить.',
   'ti.replaceNothing':
     'Удалять нечего: все сделки этого портфеля есть в файле.',
   'ti.outside':

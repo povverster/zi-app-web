@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { ReportYear } from '../components/report-year'
-import { isPortfolioId } from '../api/portfolios'
-import { settingsPath } from '../api/configured-tax'
 import { displayDecimal, inputDecimal, type Page } from '../api/trading'
 import {
   rateFields,
   readSettings,
   settingsPage,
+  settingsPath,
   taxError,
   validPercent,
   type Rates,
   type Settings,
-} from '../api/configured-tax'
+} from '../api/tax-settings'
 import { Field, Pager } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 
@@ -202,32 +201,12 @@ function SettingsYear({ year }: { year: number }) {
 export function TaxSettingsPage() {
   const { t } = useTranslation(),
     navigate = useNavigate(),
-    location = useLocation(),
     params = useParams()
   const now = new Date().getUTCFullYear(),
     year = Number(params.year ?? now - 1)
-  const source = location.state
-  const fromDraft =
-    source?.year === year &&
-    typeof source?.portfolioId === 'string' &&
-    isPortfolioId(source.portfolioId) &&
-    typeof source?.draftId === 'string' &&
-    isPortfolioId(source.draftId)
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
       <h1>{t('rp.settings')}</h1>
-      {fromDraft && (
-        <Link
-          to={
-            '/portfolios/' +
-            source.portfolioId +
-            '/tax-reports/' +
-            source.draftId
-          }
-        >
-          {t('tx.backDraft')}
-        </Link>
-      )}
       <div className="portfolio-panel ledger-filter">
         <ReportYear
           year={year}

@@ -57,7 +57,7 @@ const en = {
   'acct.danger': 'Danger zone',
   'acct.delete': 'Delete account',
   'acct.deleteHelp':
-    'Deleting permanently removes the account and all its portfolios, trades, cash records and tax reports. To keep them, disable the account instead.',
+    'Deleting permanently removes the account and all its portfolios, trades, cash records and tax settings. To keep them, disable the account instead.',
   'acct.deleteWarning':
     'You are deleting {{name}} ({{email}}) and all their records. This cannot be undone.',
   'acct.typeName': 'Type “{{name}}” to confirm',
@@ -126,7 +126,7 @@ const uk: AccountTranslation = {
   'acct.danger': 'Небезпечна зона',
   'acct.delete': 'Видалити обліковий запис',
   'acct.deleteHelp':
-    'Видалення назавжди прибирає обліковий запис і всі його портфелі, угоди, записи про кошти та податкові звіти. Щоб зберегти їх, краще вимкніть обліковий запис.',
+    'Видалення назавжди прибирає обліковий запис і всі його портфелі, угоди, записи про кошти та податкові ставки. Щоб зберегти їх, краще вимкніть обліковий запис.',
   'acct.deleteWarning':
     'Ви видаляєте {{name}} ({{email}}) і всі записи цієї людини. Скасувати це неможливо.',
   'acct.typeName': 'Введіть «{{name}}» для підтвердження',
@@ -195,7 +195,7 @@ const ru: AccountTranslation = {
   'acct.danger': 'Опасная зона',
   'acct.delete': 'Удалить учётную запись',
   'acct.deleteHelp':
-    'Удаление навсегда убирает учётную запись и все её портфели, сделки, записи о средствах и налоговые отчёты. Чтобы сохранить их, лучше отключите учётную запись.',
+    'Удаление навсегда убирает учётную запись и все её портфели, сделки, записи о средствах и налоговые ставки. Чтобы сохранить их, лучше отключите учётную запись.',
   'acct.deleteWarning':
     'Вы удаляете {{name}} ({{email}}) и все записи этого человека. Отменить это невозможно.',
   'acct.typeName': 'Введите «{{name}}» для подтверждения',

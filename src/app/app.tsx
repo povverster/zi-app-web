@@ -55,18 +55,17 @@ import { RequireSession } from '../auth/access'
 import { useAuth } from '../auth/context'
 import { authErrorKey } from '../auth/errors'
 import { Button } from '../components/ui/button'
-const ReportsPage = lazy(() =>
-  import('../pages/reports').then((m) => ({ default: m.ReportsPage })),
+const TaxReportPage = lazy(() =>
+  import('../pages/tax-report').then((m) => ({ default: m.TaxReportPage })),
+)
+const PortfolioTaxReportPage = lazy(() =>
+  import('../pages/tax-report').then((m) => ({
+    default: m.PortfolioTaxReportPage,
+  })),
 )
 const TaxSettingsPage = lazy(() =>
   import('../pages/tax-settings').then((m) => ({ default: m.TaxSettingsPage })),
 )
-const ConfiguredReportsPage = lazy(() =>
-  import('../pages/configured-reports').then((m) => ({
-    default: m.ConfiguredReportsPage,
-  })),
-)
-
 const CashImportPage = lazy(() =>
   import('../pages/cash-import').then((m) => ({ default: m.CashImportPage })),
 )
@@ -82,7 +81,6 @@ const BalanceImportPage = lazy(() =>
     default: m.BalanceImportPage,
   })),
 )
-const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
 
 // The keyboard and screen readers continue in the content. Without preventScroll the browser would hide the header.
 const focusContent = () =>
@@ -199,21 +197,15 @@ function Layout() {
                                         )
                                       ? 'tr.editAsset'
                                       : 'hs.splits'
-                                  : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
+                                  : /^\/portfolios\/[^/]+\/tax-report\/?$/.test(
                                         pathname,
                                       )
                                     ? 'rp.title'
-                                    : /^\/tax-settings(?:\/|$)/.test(pathname)
-                                      ? 'rp.settings'
-                                      : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
-                                            pathname,
-                                          )
-                                        ? 'tx.title'
-                                        : /^\/annual-summaries(?:\/|$)/.test(
-                                              pathname,
-                                            )
-                                          ? 'tx.annual'
-                                          : 'notFound.title'
+                                    : /^\/tax-report\/?$/.test(pathname)
+                                      ? 'rp.all'
+                                      : /^\/tax-settings(?:\/|$)/.test(pathname)
+                                        ? 'rp.settings'
+                                        : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -260,15 +252,15 @@ function Layout() {
             </NavLink>
           )}
           {isUser && (
-            <NavLink to="/tax-settings" className="nav-item">
+            <NavLink to="/tax-report" className="nav-item">
               <FileText size={19} aria-hidden="true" />
-              {t('rp.settings')}
+              {t('rp.all')}
             </NavLink>
           )}
           {isUser && (
-            <NavLink to="/annual-summaries" className="nav-item">
+            <NavLink to="/tax-settings" className="nav-item">
               <FileText size={19} aria-hidden="true" />
-              {t('tx.annual')}
+              {t('rp.settings')}
             </NavLink>
           )}
           {account && (
@@ -394,18 +386,11 @@ export function App() {
             />
             <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
             <Route
-              path="portfolios/:id/tax-reports/:reportId?"
-              element={<ReportsPage />}
+              path="portfolios/:id/tax-report"
+              element={<PortfolioTaxReportPage />}
             />
+            <Route path="tax-report" element={<TaxReportPage />} />
             <Route path="tax-settings/:year?" element={<TaxSettingsPage />} />
-            <Route
-              path="annual-summaries/:summaryId?"
-              element={<AnnualSummaries />}
-            />
-            <Route
-              path="portfolios/:id/configured-tax-reports/:reportId?"
-              element={<ConfiguredReportsPage />}
-            />
           </Route>
           <Route element={<RequireSession role="SuperAdmin" />}>
             <Route path="instruments/import" element={<AssetImportPage />} />

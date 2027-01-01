@@ -22,22 +22,22 @@ Remove-Item Env:PLAYWRIGHT_PREVIEW
 
 ## Account-to-report scenarios
 
-[The browser spec](../tests/e2e/account-to-report.real.spec.ts) walks through the visible UI. An administrator creates a regular investor, signs out and signs in as that investor. The investor creates a USD portfolio, selects the synthetic ZPERF instrument, records a purchase and sale, and resolves both rates from the seeded cache. The test saves a 2025 FIFO draft, follows its link to year settings, saves a rate revision, returns to the draft and creates a configured report. It checks the reloaded report in all three languages, CSV and JSON amounts, and the annual summary JSON reference to the original FIFO draft.
+[The browser spec](../tests/e2e/account-to-report.real.spec.ts) walks through the visible UI. An administrator creates a regular investor, signs out and signs in as that investor. The investor creates a USD portfolio, selects the synthetic ZPERF instrument, records a purchase and a sale, and imports an invented dividend. The tax report for 2025 first asks for the missing NBU rate of the sale and then for the tax rates. The test adds both, checks the report in all three languages and compares the downloaded Excel file. It then generates the first quarter, own dates and the report for all portfolios with changed tax rates.
 
-Both examples buy three units at USD 100 with a USD 3 fee on January 1 and sell one unit with a USD 1 fee on January 3. The fixture rates are 40 and 41 UAH per USD. The configured test rates are 18%, 5% and 9%. Only the first two enter the sales calculation.
+Both examples buy three units at USD 100 with a USD 3 fee on January 1 and sell one unit with a USD 1 fee on January 3. The dividend is USD 10 before tax on July 2. The fixture rates are 40, 41 and 42 UAH per USD. The test tax rates are 18%, 5% and 9%.
 
-| Chromium viewport  | Sale price | Net USD | Net UAH | Income tax UAH | Levy UAH | Payable UAH |
-| ------------------ | ---------: | ------: | ------: | -------------: | -------: | ----------: |
-| Desktop 1440 × 800 |        120 |      18 |     839 |         151.02 |    41.95 |      192.97 |
-| Mobile 320 × 800   |         90 |     -12 |    -391 |           0.00 |     0.00 |        0.00 |
+| Chromium viewport  | Sale price | Net USD | Net UAH | Tax on sales UAH | Tax on dividends UAH | Total UAH |
+| ------------------ | ---------: | ------: | ------: | ---------------: | -------------------: | --------: |
+| Desktop 1440 × 800 |        120 |      18 |     839 |           192.97 |                58.80 |    251.77 |
+| Mobile 320 × 800   |         90 |     -12 |    -391 |             0.00 |                58.80 |     58.80 |
 
-The loss stays signed. The annual preparation subtotal comes from the selected FIFO draft. These examples use synthetic data and user-configurable rates. They do not validate statutory filing rules.
+A second test adds a profit of 2,150 UAH and a loss of 720 UAH in two portfolios. The tax on both is 328.90 UAH, also after one of them is archived. Another user and an administrator cannot read the report. These examples use synthetic data. They do not validate statutory filing rules.
 
 ## Keyboard, layout and accessibility
 
 - [Release browser cases](../tests/e2e/release.spec.ts) check English, Ukrainian and Russian, reduced motion, long account names, menu disclosure, Escape, tab order, route focus and page overflow. Check 320, 760, 761, 980 and 1024 CSS pixels, especially the switch from **Menu** to the sidebar.
 - Long amounts stay on one line. When columns overflow, the table has a named focusable region with translated instructions. Arrow keys scroll it. Tab leaves it for the next action. A wider viewport removes the extra stop.
-- Related screen tests cover skip navigation, invalid fields, loading and retry, permissions, expired sessions, archive restrictions and keyboard chart selection. The menu and populated configured report and annual summary checks include axe rules tagged WCAG 2.0 A/AA, 2.1 A/AA and 2.2 AA. The real journey uses English controls and switches the saved tax report to Ukrainian and Russian before restoring English.
+- Related screen tests cover skip navigation, invalid fields, loading and retry, permissions, expired sessions, archive restrictions and keyboard chart selection. The menu and tax report checks include axe rules tagged WCAG 2.0 A/AA, 2.1 A/AA and 2.2 AA. The real journey uses English controls and switches the tax report to Ukrainian and Russian before restoring English.
 
 Before publishing, repeat keyboard-only use with a screen reader, at browser zoom and on actual touch devices. Check that validation descriptions, selected portfolio, table headers, signs, decimals and save confirmations are announced in context. Test other supported browser engines and the packaged app through the same-origin proxy. Automated Chromium checks alone cannot establish accessibility conformance.
 

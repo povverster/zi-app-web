@@ -26,13 +26,11 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- One [tax report](docs/tax-report-ui.md) replaces the saved drafts, the separate tax reports and the annual preparation summary. Choose a year, a quarter or your own dates and press **Generate tax report**. It shows every sale and dividend and the tax on them in UAH. **Tax report for all portfolios** in the menu adds all portfolios up. Nothing is saved, and **Download Excel file** keeps a copy. Deploy the matching API first.
+
 - Lists of assets show symbols and names in columns, for users and administrators, and a click anywhere in a row opens or selects the asset. On a phone the name is under the symbol.
 
-- The [annual preparation summary](docs/annual-preparation-ui.md) works for any year up to the current one, not only 2025. Choose the year at the top of the form. It starts with last year. Deploy the matching API first.
-
 - [Dividends](docs/portfolio-ui.md#dividends) opens with the current year instead of all years. While it has no dividends, the newest year that has some is shown.
-
-- The annual preparation pages have normal spacing around their texts and buttons, and headings like the other pages.
 
 - Only administrators see **Connection** in the menu. The page still opens at `/connection` without signing in, for the time when the API is down.
 
@@ -40,11 +38,11 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Holdings has a date picker instead of a field for a timestamp. Trades and splits are named by their date, with the NBU rate, instead of an ID. Open lots and sales are compact tables. Deploy the matching API first.
 
-- Holdings, tax reports, annual summaries and Performance show amounts with two decimals and thousands separators. Except on Performance, an option shows the exact values. Calculations and downloaded files are unchanged.
+- Holdings, the tax report and Performance show amounts with two decimals and thousands separators. Except on Performance, an option shows the exact values. Calculations and downloaded files are unchanged.
 
 - The [trade history](docs/trading-ui.md#find-a-trade) is a table with one line per trade, the newest first. It can be sorted by any column and filtered by asset, type and year, and shows 20, 50 or 100 trades per page. The amount and the NBU rate are new. Deploy the matching API first.
 
-- The [portfolio page](docs/portfolio-ui.md) is much shorter. Your result and the balance form are at the top, followed by Holdings, Trade history, Reports and Dividends, and one **Update from Freedom24** section with both imports. Performance has no link there until real market prices exist.
+- The [portfolio page](docs/portfolio-ui.md) is much shorter. Your result and the balance form are at the top, followed by Holdings, Trade history, Tax report and Dividends, and one **Update from Freedom24** section with both imports. Performance has no link there until real market prices exist.
 
 - Amounts in the S&P 500 comparison use thousands separators and two decimals.
 
@@ -54,11 +52,13 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
 
-- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and annual summary pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
+- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and tax report pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
 
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
 ### Removed
+
+- The pages and CSV and JSON files of saved drafts, tax reports and annual preparation summaries.
 
 - The "Development preview" footer, the "foundation is ready" label and the list of development steps on the overview, the note and the "ZI / 01" line in the sidebar, and the developer notes on the connection page.
 

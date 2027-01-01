@@ -2,7 +2,6 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code?: string,
-    readonly rateBlockers?: unknown,
     readonly subject?: string,
   ) {
     super('The API request failed.')
@@ -72,13 +71,6 @@ async function requestResponse(
       typeof problem === 'object' &&
       'title' in problem &&
       problem.title === 'The security token is invalid.'
-    const blockers =
-      code === 'UnresolvedRates' &&
-      problem &&
-      typeof problem === 'object' &&
-      'rateBlockers' in problem
-        ? problem.rateBlockers
-        : undefined
     // The file name or symbol a broker import error is about. Render it as text only.
     const subject =
       problem &&
@@ -90,26 +82,10 @@ async function requestResponse(
     throw new ApiError(
       response.status,
       csrf ? 'InvalidCsrfToken' : code,
-      blockers,
       subject,
     )
   }
   return response
-}
-
-export async function getApiDownload(
-  path: string,
-  mediaType: string,
-  signal: AbortSignal,
-) {
-  const response = await requestResponse(
-    path,
-    { headers: { Accept: mediaType } },
-    { signal },
-  )
-  if (response.headers.get('content-type')?.split(';')[0] !== mediaType)
-    throw new Error('Unexpected download type')
-  return response.blob()
 }
 
 async function request<T>(
