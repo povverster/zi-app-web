@@ -86,6 +86,9 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api' + base + '/' + id + '/exchange-rate', (r) =>
     r.fulfill({ json: pending }),
   )
+  await page.route('**/api' + base + '/exchange-rates/pending', (r) =>
+    r.fulfill({ json: { pending: 0 } }),
+  )
   await page.route('**/api/instruments/' + instrument, (r) =>
     r.fulfill({ json: security }),
   )

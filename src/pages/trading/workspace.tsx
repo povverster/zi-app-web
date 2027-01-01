@@ -18,6 +18,7 @@ import {
 } from '../../api/trading'
 import { TradeRead, Pager } from './controls'
 import { ExchangeRate } from './rate'
+import { MissingRates } from './missing-rates'
 import { TradeEditor } from './editor'
 import { TradeImport } from './trade-import'
 
@@ -25,6 +26,7 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
   const { t, i18n } = useTranslation()
   const [page, setPage] = useState(1)
   const [all, setAll] = useState(false)
+  const [refresh, setRefresh] = useState(0)
   const path =
     '/api' +
     base +
@@ -57,6 +59,12 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
           <Link to={base + '/audit'}>{t('tr.audit')}</Link>
         </Button>
       </div>
+      {!portfolio.isArchived && (
+        <MissingRates
+          portfolioId={portfolio.id}
+          onChange={() => setRefresh((n) => n + 1)}
+        />
+      )}
       <div className="portfolio-panel">
         <label>
           <input
@@ -69,7 +77,7 @@ function List({ base, portfolio }: { base: string; portfolio: Portfolio }) {
           />{' '}
           {t('tr.include')}
         </label>
-        <TradeRead path={path} parse={tradeHistory}>
+        <TradeRead key={refresh} path={path} parse={tradeHistory}>
           {(result) => (
             <>
               {!result.items.length && <p>{t('tr.empty')}</p>}

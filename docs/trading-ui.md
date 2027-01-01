@@ -11,7 +11,14 @@ Open **Portfolios → a portfolio → Trade history** to review trades. Choose *
 - Opening a trade reads its rate status. **Resolve rate for broker date** explicitly requests the exact-date USD/UAH rate for a current trade. An unavailable date stays pending. The detail shows verified source information supplied by the API, including NBU links when available. Older unverified links remain labeled as such. Resolution alone does not certify a tax report.
 - Archived portfolios support history, details and audit reads. Restore the portfolio to create or correct trades or resolve rates. Trades are visible only to the portfolio's owner. Administrators cannot open them.
 
-## Import trades from Freedom24
+## Get NBU rates for all trades
+
+Trades need an NBU rate before ZiApp can calculate profit and tax reports. When some have none, the trade history page, the holdings page and the result page of a trade import show how many.
+
+1. Select **Get NBU rates for all trades** and keep the page open. It shows **Rates added** while it works. Expect about half a minute for 100 different dates.
+2. When it is done, the page lists any dates for which NBU has no usable rate. Open those trades and check their dates.
+
+If NBU is unavailable, the rates added so far stay. Select the button again later to continue. Trades that already have a rate never change. Archived portfolios do not show the button.
 
 1. In Freedom24, export **Trades** in English as Excel, for the whole period since the account was opened.
 2. Open **Portfolios → a portfolio**. Under **Add trades**, select **Import trades from Freedom24**. The same button is on the trade history page.
@@ -22,7 +29,7 @@ The import stops and names the assets when the catalog does not have them yet. A
 
 **Danger zone → Replace all trades** also deletes every trade that is not in the file, including trades entered by hand, and overwrites your own corrections. Deleted trades cannot be restored. The page lists them, warns when some are outside the period of the file, and asks for the portfolio name. Saved tax reports do not change. Trades they use stay visible under **Include replaced and deleted trades**.
 
-Deposits, withdrawals and dividends are not imported yet. An imported or updated trade starts with a pending NBU rate. The [trade import contract](../../zi-app-api/docs/imports/trade-import.md) explains how trades are matched.
+Deposits, withdrawals and dividends are not imported yet. An imported or updated trade starts with a pending NBU rate. [Get the rates together](#get-nbu-rates-for-all-trades) after the import. The [trade import contract](../../zi-app-api/docs/imports/trade-import.md) explains how trades are matched.
 
 ## Import assets as an administrator
 

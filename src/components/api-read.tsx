@@ -35,7 +35,7 @@ export function ApiRead<T>({
       })
     return () => request.abort()
   }, [path, parse, attempt, errorKey])
-  if (!result) return <p role="status">{t(loadingKey)}</p>
+  if (!result) return loadingKey ? <p role="status">{t(loadingKey)}</p> : null
   if ('error' in result)
     return (
       <div>

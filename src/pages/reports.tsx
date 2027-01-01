@@ -61,6 +61,11 @@ function Generate({
         {t(write.busy ? 'rp.saving' : 'rp.generate')}
       </Button>
       {write.error && <p role="alert">{t(write.error)}</p>}
+      {blockers.some((b) => b.status === 'Pending') && (
+        <Link to={'/portfolios/' + portfolioId + '/trades'}>
+          {t('nr.start')}
+        </Link>
+      )}
       {blockers.length > 0 && (
         <ul>
           {blockers.map((b) => (
