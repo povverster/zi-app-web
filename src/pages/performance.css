@@ -218,6 +218,9 @@
   margin: 18px 0;
   padding: 12px;
 }
+.perf-imported button {
+  justify-self: start;
+}
 .performance summary {
   cursor: pointer;
   padding: 12px 0;

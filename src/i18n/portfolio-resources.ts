@@ -21,6 +21,9 @@ const en = {
   'pf.back': 'All portfolios',
   'pf.view': 'View',
   'pf.addTrades': 'Add trades',
+  'pf.addCash': 'Add deposits and dividends',
+  'pf.addCashHelp':
+    'To enter them by hand, open Performance and then Cash statement.',
   'pf.manage': 'Manage portfolio',
   'pf.rename': 'Rename portfolio',
   'pf.save': 'Save name',
@@ -66,6 +69,9 @@ const uk: Record<keyof typeof en, string> = {
   'pf.back': 'Усі портфелі',
   'pf.view': 'Перегляд',
   'pf.addTrades': 'Нові угоди',
+  'pf.addCash': 'Нові поповнення й дивіденди',
+  'pf.addCashHelp':
+    'Щоб увести їх вручну, відкрийте «Дохідність», а потім «Рух коштів».',
   'pf.manage': 'Керування портфелем',
   'pf.rename': 'Перейменувати портфель',
   'pf.save': 'Зберегти назву',
@@ -111,6 +117,9 @@ const ru: Record<keyof typeof en, string> = {
   'pf.back': 'Все портфели',
   'pf.view': 'Просмотр',
   'pf.addTrades': 'Новые сделки',
+  'pf.addCash': 'Новые пополнения и дивиденды',
+  'pf.addCashHelp':
+    'Чтобы ввести их вручную, откройте «Доходность», а затем «Движение средств».',
   'pf.manage': 'Управление портфелем',
   'pf.rename': 'Переименовать портфель',
   'pf.save': 'Сохранить название',

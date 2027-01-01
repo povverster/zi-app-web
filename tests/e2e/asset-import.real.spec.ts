@@ -171,7 +171,8 @@ test('an administrator adds assets from broker files and corrects one, and users
   await remove.click()
   await page.getByLabel('Type “delete assets” to confirm').fill('delete assets')
   await remove.click()
-  await expect(page.getByRole('status')).toHaveText('Assets deleted: 2.')
+  // The list reloads at the same moment and shows its own loading status.
+  await expect(page.getByText('Assets deleted: 2.')).toBeVisible()
   await expect(page.getByLabel(/^Select [FSYZ]/)).toHaveCount(2)
   await page.getByRole('link', { name: new RegExp(company) }).click()
   await page.getByRole('link', { name: 'Edit asset' }).click()

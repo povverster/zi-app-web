@@ -17,6 +17,7 @@ import {
 } from '../api/trading'
 import { Button } from '../components/ui/button'
 import { ApiRead } from '../components/api-read'
+import { CashMovements } from '../components/cash-movements'
 import { Field, TradeRead } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
 
@@ -114,7 +115,9 @@ function CashForm({
         (v) => v && !brokerInstant.test(v),
       ) ||
       movements.some(
-        (m) => !brokerInstant.test(m.effectiveAt) || !validAmount(m.amountUsd),
+        (m) =>
+          !brokerInstant.test(m.effectiveAt) ||
+          (!m.brokerOperationIds && !validAmount(m.amountUsd)),
       )
     ) {
       setError('perf.invalid')
@@ -154,6 +157,10 @@ function CashForm({
   }
   if (archived && !initial.expectedRevision)
     return <p>{t('perf.MissingOpeningCash')}</p>
+  const entries = form.movements.map((m, i) => ({ m, i }))
+  const imported = entries.filter(({ m }) => m.brokerOperationIds)
+  const manual = entries.filter(({ m }) => !m.brokerOperationIds)
+  const keep = (rows: Movement[]) => setForm({ ...form, movements: rows })
   return (
     <>
       <h2>
@@ -184,9 +191,49 @@ function CashForm({
           </div>
           <h3>{t('perf.movements')}</h3>
           <p className="perf-note">{t('perf.movementsHelp')}</p>
-          {form.movements.map((m, i) => (
+          {imported.length > 0 && (
+            <details className="perf-imported">
+              <summary>
+                {t('perf.imported', { total: imported.length })}
+              </summary>
+              <p className="perf-note">{t('perf.importedHelp')}</p>
+              <CashMovements
+                rows={imported.map(({ m }) => ({
+                  kind: m.kind,
+                  symbol: m.symbol ?? null,
+                  effectiveAtUtc: m.effectiveAt,
+                  amountUsd: m.amountUsd,
+                  deductedUsd: m.deductedUsd ?? '0',
+                  brokerOperationIds: m.brokerOperationIds ?? null,
+                }))}
+                action={(n) =>
+                  !archived && (
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        keep(form.movements.filter((m) => m !== imported[n]!.m))
+                      }
+                    >
+                      <Trash2 size={16} />
+                      {t('perf.remove')}
+                    </Button>
+                  )
+                }
+              />
+              {!archived && (
+                <Button
+                  variant="secondary"
+                  onClick={() => keep(manual.map(({ m }) => m))}
+                >
+                  <Trash2 size={16} />
+                  {t('perf.removeImported')}
+                </Button>
+              )}
+            </details>
+          )}
+          {manual.map(({ m, i }, n) => (
             <fieldset key={i} className="perf-row">
-              <legend>{t('perf.entry', { n: i + 1 })}</legend>
+              <legend>{t('perf.entry', { n: n + 1 })}</legend>
               <div className="perf-inputs">
                 <label className="field">
                   <span>{t('perf.kind')}</span>
@@ -240,10 +287,7 @@ function CashForm({
                   <Button
                     variant="secondary"
                     onClick={() =>
-                      setForm({
-                        ...form,
-                        movements: form.movements.filter((_, n) => i !== n),
-                      })
+                      keep(form.movements.filter((row) => row !== m))
                     }
                   >
                     <Trash2 size={16} />
@@ -299,7 +343,11 @@ function CashForm({
       </form>
       {pick !== null && (
         <div className="perf-picker">
-          <h3>{t('perf.entry', { n: pick + 1 })}</h3>
+          <h3>
+            {t('perf.entry', {
+              n: manual.findIndex(({ i }) => i === pick) + 1,
+            })}
+          </h3>
           <InstrumentPicker
             selected={null}
             onSelect={(instrument) => {
