@@ -144,10 +144,10 @@ They record their balance on the portfolio page and compare it with the S&P 500 
 `/portfolios/:id/balances`. `/portfolios/:id/balances/import` is temporary: when the owner asks to remove it, follow
 the comment at the top of `src/pages/balance-import.tsx`. Read the
 [balance record contract](../zi-app-api/docs/portfolios/balance-records.md). The API calculates every figure.
-They see their dividends in USD and UAH at `/portfolios/:id/dividends`, with totals by year and by asset. Read the
+They see their dividends in USD and UAH at `/portfolios/:id/dividends`, with totals by year and by asset. It opens with the current year. Read the
 [dividend contract](../zi-app-api/docs/portfolios/dividends.md). It is not a tax report.
 
-Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.
+Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only. Both lists use the `.asset-list` columns.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
@@ -234,7 +234,7 @@ outside-app activity and prior-loss claims. The
 [annual preparation API](../zi-app-api/docs/reports/annual-preparation-drafts.md)
 is implemented as of 2026-10-04. Preserve existing one-portfolio drafts.
 
-- `POST /api/annual-summaries` saves an immutable 2025 draft with explicit owned
+- `POST /api/annual-summaries` saves an immutable draft of one year with explicit owned
   report IDs, broker-account aliases, external inputs and prior-loss claims.
   Requires CSRF and explicit coverage/overlap-review confirmations.
 - GET the collection for private history; `/{id}` for saved details,
@@ -273,7 +273,7 @@ goal. Specialist review is not a blocker for those screens/calculations.
   dividend tax calculation remains deferred. Performance cash statements can record net credits.
 - `POST /api/portfolios/{id}/configured-tax-reports` selects `sourceReportId`
   and `settingsId`. GET history/details, JSON/CSV export and current-status.
-  Existing portfolio drafts and the separate 2025 annual preparation API remain.
+  Existing portfolio drafts and the separate annual preparation API remain.
 - Display signed `netProfitUah` and `lossUah` separately from taxes. A loss
   of `-10000` must stay visible while income/military/total taxes show `0.00`.
   Never replace a negative result with zero or present it as a refund.
@@ -285,13 +285,13 @@ goal. Specialist review is not a blocker for those screens/calculations.
 - Changing settings appends a revision; generating again creates another report.
   Do not rewrite old displays/exports with current rates or recompute in JavaScript.
 
-### Current handoff for 2025 annual preparation, 2026-12-11
+### Current handoff for annual preparation, 2026-12-11
 
 Portfolio detail now opens annual reports for one portfolio and year. History, generation, saved FIFO inputs and matches, loss/gain totals, current-status comparison and CSV/JSON downloads work for active and archived portfolios in all three languages. Use the [annual report handoff](docs/annual-report-ui.md) for the implementation, fixtures, verification and acceptance criteria.
 
 Year-specific settings and saved tax reports are available in all three languages. Start with the [configured tax UI guide](docs/configured-tax-ui.md) for routes, amount examples and checks.
 
-The [annual preparation guide](docs/annual-preparation-ui.md) covers the completed 2025 summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
+The [annual preparation guide](docs/annual-preparation-ui.md) covers the yearly summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
 
 **Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
 
@@ -366,6 +366,8 @@ Dividend tax, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-01 the dividends page began to open with the current year, the annual preparation summary got a year choice, and the asset lists got columns. `npm run check` passed with 287 unit/component tests. All 98 stub browser cases passed on the built preview, and all 22 real API cases passed on development. Tests use invented figures. The annual summary needs the matching API.
 
 On 2027-01-01 the dividends page got hryvnia amounts, a year choice and a button for the missing NBU rates. `npm run check` passed with 267 unit/component tests. All 88 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. Tests use invented figures and rates.
 

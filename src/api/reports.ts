@@ -12,7 +12,7 @@ import {
 } from './ledger-values'
 import { pageOf, readInstrument, tradingError } from './trading'
 
-function year(v: unknown) {
+export function year(v: unknown) {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 2000 || v > 9999)
     invalid()
   return v

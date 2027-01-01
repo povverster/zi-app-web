@@ -141,7 +141,7 @@ export function AssetCatalog({
                   onChange={(event) => setText(event.target.value)}
                 />
                 {!!unused.length && (
-                  <label className="portfolio-filter">
+                  <label className="portfolio-filter asset-all">
                     <input
                       type="checkbox"
                       checked={all}
@@ -158,7 +158,7 @@ export function AssetCatalog({
                   </label>
                 )}
                 {!shown.length && <p>{t('tr.noInstruments')}</p>}
-                <ul className="asset-list">
+                <ul className="asset-list asset-choices">
                   {shown.map((row) => (
                     <li key={row.id}>
                       <label>
@@ -177,9 +177,9 @@ export function AssetCatalog({
                         />
                       </label>
                       <Link to={'/instruments/' + row.id + '/splits'}>
-                        {row.symbol} · {row.name}
+                        <strong>{row.symbol}</strong> <span>{row.name}</span>
                       </Link>
-                      {row.isUsed && <span>{t('ac.used')}</span>}
+                      {row.isUsed && <small>{t('ac.used')}</small>}
                     </li>
                   ))}
                 </ul>

@@ -45,7 +45,8 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
   await page
     .getByRole('link', { name: 'Annual preparation summary', exact: true })
     .click()
-  await page.getByRole('link', { name: 'Prepare a 2025 summary' }).click()
+  await page.getByRole('link', { name: 'Prepare a summary' }).click()
+  await page.getByLabel('Report year').selectOption('2025')
   for (const [draft, alias] of [
     [gain, 'Account G'],
     [loss, 'Account L'],
@@ -130,7 +131,8 @@ test('2025 summary keeps two selected FIFO drafts, omissions, declared inputs an
   ).toBeVisible()
   expect(await exported(page)).toEqual(original)
   await page.getByRole('link', { name: 'Saved annual summaries' }).click()
-  await page.getByRole('link', { name: 'Prepare a 2025 summary' }).click()
+  await page.getByRole('link', { name: 'Prepare a summary' }).click()
+  await page.getByLabel('Report year').selectOption('2025')
   await page.getByLabel('Outside investment coverage').selectOption('None')
   await save(page)
   const empty = JSON.parse((await exported(page)).toString())

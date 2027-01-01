@@ -27,9 +27,9 @@ The Performance page stays at `/portfolios/:id/performance` but has no link here
 Open **Portfolios → a portfolio → Dividends**. The page shows the dividends before tax in dollars and hryvnia, the withheld tax and what the account received:
 
 1. If rates are missing, select **Get NBU rates for all dividends** and keep the page open until it shows **Rates added**. Until then, hryvnia amounts that need a missing rate show "—".
-2. Choose a **Year** to see only that year. The choice stays in the address, as `?year=2025`.
-3. **All dividends** has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
-4. **By year** and **By asset** split the same amounts.
+2. The page opens with the current year, or with the newest year that has dividends while the current one has none. Choose another **Year** or **All years**. The choice stays in the address, as `?year=2025` or `?year=all`.
+3. The first block has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
+4. **By asset** splits the same amounts. With **All years**, **By year** does too.
 5. **Payments** lists every dividend with its NBU rate, the newest first. A cancelled dividend is negative, and a tax refund is marked.
 
 Before tax is the received amount plus the withheld tax. Each payment is multiplied by the NBU rate of its day, and the hryvnia totals add the exact results, so they can differ by a kopiyka from the sum of the rounded rows.

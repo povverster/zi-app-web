@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../app/app'
 import { AuthProvider } from '../auth/provider'
 import { readDividends } from '../api/dividends'
@@ -72,6 +72,11 @@ const full = {
     },
   ],
 }
+const of2025 = {
+  ...full,
+  total: full.years[0]!,
+  payments: full.payments.slice(0, 3),
+}
 const of2024 = {
   ...full,
   total: full.years[1]!,
@@ -97,7 +102,7 @@ function start(
   data: unknown,
   {
     language = 'en',
-    page = base + '/dividends',
+    page = base + '/dividends?year=all',
     isArchived = false,
     pending = 0,
     years = {},
@@ -162,11 +167,43 @@ const metrics = () =>
 const title = 'Import deposits and dividends from Freedom24'
 
 describe('dividends', () => {
-  it('shows totals by year and by asset and every payment', async () => {
-    start(full, { page: base })
+  const today = (now: string) =>
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) })
+  beforeEach(() => {
+    today('2025-07-02T12:00:00Z')
+    return () => vi.useRealTimers()
+  })
+
+  it('opens with the current year', async () => {
+    start(full, { page: base, years: { 2025: of2025, 2024: of2024 } })
     await userEvent.click(
       await screen.findByRole('link', { name: 'Dividends' }),
     )
+    expect(
+      await screen.findByRole('heading', { name: 'Dividends in 2025' }),
+    ).toBeVisible()
+    expect(screen.getByLabelText('Year')).toHaveValue('2025')
+    expect(screen.getByRole('heading', { name: 'Payments: 3' })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'By year' })).toBeNull()
+  })
+
+  it.each(['', '?year=2023', '?year=x'])(
+    'opens with the newest year that has dividends for "%s"',
+    async (query) => {
+      today('2026-01-01T12:00:00Z')
+      start(full, {
+        page: base + '/dividends' + query,
+        years: { 2025: of2025, 2024: of2024 },
+      })
+      expect(
+        await screen.findByRole('heading', { name: 'Dividends in 2025' }),
+      ).toBeVisible()
+      expect(screen.getByLabelText('Year')).toHaveValue('2025')
+    },
+  )
+
+  it('shows totals by year and by asset and every payment', async () => {
+    start(full)
     expect(
       await screen.findByRole('heading', { name: 'All dividends' }),
     ).toBeVisible()
@@ -239,14 +276,6 @@ describe('dividends', () => {
       await screen.findByRole('heading', { name: 'Payments: 5' }),
     ).toBeVisible()
     expect(screen.getByRole('region', { name: 'By year' })).toBeVisible()
-  })
-
-  it.each(['2023', 'x'])('shows all years for ?year=%s', async (year) => {
-    start(full, { page: base + '/dividends?year=' + year })
-    expect(
-      await screen.findByRole('heading', { name: 'All dividends' }),
-    ).toBeVisible()
-    expect(screen.getByLabelText('Year')).toHaveValue('')
   })
 
   it('gets the missing NBU rates and then shows hryvnia', async () => {

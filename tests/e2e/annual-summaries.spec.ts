@@ -41,6 +41,7 @@ const list = (items: unknown[], page = 1, totalCount = items.length) => ({
   totalCount,
 })
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T12:00:00Z'))
   await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api/portfolios?*', (r) =>
     r.fulfill({ json: list([portfolio]) }),
@@ -82,6 +83,7 @@ test('summary history, form and saved detail are accessible in English, Ukrainia
     for (const view of ['history', 'form', 'detail']) {
       if (view === 'form') {
         await page.getByRole('link', { name: t['an.create'] }).click()
+        await expect(page.getByLabel(t['rp.year'])).toHaveValue('2025')
         await page.getByLabel(t['an.choosePortfolio']).selectOption(pid)
         await page.getByRole('radio').check()
         await page.getByLabel(t['an.externalCoverage']).selectOption('Provided')
@@ -123,6 +125,55 @@ test('summary history, form and saved detail are accessible in English, Ukrainia
         })
     }
   }
+})
+test('another year starts with an empty form and its own drafts', async ({
+  page,
+}) => {
+  let body: unknown
+  await page.route('**/api/portfolios/' + pid + '/tax-reports?*', (r) => {
+    const taxYear = Number(
+      new URL(r.request().url()).searchParams.get('taxYear'),
+    )
+    return r.fulfill({ json: list([{ ...draft, taxYear }]) })
+  })
+  await page.route('**/api/auth/csrf', (r) =>
+    r.fulfill({ json: { token: 'summary-csrf' } }),
+  )
+  await page.route('**/api/annual-summaries', (r) => {
+    body = r.request().postDataJSON()
+    return r.fulfill({ status: 409, json: { code: 'KnownOverlap' } })
+  })
+  await page.goto('/annual-summaries/new')
+  const year = page.getByLabel('Report year')
+  await expect(year).toHaveValue('2025')
+  await page.getByLabel('Choose a portfolio').selectOption(pid)
+  await page.getByRole('radio').check()
+  await expect(page.getByText('Selected portfolios (1)')).toBeVisible()
+  await year.selectOption('2026')
+  await expect(page).toHaveURL(/\?year=2026$/)
+  await expect(page.getByText('Selected portfolios (0)')).toBeVisible()
+  await page.getByLabel('Choose a portfolio').selectOption(pid)
+  await expect(
+    page.getByRole('link', { name: /Open annual portfolio drafts/ }),
+  ).toHaveAttribute('href', /\?year=2026$/)
+  await page.getByRole('radio').check()
+  await page.getByLabel('Prior-loss coverage').selectOption('Provided')
+  await expect(page.getByLabel('Year the loss arose')).toHaveValue('2025')
+  await page.getByLabel('Loss claimed (UAH)').fill('10')
+  await page.getByLabel('Previously used (UAH)').fill('0')
+  await page.getByLabel('Supporting document reference').fill('2025 report')
+  await page.getByLabel(/I reviewed the selected/).check()
+  await page.getByLabel(/I checked the selected/).check()
+  await page.getByRole('button', { name: 'Save preparation draft' }).click()
+  await expect(page.getByRole('alert')).toContainText('duplicate trades')
+  expect(body).toMatchObject({
+    taxYear: 2026,
+    reports: [{ portfolioId: pid, reportId: rid }],
+    priorLossClaims: [{ originYear: 2025 }],
+  })
+  await page.goto('/annual-summaries/new?year=2027')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByLabel('Choose a portfolio')).toHaveCount(0)
 })
 test('selection survives paging and failed saves, and editing a declaration requires renewed confirmations', async ({
   page,

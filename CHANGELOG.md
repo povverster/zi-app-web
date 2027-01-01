@@ -26,6 +26,12 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Lists of assets show symbols and names in columns, for users and administrators, and a click anywhere in a row opens or selects the asset. On a phone the name is under the symbol.
+
+- The [annual preparation summary](docs/annual-preparation-ui.md) works for any year up to the current one, not only 2025. Choose the year at the top of the form. It starts with last year. Deploy the matching API first.
+
+- [Dividends](docs/portfolio-ui.md#dividends) opens with the current year instead of all years. While it has no dividends, the newest year that has some is shown.
+
 - The annual preparation pages have normal spacing around their texts and buttons, and headings like the other pages.
 
 - Only administrators see **Connection** in the menu. The page still opens at `/connection` without signing in, for the time when the API is down.

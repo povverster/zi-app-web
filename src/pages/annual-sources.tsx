@@ -4,16 +4,18 @@ import { useTranslation } from 'react-i18next'
 import type { Portfolio } from '../api/portfolios'
 import { pageSize } from '../api/portfolios'
 import { reportPage } from '../api/reports'
-import { annualError, summaryYear, type Selection } from '../api/annual-summary'
+import { annualError, type Selection } from '../api/annual-summary'
 import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { Field, Pager } from './trading/controls'
 
 function DraftPicker({
+  year,
   portfolio,
   selected,
   onSelect,
 }: {
+  year: number
   portfolio: Portfolio
   selected?: Selection
   onSelect: (reportId: string) => void
@@ -26,7 +28,7 @@ function DraftPicker({
     '/api' +
     base +
     '?taxYear=' +
-    summaryYear +
+    year +
     '&page=' +
     page +
     '&pageSize=' +
@@ -43,14 +45,13 @@ function DraftPicker({
           if (
             data.page !== page ||
             data.items.some(
-              (r) =>
-                r.portfolioId !== portfolio.id || r.taxYear !== summaryYear,
+              (r) => r.portfolioId !== portfolio.id || r.taxYear !== year,
             )
           )
             return <p role="alert">{t('an.missing')}</p>
           return (
             <>
-              {data.items.length === 0 && <p>{t('an.noDrafts')}</p>}
+              {data.items.length === 0 && <p>{t('an.noDrafts', { year })}</p>}
               {data.items.map((r) => (
                 <label className="annual-choice" key={r.id}>
                   <input
@@ -79,27 +80,31 @@ function DraftPicker({
           )
         }}
       </ApiRead>
-      <Link to={base + '?year=' + summaryYear} target="_blank" rel="noreferrer">
-        {t('an.openDrafts')}
-      </Link>
-      <Button
-        variant="secondary"
-        onClick={() => {
-          setPage(1)
-          setRevision((n) => n + 1)
-        }}
-      >
-        {t('an.refreshDrafts')}
-      </Button>
+      <div className="portfolio-actions">
+        <Link to={base + '?year=' + year} target="_blank" rel="noreferrer">
+          {t('an.openDrafts')}
+        </Link>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setPage(1)
+            setRevision((n) => n + 1)
+          }}
+        >
+          {t('an.refreshDrafts')}
+        </Button>
+      </div>
     </div>
   )
 }
 
 export function AnnualSources({
+  year,
   inventory,
   selections,
   onChange,
 }: {
+  year: number
   inventory: Portfolio[]
   selections: Selection[]
   onChange: (v: Selection[]) => void
@@ -120,7 +125,7 @@ export function AnnualSources({
   return (
     <section className="portfolio-panel annual-section">
       <h2>{t('an.sources')}</h2>
-      <p>{t('an.chooseHelp')}</p>
+      <p>{t('an.chooseHelp', { year })}</p>
       <label className="field">
         <span>{t('an.choosePortfolio')}</span>
         <select value={pid} onChange={(e) => setPid(e.target.value)}>
@@ -137,6 +142,7 @@ export function AnnualSources({
         (selected || selections.length < 20 ? (
           <DraftPicker
             key={pid}
+            year={year}
             portfolio={portfolio}
             selected={selected}
             onSelect={(id) =>

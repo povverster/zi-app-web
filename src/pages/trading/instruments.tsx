@@ -63,12 +63,12 @@ export function InstrumentPicker({
             {(result) => (
               <>
                 {result.items.length ? (
-                  <ul className="trade-options">
+                  <ul className="asset-list">
                     {result.items.map((row) => (
                       <li key={row.id}>
-                        <Button variant="secondary" onClick={() => select(row)}>
-                          {row.symbol} · {row.name}
-                        </Button>
+                        <button type="button" onClick={() => select(row)}>
+                          <strong>{row.symbol}</strong> <span>{row.name}</span>
+                        </button>
                       </li>
                     ))}
                   </ul>

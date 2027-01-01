@@ -62,6 +62,7 @@ test('dividends fit every language and screen and stay accessible', async ({
   test.slow()
   if (info.project.name.includes('mobile'))
     await page.setViewportSize({ width: 320, height: 800 })
+  await page.clock.setFixedTime(new Date('2025-12-31T12:00:00Z'))
   let data: unknown = empty
   await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api' + base, (r) => r.fulfill({ json: portfolio }))
@@ -99,7 +100,11 @@ test('dividends fit every language and screen and stay accessible', async ({
 
     data = filled
     await page.reload()
+    const year = page.getByLabel(t['dv.year'], { exact: true })
+    await expect(year).toHaveValue('2025')
+    await year.selectOption('')
     await expect(page.getByRole('heading', { name: t['dv.all'] })).toBeVisible()
+    await expect(page).toHaveURL(/\?year=all$/)
     await expect(page).toHaveTitle(t['dv.title'] + ' · ZiApp')
     await verify(language + '-dividends')
     if (info.project.name.includes('mobile')) {
@@ -121,7 +126,7 @@ test('dividends fit every language and screen and stay accessible', async ({
     await expect(
       page.getByRole('button', { name: t['nr.dividendStart'] }),
     ).toBeVisible()
-    await page.getByLabel(t['dv.year'], { exact: true }).selectOption('2024')
+    await year.selectOption('2024')
     await expect(
       page.getByRole('heading', {
         name: t['dv.inYear'].replace('{{year}}', '2024'),

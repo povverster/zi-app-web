@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   annualPath,
   annualError,
-  summaryYear,
   readSummary,
   readInventory,
   inventoryPath,
@@ -19,6 +18,7 @@ import {
 import type { Portfolio } from '../api/portfolios'
 import { inputDecimal, displayDecimal } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { ReportYear } from '../components/report-year'
 import { Button } from '../components/ui/button'
 import { Field } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
@@ -57,13 +57,19 @@ const blankExternal = (): External => ({
   profitUah: '',
   evidenceReference: '',
 })
-const blankClaim = (): Claim => ({
-  originYear: 2024,
+const blankClaim = (year: number): Claim => ({
+  originYear: year - 1,
   amountUah: '',
   previouslyUsedUah: '',
   evidenceReference: '',
 })
-function CreateForm({ inventory }: { inventory: Portfolio[] }) {
+function CreateForm({
+  year,
+  inventory,
+}: {
+  year: number
+  inventory: Portfolio[]
+}) {
   const { t, i18n } = useTranslation(),
     navigate = useNavigate(),
     write = useTradePost(annualError)
@@ -71,7 +77,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
     [outside, setOutside] = useState<Coverage>('Unknown'),
     [prior, setPrior] = useState<Coverage>('Unknown')
   const [investments, setInvestments] = useState<External[]>([blankExternal()]),
-    [claims, setClaims] = useState<Claim[]>([blankClaim()])
+    [claims, setClaims] = useState<Claim[]>([blankClaim(year)])
   const [checked, setChecked] = useState(false),
     [overlap, setOverlap] = useState(false),
     [invalid, setInvalid] = useState(false)
@@ -100,7 +106,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
             (x) => x.trim(),
           ),
       ) ||
-      priorLossClaims.some((c) => !validClaim(c))
+      priorLossClaims.some((c) => !validClaim(c, year))
     ) {
       setInvalid(true)
       return
@@ -108,7 +114,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
     void write.post(
       annualPath,
       {
-        taxYear: summaryYear,
+        taxYear: year,
         reports: selections.map((s) => ({
           ...s,
           brokerAccountReference: s.brokerAccountReference?.trim() || null,
@@ -129,6 +135,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
       <fieldset disabled={write.busy} className="annual-form">
         <legend className="sr-only">{t('an.create')}</legend>
         <AnnualSources
+          year={year}
           inventory={inventory}
           selections={selections}
           onChange={(s) => {
@@ -243,7 +250,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
                     label="an.originYear"
                     type="number"
                     min={2000}
-                    max={2024}
+                    max={year - 1}
                     required
                     value={row.originYear || ''}
                     onChange={(e) => {
@@ -311,7 +318,7 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
                 disabled={claims.length >= 50}
                 onClick={() => {
                   invalidate()
-                  setClaims([...claims, blankClaim()])
+                  setClaims([...claims, blankClaim(year)])
                 }}
               >
                 {t('an.addClaim')}
@@ -348,7 +355,11 @@ function CreateForm({ inventory }: { inventory: Portfolio[] }) {
   )
 }
 export function AnnualCreate() {
-  const { t } = useTranslation()
+  const { t } = useTranslation(),
+    [params, setParams] = useSearchParams()
+  // A summary is usually prepared for the year that has just ended.
+  const now = new Date().getUTCFullYear(),
+    year = Number(params.get('year') ?? now - 1)
   return (
     <>
       <Link className="portfolio-back" to="/annual-summaries">
@@ -356,13 +367,24 @@ export function AnnualCreate() {
       </Link>
       <h1>{t('an.create')}</h1>
       <p className="intro-copy">{t('an.scope')}</p>
-      <ApiRead
-        path={inventoryPath(1)}
-        parse={readInventory}
-        errorKey={annualError}
-      >
-        {(items) => <CreateForm inventory={items} />}
-      </ApiRead>
+      <div className="portfolio-panel ledger-filter">
+        <ReportYear
+          year={year}
+          onChange={(y) => setParams({ year: String(y) })}
+        />
+      </div>
+      {Number.isInteger(year) && year >= 2000 && year <= now ? (
+        <ApiRead
+          path={inventoryPath(1)}
+          parse={readInventory}
+          errorKey={annualError}
+        >
+          {/* Every entry belongs to one year, so another year starts empty. */}
+          {(items) => <CreateForm key={year} year={year} inventory={items} />}
+        </ApiRead>
+      ) : (
+        <p role="alert">{t('rp.InvalidInput')}</p>
+      )}
     </>
   )
 }

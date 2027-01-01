@@ -18,4 +18,4 @@ The report shows one portfolio's signed annual FIFO result in UAH. At 18% invest
 
 ## Prepare a summary across portfolios
 
-Open **Annual preparation summary** to select the underlying 2025 FIFO drafts across portfolios. The summary records outside activity and prior-loss claims separately. The [annual preparation guide](annual-preparation-ui.md) covers that workflow and the next stage.
+Open **Annual preparation summary** to select the underlying FIFO drafts of one year across portfolios. The summary records outside activity and prior-loss claims separately. The [annual preparation guide](annual-preparation-ui.md) covers that workflow and the next stage.
