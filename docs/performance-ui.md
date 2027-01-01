@@ -9,6 +9,22 @@ Open **Portfolios → a portfolio → Performance**. The route `/portfolios/:id/
 3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. Opening and coverage reload in UTC. Movement timestamps keep the original broker offset.
 4. Save to replace the whole statement and refresh the selected range. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
 
+Movements imported from Freedom24 are in their own list at the top. They cannot be edited, only removed one by one or all together. A removed movement returns with the next import.
+
+## Import deposits and dividends from Freedom24
+
+1. In Freedom24, export **Cash flow** and **Trades** in English as Excel, both for the whole period since the account was opened.
+2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio**. Under **Add deposits and dividends**, select **Import deposits and dividends from Freedom24**.
+3. Choose both files and select **Check files**. Nothing is saved yet. The page lists new and changed operations and the totals in the files.
+4. Compare **Cash after the import** with the cash in Freedom24. If it is different, some trades or operations are missing.
+5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the last operation in the file.
+
+The import stops and names the assets when the catalog does not have them yet. An administrator adds them first. It also stops at operations it does not know, such as a transfer out of the account.
+
+**Danger zone → Replace everything with these files** also deletes every deposit, withdrawal, dividend and fee that is not in the files, and sets the opening balance to 0 USD. The page lists them and asks for the portfolio name.
+
+The route is `/portfolios/:id/cash/import`, in `src/pages/cash-import.tsx` and `src/api/cash-import.ts`. The [cash import contract](../../zi-app-api/docs/imports/cash-import.md) explains how fees, euros and dividends are read and matched.
+
 ## Explore the results
 
 Move the pointer across the chart, drag the slider, use its arrow keys or select a date in the table. Switch between the common comparison, portfolio return and USD value. Toggle the table for balances and cash movements.

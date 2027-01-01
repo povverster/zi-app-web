@@ -136,6 +136,10 @@ Users import trades at `/portfolios/:id/trades/import`. Read the
 `version` of its preview. Every action that deletes data belongs in a `danger-zone` panel, lists what
 will be deleted and uses `TypedConfirmation`.
 
+They import deposits and dividends at `/portfolios/:id/cash/import`. Read the
+[cash import contract](../zi-app-api/docs/imports/cash-import.md). `CashMovements` shows imported movements there and
+in the cash editor. The editor sends `brokerOperationIds` back unchanged and never lets the user edit such a movement.
+
 Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
@@ -348,11 +352,13 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
    - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
-The [asset](../zi-app-api/docs/imports/asset-import.md) and [trade](../zi-app-api/docs/imports/trade-import.md) imports are done. The API guide lists the next stages.
-Later broker imports, dividends, transfers, and account recovery screens follow
+The [asset](../zi-app-api/docs/imports/asset-import.md), [trade](../zi-app-api/docs/imports/trade-import.md) and [deposit and dividend](../zi-app-api/docs/imports/cash-import.md) imports are done. The API guide lists the next stages.
+Balance records, dividend tax, transfers, and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-01 the deposit and dividend import page was added, and the cash editor got a separate list of imported movements. `npm run check` passed with 218 unit/component tests. All 82 stub browser cases passed on development and on the built preview, and all 20 real API cases passed on development. Tests use invented workbooks.
 
 On 2027-01-01 the trade history, holdings and trade import pages got one button for all missing NBU rates, shared as `src/pages/trading/missing-rates.tsx`. `npm run check` passed with 198 unit/component tests. All 80 stub browser cases passed on development and on the built preview, and all 19 real API cases passed on development. No changes to the development database.
 

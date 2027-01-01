@@ -3,6 +3,7 @@ import {
   id,
   invalid,
   list,
+  optional,
   optionalId,
   record,
   text,
@@ -111,12 +112,17 @@ export function readPerformance(v: unknown) {
     sessions,
   }
 }
-export const kinds = ['Deposit', 'Withdrawal', 'NetDividend'] as const
+export const kinds = ['Deposit', 'Withdrawal', 'NetDividend', 'Fee'] as const
 export type Movement = {
   kind: (typeof kinds)[number]
   amountUsd: string
   effectiveAt: string
   instrumentId: string | null
+  /** A deposit fee or withheld tax that the amount no longer contains. */
+  deductedUsd?: string
+  /** Set by an import. Such a movement goes back to the API unchanged. */
+  brokerOperationIds?: string | null
+  symbol?: string | null
 }
 export type Statement = {
   expectedRevision: number
@@ -134,13 +140,20 @@ export function readCash(v: unknown): Statement {
     const kind = kinds.find((k) => k === item.kind) ?? invalid()
     const instrumentId = optionalId(item.instrumentId)
     const amountUsd = amount(item.amountUsd)
-    if (!validAmount(amountUsd) || (instrumentId && kind !== 'NetDividend'))
+    const brokerOperationIds = optional(item.brokerOperationIds ?? null)
+    if (
+      (!brokerOperationIds && !validAmount(amountUsd)) ||
+      (instrumentId && kind !== 'NetDividend')
+    )
       invalid()
     return {
       kind,
       amountUsd,
       instrumentId,
       effectiveAt: instant(item.effectiveAtOriginal),
+      deductedUsd: amount(item.deductedUsd ?? '0'),
+      brokerOperationIds,
+      symbol: optional(item.symbol ?? null),
     }
   })
   if (

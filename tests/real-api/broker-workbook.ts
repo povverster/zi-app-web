@@ -79,6 +79,36 @@ export const tradeRows = (...rows: Row[]) =>
       ],
     ),
   ])
+type CashRow = {
+  number: number
+  direction: string
+  amount: number
+  day?: number
+  comment?: string
+  currency?: string
+}
+// The cash flow file uses the same days and times as the trades above.
+export const cashRows = (...rows: CashRow[]) =>
+  workbook([
+    cash,
+    ...rows.map(
+      ({
+        number,
+        direction,
+        amount,
+        day = 0,
+        comment = '',
+        currency = 'USD',
+      }) => [
+        String(number),
+        String(45839 + day + 12 / 24),
+        direction,
+        comment,
+        String(amount),
+        currency,
+      ],
+    ),
+  ])
 export const cashWorkbook = (...comments: string[]) =>
   workbook([
     cash,

@@ -376,6 +376,13 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
                 </Button>
               </ButtonGroup>
             )}
+            {!portfolio.isArchived && (
+              <ButtonGroup title={t('pf.addCash')} help={t('pf.addCashHelp')}>
+                <Button variant="secondary" asChild>
+                  <Link to={base + '/cash/import'}>{t('ci.title')}</Link>
+                </Button>
+              </ButtonGroup>
+            )}
             <ButtonGroup title={t('pf.manage')}>
               <Button variant="secondary" onClick={() => edit('rename')}>
                 {t('pf.rename')}

@@ -71,7 +71,7 @@ const en = {
   'ti.unknown':
     'If the file has assets that ZiApp does not know yet, the check lists them for your administrator.',
   'ti.intro':
-    'Upload your Freedom24 Trades file. You see every change before it is saved. Deposits, withdrawals and dividends are not imported yet.',
+    'Upload your Freedom24 Trades file. You see every change before it is saved. Deposits and dividends have their own import on the portfolio page.',
   'ti.file': 'Trades file (.xlsx)',
   'ti.fileHelp':
     'Export Trades in English as Excel, for the whole period since you opened the account. The limit is 2 MB.',
@@ -202,7 +202,7 @@ const uk: Record<keyof typeof en, string> = {
   'ti.unknown':
     'Якщо у файлі є активи, яких ZiApp ще не знає, перевірка покаже їхній список для адміністратора.',
   'ti.intro':
-    'Завантажте файл Trades із Freedom24. Ви побачите кожну зміну до збереження. Поповнення, виведення коштів і дивіденди поки не імпортуються.',
+    'Завантажте файл Trades із Freedom24. Ви побачите кожну зміну до збереження. Для поповнень і дивідендів є окремий імпорт на сторінці портфеля.',
   'ti.file': 'Файл Trades (.xlsx)',
   'ti.fileHelp':
     'Експортуйте Trades англійською у форматі Excel за весь період від відкриття рахунку. Обсяг — до 2 МБ.',
@@ -335,7 +335,7 @@ const ru: Record<keyof typeof en, string> = {
   'ti.unknown':
     'Если в файле есть активы, которых ZiApp ещё не знает, проверка покажет их список для администратора.',
   'ti.intro':
-    'Загрузите файл Trades из Freedom24. Вы увидите каждое изменение до сохранения. Пополнения, вывод средств и дивиденды пока не импортируются.',
+    'Загрузите файл Trades из Freedom24. Вы увидите каждое изменение до сохранения. Для пополнений и дивидендов есть отдельный импорт на странице портфеля.',
   'ti.file': 'Файл Trades (.xlsx)',
   'ti.fileHelp':
     'Экспортируйте Trades на английском в формате Excel за весь период с открытия счёта. Объём — до 2 МБ.',
