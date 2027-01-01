@@ -122,20 +122,30 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   // 20 less a tax of 3, which was paid back 39 days later.
   await page.getByRole('link', { name: 'Back to the portfolio' }).click()
   await page.getByRole('link', { name: 'Dividends', exact: true }).click()
+  // The test database has a rate of 42 for the day of the dividend.
   await expect(page.locator('.perf-metrics dd')).toHaveText([
     '20.00 USD',
+    '840.00 UAH',
     '0.00 USD',
+    '20.00 USD',
   ])
+  await expect(page.getByRole('button', { name: /NBU rates/ })).toHaveCount(0)
   await expect(
     page.getByRole('region', { name: 'By asset' }).getByRole('row').last(),
-  ).toHaveText(symbol + 'Invented asset20.000.00')
+  ).toHaveText(symbol + 'Invented asset20.00840.000.0020.00')
   await expect(
     page.getByRole('region', { name: 'Payments: 2' }).getByRole('row'),
   ).toHaveText([
     /^Date/,
-    new RegExp(symbol + ' · Tax refund3\\.00-3\\.00$'),
-    new RegExp(symbol + '17\\.003\\.00$'),
+    new RegExp(symbol + ' · Tax refund0\\.00—0\\.00-3\\.003\\.00$'),
+    new RegExp(symbol + '20\\.0042\\.0000840\\.003\\.0017\\.00$'),
   ])
+  await page.getByLabel('Year', { exact: true }).selectOption('2025')
+  await expect(
+    page.getByRole('heading', { name: 'Dividends in 2025' }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025')
   await page.getByRole('link', { name: 'Cash acceptance' }).click()
 
   // A movement entered by hand keeps the imported ones, and a replacement deletes it.

@@ -46,6 +46,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - A portfolio has a [Dividends](docs/portfolio-ui.md#dividends) page with the received amounts and the withheld tax, in total, by year, by asset and for each payment.
 
+- The [Dividends](docs/portfolio-ui.md#dividends) page also shows the amounts before tax in dollars and in hryvnia, with the NBU rate of each payment. A year can be chosen, and one button gets all missing rates. The button is also shown after a cash import. Deploy the matching API first.
+
 - A temporary page [imports old balance records](docs/performance-ui.md#import-old-records-from-excel-temporary) from an Excel workbook. The browser reads the file, and days that already have a record do not change. It will be removed later.
 
 - A portfolio can be [compared with the S&P 500](docs/performance-ui.md#compare-with-the-sp-500-by-hand) without market prices. Record the date, the account balance and the S&P 500 level. The page shows what the same money would be worth in the index, using the imported deposits. The Performance page links to it. Deploy the matching API first.

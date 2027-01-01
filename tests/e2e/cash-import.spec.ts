@@ -108,6 +108,9 @@ test('the cash import fits every language and screen and stays accessible', asyn
       },
     }),
   )
+  await page.route('**/api' + base + '/dividends/exchange-rates/pending', (r) =>
+    r.fulfill({ json: { pending: 3 } }),
+  )
   await page.route(api + '/import/preview', (r) =>
     r.fulfill({ json: states[state] }),
   )

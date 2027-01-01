@@ -39,6 +39,7 @@ It exists to move records from an old workbook. The comment at the top of `src/p
 3. Choose both files and select **Check files**. Nothing is saved yet. The page lists new and changed operations and the totals in the files.
 4. Compare **Cash after the import** with the cash in Freedom24. If it is different, some trades or operations are missing.
 5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the last operation in the file.
+6. Select **Get NBU rates for all dividends** to see them in hryvnia on the [Dividends](portfolio-ui.md#dividends) page.
 
 The import stops and names the assets when the catalog does not have them yet. An administrator adds them first. It also stops at operations it does not know, such as a transfer out of the account.
 

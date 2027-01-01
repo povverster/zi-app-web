@@ -11,7 +11,7 @@ browser history preserve the view.
 | `/portfolios/new`           | Create a USD portfolio and open its saved details                                                      |
 | `/portfolios/:id`           | Your result and the balance form, links to the other pages, broker imports, rename, archive or restore |
 | `/portfolios/:id/balances`  | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
-| `/portfolios/:id/dividends` | See [dividends](#dividends) by year, by asset and one by one                                           |
+| `/portfolios/:id/dividends` | See [dividends](#dividends) in USD and UAH by year, asset and payment                                  |
 
 The portfolio page has four parts, from top to bottom:
 
@@ -24,13 +24,17 @@ The Performance page stays at `/portfolios/:id/performance` but has no link here
 
 ## Dividends
 
-Open **Portfolios → a portfolio → Dividends**. The page shows what the account received and the tax withheld from it:
+Open **Portfolios → a portfolio → Dividends**. The page shows the dividends before tax in dollars and hryvnia, the withheld tax and what the account received:
 
-1. **All dividends** has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
-2. **By year** and **By asset** split the same amounts.
-3. **Payments** lists every dividend, the newest first. A cancelled dividend is negative, and a tax refund is marked.
+1. If rates are missing, select **Get NBU rates for all dividends** and keep the page open until it shows **Rates added**. Until then, hryvnia amounts that need a missing rate show "—".
+2. Choose a **Year** to see only that year. The choice stays in the address, as `?year=2025`.
+3. **All dividends** has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
+4. **By year** and **By asset** split the same amounts.
+5. **Payments** lists every dividend with its NBU rate, the newest first. A cancelled dividend is negative, and a tax refund is marked.
 
-The page only shows dividends. To correct one, select **See or correct deposits and dividends** on the portfolio page. It is not a tax report.
+Before tax is the received amount plus the withheld tax. Each payment is multiplied by the NBU rate of its day, and the hryvnia totals add the exact results, so they can differ by a kopiyka from the sum of the rounded rows.
+
+The page only shows dividends. To correct one, select **See or correct deposits and dividends** on the portfolio page. It calculates no tax and is not a tax report.
 
 The page is in `src/pages/dividends.tsx`. The API calculates every total. See the [dividend contract](../../zi-app-api/docs/portfolios/dividends.md).
 

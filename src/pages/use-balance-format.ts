@@ -17,6 +17,7 @@ export function useBalanceFormat() {
   const money = number(2)
   const signed = number(2, { signDisplay: 'exceptZero' })
   const level = number(4)
+  const rate = number(10, { minimumFractionDigits: 4 })
   return {
     t,
     language,
@@ -27,6 +28,7 @@ export function useBalanceFormat() {
     usd: (value: string) => money.format(Number(value)),
     change: (value: string) => signed.format(Number(value)),
     level: (value: string) => level.format(Number(value)),
+    rate: (value: string) => rate.format(Number(value)),
     percent: (value: string | null) =>
       value === null ? '—' : displayDecimal(value, language) + '%',
   }

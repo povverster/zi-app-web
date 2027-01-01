@@ -203,6 +203,22 @@
   min-width: 0;
 }
 /* Long fund names wrap under the symbol, so the amounts stay visible on a phone. */
+.performance .dividend-scroll {
+  margin-block: 14px;
+}
+.dividend-year {
+  max-width: 240px;
+  margin-block: 18px;
+}
+/* The date or asset stays visible while the amounts move sideways. */
+.dividend-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+}
+.dividend-table thead th:first-child {
+  background: #f1f5ef;
+}
 .dividend-table small {
   display: block;
   white-space: normal;
@@ -252,7 +268,13 @@
     table-layout: fixed;
   }
   .dividend-table th:first-child {
-    width: 50%;
+    width: 25%;
+  }
+  .perf-metrics.dividend-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .performance .dividend-scroll {
+    display: none;
   }
 }
 @media (max-width: 650px) {

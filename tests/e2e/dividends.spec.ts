@@ -12,7 +12,12 @@ const portfolio = {
 }
 const base = '/portfolios/' + portfolio.id
 // Invented figures with amounts that are longer than usual.
-const money = { receivedUsd: '123456.78', withheldUsd: '18518.5' }
+const money = {
+  receivedUsd: '123456.78',
+  withheldUsd: '18518.5',
+  beforeTaxUsd: '141975.28',
+  beforeTaxUah: '6317914.157528',
+}
 const filled = {
   knownFrom: '2023-02-01',
   knownThrough: '2025-12-20',
@@ -32,12 +37,20 @@ const filled = {
     symbol: i % 3 ? 'LONGNAME' : 'AB',
     receivedUsd: ['12.34', '-1234.56', '0.45'][i % 3]!,
     withheldUsd: ['1.85', '-185.18', '-0.45'][i % 3]!,
+    beforeTaxUsd: ['14.19', '-1419.74', '0'][i % 3]!,
+    rateToUah: ['44.5001', '44.5001', null][i % 3]!,
+    beforeTaxUah: ['631.456419', '-63178.571974', '0'][i % 3]!,
   })),
 }
 const empty = {
   knownFrom: null,
   knownThrough: null,
-  total: { receivedUsd: '0', withheldUsd: '0' },
+  total: {
+    receivedUsd: '0',
+    withheldUsd: '0',
+    beforeTaxUsd: '0',
+    beforeTaxUah: '0',
+  },
   years: [],
   assets: [],
   payments: [],
@@ -52,8 +65,11 @@ test('dividends fit every language and screen and stay accessible', async ({
   let data: unknown = empty
   await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
   await page.route('**/api' + base, (r) => r.fulfill({ json: portfolio }))
-  await page.route('**/api' + base + '/dividends', (r) =>
+  await page.route('**/api' + base + '/dividends**', (r) =>
     r.fulfill({ json: data }),
+  )
+  await page.route('**/api' + base + '/dividends/exchange-rates/pending', (r) =>
+    r.fulfill({ json: { pending: data === empty ? 0 : 97 } }),
   )
   async function verify(name: string) {
     expect(
@@ -87,21 +103,31 @@ test('dividends fit every language and screen and stay accessible', async ({
     await expect(page).toHaveTitle(t['dv.title'] + ' · ZiApp')
     await verify(language + '-dividends')
     if (info.project.name.includes('mobile')) {
-      // No sideways scrolling on a phone of common size.
-      await page.setViewportSize({ width: 360, height: 800 })
-      expect(
-        await page
-          .locator('.dividend-table')
-          .evaluateAll((tables) =>
-            tables.map((table) => table.scrollWidth - table.clientWidth),
-          ),
-      ).toEqual([0, 0, 0])
-      await page.screenshot({
-        path: info.outputPath(language + '-360.png'),
-        fullPage: true,
+      // The amounts move sideways under the date, which stays in view.
+      const table = page.locator('.dividend-table').last()
+      await expect(page.getByText(t['dv.scroll'])).toBeVisible()
+      const date = table.getByRole('rowheader').first()
+      await date.scrollIntoViewIfNeeded()
+      const before = await date.boundingBox()
+      await table.evaluate((area) => area.scrollTo({ left: 1000 }))
+      await expect(
+        table.getByRole('row').nth(1).getByRole('cell').last(),
+      ).toBeInViewport()
+      expect((await date.boundingBox())!.x).toBeCloseTo(before!.x, 0)
+      await table.screenshot({
+        path: info.outputPath(language + '-scrolled.png'),
       })
-      await page.setViewportSize({ width: 320, height: 800 })
     }
+    await expect(
+      page.getByRole('button', { name: t['nr.dividendStart'] }),
+    ).toBeVisible()
+    await page.getByLabel(t['dv.year'], { exact: true }).selectOption('2024')
+    await expect(
+      page.getByRole('heading', {
+        name: t['dv.inYear'].replace('{{year}}', '2024'),
+      }),
+    ).toBeVisible()
+    await verify(language + '-year')
     await page.getByRole('button', { name: t['pf.next'] }).click()
     await expect(
       page.locator('.dividend-table').last().getByRole('row'),
