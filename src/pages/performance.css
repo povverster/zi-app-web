@@ -15,6 +15,10 @@
   line-height: 1.55;
   color: #4d625b;
 }
+.performance .perf-note a {
+  color: var(--color-forest);
+  text-decoration: underline;
+}
 .performance .perf-warning {
   background: #fff3d9;
   color: #744609;

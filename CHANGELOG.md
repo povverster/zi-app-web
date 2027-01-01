@@ -40,6 +40,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- A portfolio can be [compared with the S&P 500](docs/performance-ui.md#compare-with-the-sp-500-by-hand) without market prices. Record the date, the account balance and the S&P 500 level. The page shows what the same money would be worth in the index, using the imported deposits. The Performance page links to it. Deploy the matching API first.
+
 - Deposits and dividends can be [imported from Freedom24 files](docs/performance-ui.md#import-deposits-and-dividends-from-freedom24) on the portfolio page. Every change, the totals and the calculated cash are shown before anything is saved. The cash statement lists the imported movements separately. The danger zone replacement also deletes movements that are not in the files, and asks for the portfolio name first. Deploy the matching API first.
 
 - **Get NBU rates for all trades** adds the [missing USD to UAH rates](docs/trading-ui.md#get-nbu-rates-for-all-trades) of a whole portfolio at once. The button is on the trade history and holdings pages, and on the result page of a trade import. It shows its progress and names any dates without a rate. Deploy the matching API first.

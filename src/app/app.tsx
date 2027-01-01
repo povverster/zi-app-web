@@ -71,6 +71,9 @@ const ConfiguredReportsPage = lazy(() =>
 const CashImportPage = lazy(() =>
   import('../pages/cash-import').then((m) => ({ default: m.CashImportPage })),
 )
+const BalancesPage = lazy(() =>
+  import('../pages/balances').then((m) => ({ default: m.BalancesPage })),
+)
 const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
 
 function WorkspaceMenu({ children }: { children: ReactNode }) {
@@ -160,35 +163,39 @@ function Layout() {
                         : 'nav.trades'
                       : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
                         ? 'perf.title'
-                        : /^\/portfolios\/[^/]+\/cash\/import\/?$/.test(
-                              pathname,
-                            )
-                          ? 'ci.title'
-                          : /^\/portfolios\/[^/]+\/holdings\/?$/.test(pathname)
-                            ? 'hs.holdings'
-                            : /^\/instruments(?:\/|$)/.test(pathname)
-                              ? /^\/instruments\/import\/?$/.test(pathname)
-                                ? 'ai.title'
-                                : /^\/instruments\/[^/]+\/edit\/?$/.test(
-                                      pathname,
-                                    )
-                                  ? 'tr.editAsset'
-                                  : 'hs.splits'
-                              : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
-                                    pathname,
-                                  )
-                                ? 'rp.title'
-                                : /^\/tax-settings(?:\/|$)/.test(pathname)
-                                  ? 'rp.settings'
-                                  : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
+                        : /^\/portfolios\/[^/]+\/balances\/?$/.test(pathname)
+                          ? 'bl.title'
+                          : /^\/portfolios\/[^/]+\/cash\/import\/?$/.test(
+                                pathname,
+                              )
+                            ? 'ci.title'
+                            : /^\/portfolios\/[^/]+\/holdings\/?$/.test(
+                                  pathname,
+                                )
+                              ? 'hs.holdings'
+                              : /^\/instruments(?:\/|$)/.test(pathname)
+                                ? /^\/instruments\/import\/?$/.test(pathname)
+                                  ? 'ai.title'
+                                  : /^\/instruments\/[^/]+\/edit\/?$/.test(
                                         pathname,
                                       )
-                                    ? 'tx.title'
-                                    : /^\/annual-summaries(?:\/|$)/.test(
+                                    ? 'tr.editAsset'
+                                    : 'hs.splits'
+                                : /^\/portfolios\/[^/]+\/tax-reports(?:\/|$)/.test(
+                                      pathname,
+                                    )
+                                  ? 'rp.title'
+                                  : /^\/tax-settings(?:\/|$)/.test(pathname)
+                                    ? 'rp.settings'
+                                    : /^\/portfolios\/[^/]+\/configured-tax-reports(?:\/|$)/.test(
                                           pathname,
                                         )
-                                      ? 'tx.annual'
-                                      : 'notFound.title'
+                                      ? 'tx.title'
+                                      : /^\/annual-summaries(?:\/|$)/.test(
+                                            pathname,
+                                          )
+                                        ? 'tx.annual'
+                                        : 'notFound.title'
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -367,6 +374,7 @@ export function App() {
             path="portfolios/:id/cash/import"
             element={<CashImportPage />}
           />
+          <Route path="portfolios/:id/balances" element={<BalancesPage />} />
           <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
           <Route
             path="portfolios/:id/tax-reports/:reportId?"

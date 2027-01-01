@@ -1,3 +1,4 @@
+import { balanceResources } from './balance-resources'
 import { cashResources } from './cash-resources'
 import { importResources } from './import-resources'
 import { performanceResources } from './performance-resources'
@@ -298,6 +299,7 @@ export const resources = {
       ...annualResources.en,
       ...performanceResources.en,
       ...importResources.en,
+      ...balanceResources.en,
       ...cashResources.en,
     },
   },
@@ -314,6 +316,7 @@ export const resources = {
       ...annualResources.uk,
       ...performanceResources.uk,
       ...importResources.uk,
+      ...balanceResources.uk,
       ...cashResources.uk,
     },
   },
@@ -330,6 +333,7 @@ export const resources = {
       ...annualResources.ru,
       ...performanceResources.ru,
       ...importResources.ru,
+      ...balanceResources.ru,
       ...cashResources.ru,
     },
   },

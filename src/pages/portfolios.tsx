@@ -287,6 +287,7 @@ export function PortfolioDetailPage() {
 const views = [
   ['/holdings', 'hs.holdings'],
   ['/performance', 'perf.title'],
+  ['/balances', 'bl.title'],
   ['/trades', 'nav.trades'],
   ['/tax-reports', 'rp.title'],
   ['/configured-tax-reports', 'tx.title'],
