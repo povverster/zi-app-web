@@ -10,6 +10,7 @@ import { annualResources } from './annual-resources'
 import { tradingResources } from './trading-resources'
 import { authResources } from './auth-resources'
 import { accountResources } from './account-resources'
+import { dividendResources } from './dividend-resources'
 import { portfolioResources } from './portfolio-resources'
 const en = {
   'brand.subtitle': 'Investment workspace',
@@ -302,6 +303,7 @@ export const resources = {
       ...importResources.en,
       ...balanceResources.en,
       ...balanceImportResources.en,
+      ...dividendResources.en,
       ...cashResources.en,
     },
   },
@@ -320,6 +322,7 @@ export const resources = {
       ...importResources.uk,
       ...balanceResources.uk,
       ...balanceImportResources.uk,
+      ...dividendResources.uk,
       ...cashResources.uk,
     },
   },
@@ -338,6 +341,7 @@ export const resources = {
       ...importResources.ru,
       ...balanceResources.ru,
       ...balanceImportResources.ru,
+      ...dividendResources.ru,
       ...cashResources.ru,
     },
   },

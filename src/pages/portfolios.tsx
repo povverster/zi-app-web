@@ -289,6 +289,7 @@ const links = [
   ['/holdings', 'hs.holdings', 'pf.holdingsHelp'],
   ['/trades', 'nav.trades', 'pf.tradesHelp'],
   ['/tax-reports', 'pf.reports', 'pf.reportsHelp'],
+  ['/dividends', 'dv.title', 'pf.dividendsHelp'],
 ] as const
 
 function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {

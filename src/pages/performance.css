@@ -198,6 +198,17 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.dividend-table :is(th, td),
+.dividend-table td:last-child {
+  min-width: 0;
+}
+/* Long fund names wrap under the symbol, so the amounts stay visible on a phone. */
+.dividend-table small {
+  display: block;
+  white-space: normal;
+  font-weight: 400;
+  color: #4d625b;
+}
 .perf-scroll tr[aria-current='true'] {
   background: #e3f2e9;
 }
@@ -235,7 +246,19 @@
   padding: 12px 0;
   font-weight: 600;
 }
+@media (min-width: 651px) {
+  /* The amounts of all dividend tables line up. */
+  .dividend-table table {
+    table-layout: fixed;
+  }
+  .dividend-table th:first-child {
+    width: 50%;
+  }
+}
 @media (max-width: 650px) {
+  .dividend-table :is(th, td) {
+    padding-inline: 5px;
+  }
   .perf-metrics {
     grid-template-columns: 1fr;
     gap: 10px;

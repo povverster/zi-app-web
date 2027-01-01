@@ -24,6 +24,12 @@ export function amount(v: unknown) {
     ? v
     : invalid()
 }
+export function day(v: unknown) {
+  return typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : invalid()
+}
+export function year(v: unknown) {
+  return Number.isInteger(v) && (v as number) > 0 ? (v as number) : invalid()
+}
 export function list<T>(v: unknown, parse: (v: unknown) => T) {
   return Array.isArray(v) ? v.map(parse) : invalid()
 }

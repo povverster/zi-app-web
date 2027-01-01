@@ -42,6 +42,7 @@ const en = {
   'pf.tradesHelp': 'All purchases and sales',
   'pf.reports': 'Reports',
   'pf.reportsHelp': 'Yearly results and taxes',
+  'pf.dividendsHelp': 'What you received and the withheld tax',
   'pf.update': 'Update from Freedom24',
   'pf.updateHelp':
     'Upload the Excel files that you export from Freedom24. Import trades first.',
@@ -93,6 +94,7 @@ const uk: Record<keyof typeof en, string> = {
   'pf.tradesHelp': 'Усі купівлі та продажі',
   'pf.reports': 'Звіти',
   'pf.reportsHelp': 'Річні результати й податки',
+  'pf.dividendsHelp': 'Скільки ви отримали й скільки податку утримано',
   'pf.update': 'Оновити з Freedom24',
   'pf.updateHelp':
     'Завантажте файли Excel, експортовані з Freedom24. Спочатку імпортуйте угоди.',
@@ -144,6 +146,7 @@ const ru: Record<keyof typeof en, string> = {
   'pf.tradesHelp': 'Все покупки и продажи',
   'pf.reports': 'Отчёты',
   'pf.reportsHelp': 'Годовые результаты и налоги',
+  'pf.dividendsHelp': 'Сколько вы получили и сколько налога удержано',
   'pf.update': 'Обновить из Freedom24',
   'pf.updateHelp':
     'Загрузите файлы Excel, экспортированные из Freedom24. Сначала импортируйте сделки.',

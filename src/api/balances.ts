@@ -1,10 +1,7 @@
 import { ApiError } from './client'
-import { amount, invalid, list, record } from './ledger-values'
+import { amount, day, list, record } from './ledger-values'
 import { tradingError } from './trading'
 
-function day(v: unknown) {
-  return typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : invalid()
-}
 function balance(v: unknown) {
   const r = record(v)
   return {
