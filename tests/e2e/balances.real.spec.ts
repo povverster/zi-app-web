@@ -90,12 +90,15 @@ test('balance records use the imported deposits and follow every change', async 
   await expect(row('Gain as a share of the total paid in')).toHaveText(
     /9\.68%6\.45%$/,
   )
+  await page.getByRole('tab', { name: 'Records: 3' }).click()
   await page
     .getByRole('button', { name: 'Change the record of Aug 1, 2025' })
     .click()
   await page.getByLabel('Account balance (USD)').fill('1600')
   await page.getByRole('button', { name: 'Save record' }).click()
+  await page.getByRole('tab', { name: 'Your result' }).click()
   await expect(difference).toHaveText('-50.00 USD')
+  await page.getByRole('tab', { name: 'Records: 3' }).click()
   await page
     .getByRole('button', { name: 'Change the record of Jun 1, 2025' })
     .click()
@@ -104,6 +107,6 @@ test('balance records use the imported deposits and follow every change', async 
   await page.getByRole('button', { name: 'Delete record' }).click()
   await expect(page.getByText('Record deleted.')).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Records: 2' })).toBeVisible()
   await expect(difference).toHaveText('0.00 USD')
 })

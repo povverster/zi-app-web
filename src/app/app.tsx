@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -53,6 +54,7 @@ import {
 } from '../pages/portfolios'
 import { RequireSession } from '../auth/access'
 import { useAuth } from '../auth/context'
+import { defaultLook, showLook } from '../theme/theme'
 import { authErrorKey } from '../auth/errors'
 import { Button } from '../components/ui/button'
 const TaxReportPage = lazy(() =>
@@ -144,7 +146,7 @@ function WorkspaceMenu({ children }: { children: ReactNode }) {
 
 function Layout() {
   const { t } = useTranslation()
-  const { account, busy, store } = useAuth()
+  const { status, account, busy, store } = useAuth()
   const [logoutError, setLogoutError] = useState('')
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -206,6 +208,11 @@ function Layout() {
                                       : /^\/tax-settings(?:\/|$)/.test(pathname)
                                         ? 'rp.settings'
                                         : 'notFound.title'
+  // While the session is checked, the page keeps the colors it has.
+  useLayoutEffect(() => {
+    if (account) showLook(account.personalization)
+    else if (status === 'anonymous') showLook(defaultLook)
+  }, [status, account])
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])

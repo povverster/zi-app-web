@@ -114,6 +114,8 @@ async function enter(balance: string, level: string, date?: string) {
   }
 }
 const records = { page: base + '/balances' }
+const openTab = async (name: string) =>
+  userEvent.click(await screen.findByRole('tab', { name }))
 const save = () =>
   userEvent.click(screen.getByRole('button', { name: 'Save record' }))
 
@@ -121,7 +123,7 @@ describe('balance records', () => {
   it('compares the portfolio with the same money in the index', async () => {
     start(two, undefined, records)
     expect(
-      await screen.findByRole('heading', { name: 'Your result' }),
+      await screen.findByRole('tab', { name: 'Your result' }),
     ).toBeVisible()
     expect(screen.getByText('Jan 1, 2025 – Feb 1, 2025')).toBeVisible()
     const details = within(
@@ -139,6 +141,7 @@ describe('balance records', () => {
     expect(screen.getByText('-49.50 USD')).toBeVisible()
     expect(screen.getByText(/The index itself changed by 10%\./)).toBeVisible()
     // The newest record comes first.
+    await openTab('Records: 2')
     const list = within(screen.getByRole('region', { name: 'Records: 2' }))
     expect(list.getAllByRole('button').map((item) => item.textContent)).toEqual(
       ['Feb 1, 2025', 'Jan 1, 2025'],
@@ -222,6 +225,7 @@ describe('balance records', () => {
   })
   it('changes a record of the list', async () => {
     const writes = start(two, undefined, records)
+    await openTab('Records: 2')
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Change the record of Feb 1, 2025',
@@ -236,10 +240,14 @@ describe('balance records', () => {
     expect(writes).toEqual([
       ['PUT', '/2025-02-01', { balanceUsd: '1700', indexLevel: '5600' }],
     ])
-    expect(screen.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
+    // The list is open again for the next change.
+    expect(
+      screen.getByRole('tab', { name: 'Records: 2', selected: true }),
+    ).toBeVisible()
   })
   it('deletes a record only after the phrase is typed', async () => {
     const writes = start(two, () => Response.json(one), records)
+    await openTab('Records: 2')
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Change the record of Feb 1, 2025',
@@ -259,6 +267,7 @@ describe('balance records', () => {
     expect(await screen.findByText('Record deleted.')).toBeVisible()
     expect(writes).toEqual([['POST', '/2025-02-01/delete', undefined]])
     expect(screen.getByText(/^Add one more record later/)).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Records: 1' })).toBeVisible()
     expect(
       screen.getByRole('link', { name: 'Record your balance' }),
     ).toHaveAttribute('href', base)
@@ -305,9 +314,8 @@ describe('balance records', () => {
       ...records,
       data: { ...portfolio, isArchived: true },
     })
-    const list = within(
-      await screen.findByRole('region', { name: 'Records: 2' }),
-    )
+    await openTab('Records: 2')
+    const list = within(screen.getByRole('region', { name: 'Records: 2' }))
     expect(list.getByText('Feb 1, 2025')).toBeVisible()
     expect(list.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save record' })).toBeNull()

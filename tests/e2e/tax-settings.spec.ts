@@ -31,23 +31,32 @@ test('yearly tax settings are accessible in all three languages', async ({
     await expect(page.getByLabel(t['tx.investmentIncomePercent'])).toHaveValue(
       lang === 'en' ? '18.125' : '18,125',
     )
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true)
-    expect(
-      (
-        await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-          .analyze()
-      ).violations,
-    ).toEqual([])
-    if (lang === 'uk')
-      await page.screenshot({
-        path: info.outputPath('settings.png'),
-        fullPage: true,
-      })
+    for (const view of ['settings', 'versions']) {
+      if (view === 'versions') {
+        const name = t['tx.revisions'].replace('{{total}}', '1')
+        await page.getByRole('tab', { name }).click()
+        await expect(
+          page.getByRole('table', { name }).getByRole('cell'),
+        ).toHaveText([lang === 'en' ? '18.125%' : '18,125%', '5%', '9%'])
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      expect(
+        (
+          await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+            .analyze()
+        ).violations,
+      ).toEqual([])
+      if (lang === 'uk')
+        await page.screenshot({
+          path: info.outputPath(view + '.png'),
+          fullPage: true,
+        })
+    }
   }
 })
 test('year-specific rates accept localized decimals and reject invalid percentages before saving', async ({

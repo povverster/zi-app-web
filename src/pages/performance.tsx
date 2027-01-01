@@ -129,7 +129,7 @@ function Plot({
                 d={commands.join(' ')}
                 fill="none"
                 vectorEffect="non-scaling-stroke"
-                stroke={column ? '#995308' : '#126450'}
+                stroke={`var(--series-${column ? 1 : 0})`}
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray={column ? '7 6' : undefined}
@@ -147,7 +147,7 @@ function Plot({
                 style={{
                   left: x(index) / 10 + '%',
                   top: y(Number(v)) / 2 + '%',
-                  background: i ? '#995308' : '#126450',
+                  background: `var(--series-${i ? 1 : 0})`,
                 }}
               />
             ),
@@ -305,7 +305,7 @@ function Dashboard({ points }: { points: Point[] }) {
       <section className="portfolio-panel">
         <div className="portfolio-toolbar">
           <h2>{t('perf.' + mode)}</h2>
-          <div className="perf-switch">
+          <div className="switch">
             {modes.map((m) => (
               <button
                 key={m}

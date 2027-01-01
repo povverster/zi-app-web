@@ -62,6 +62,11 @@ const en = {
   'rp.fees': 'Fees',
   'rp.withheld': 'Tax withheld abroad',
   'rp.saleCount': 'Sales: {{total}}',
+  'rp.byAsset': 'Sales by asset',
+  'rp.byAssetIn': 'Sales by asset in {{year}}',
+  'rp.costWithFees': 'Bought for (with fees)',
+  'rp.assetHelp':
+    'Appendix Ф1 of the Ukrainian tax return has a line for each asset with these three amounts. They are rounded to 0.01 UAH, so the total can differ a little from the tax calculation.',
   'rp.saleHelp':
     'A sale of units from several purchases has a line for each purchase.',
   'rp.dividendCount': 'Dividends: {{total}}',
@@ -134,6 +139,11 @@ const uk: typeof en = {
   'rp.fees': 'Комісії',
   'rp.withheld': 'Податок, утриманий за кордоном',
   'rp.saleCount': 'Продажі: {{total}}',
+  'rp.byAsset': 'Продажі за активами',
+  'rp.byAssetIn': 'Продажі за активами у {{year}} році',
+  'rp.costWithFees': 'Куплено за (з комісіями)',
+  'rp.assetHelp':
+    'У додатку Ф1 до податкової декларації кожен актив має рядок із цими трьома сумами. Їх округлено до копійок, тому підсумок може трохи відрізнятися від розрахунку податку.',
   'rp.saleHelp':
     'Якщо продано одиниці з кількох покупок, для кожної покупки є окремий рядок.',
   'rp.dividendCount': 'Дивіденди: {{total}}',
@@ -208,6 +218,11 @@ const ru: typeof en = {
   'rp.fees': 'Комиссии',
   'rp.withheld': 'Налог, удержанный за рубежом',
   'rp.saleCount': 'Продажи: {{total}}',
+  'rp.byAsset': 'Продажи по активам',
+  'rp.byAssetIn': 'Продажи по активам в {{year}} году',
+  'rp.costWithFees': 'Куплено за (с комиссиями)',
+  'rp.assetHelp':
+    'В приложении Ф1 к украинской налоговой декларации у каждого актива есть строка с этими тремя суммами. Они округлены до копеек, поэтому итог может немного отличаться от расчёта налога.',
   'rp.saleHelp':
     'Если проданы единицы из нескольких покупок, для каждой покупки есть отдельная строка.',
   'rp.dividendCount': 'Дивиденды: {{total}}',

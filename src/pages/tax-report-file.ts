@@ -139,6 +139,42 @@ export function taxReportFile(
       ...totals,
     ],
   }
+  const byAsset: Sheet = {
+    name: t('rp.byAsset'),
+    widths: [14, 12, 40, 20, 30, 24],
+    frozen: 1,
+    rows: [
+      [
+        head(t('dv.year')),
+        head(t('dv.asset')),
+        head(t('rp.assetName')),
+        uah('rp.proceeds'),
+        uah('rp.costWithFees'),
+        uah('rp.income'),
+      ],
+      ...report.assetSales.flatMap(({ year, assets, total }): Cell[][] => {
+        const line = (amounts: typeof total, style: typeof money) => [
+          style(amounts.proceedsUah),
+          style(amounts.costUah),
+          style(amounts.profitUah),
+        ]
+        return [
+          ...assets.map(({ symbol, name, amounts }) => [
+            number(String(year)),
+            text(symbol),
+            text(name),
+            ...line(amounts, money),
+          ]),
+          [
+            bold(t('rp.sum') + ' ' + year),
+            null,
+            null,
+            ...line(total, moneyBold),
+          ],
+        ]
+      }),
+    ],
+  }
   const sales: Sheet = {
     name: t('rp.sales'),
     widths: [
@@ -227,7 +263,7 @@ export function taxReportFile(
       ],
     ],
   }
-  return createWorkbook([summary, sales, dividends])
+  return createWorkbook([summary, byAsset, sales, dividends])
 }
 
 export function taxReportFileName(

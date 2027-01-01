@@ -81,6 +81,9 @@ const rows = (name: string) =>
     .getAllByRole('row')
     .slice(1)
     .map((row) => [...row.children].map((cell) => cell.textContent).join(' | '))
+const openTab = async (name: string) =>
+  userEvent.click(await screen.findByRole('tab', { name }))
+const tabs = () => screen.getAllByRole('tab').map((item) => item.textContent)
 const warnings = () =>
   [...document.querySelectorAll('.perf-warning')].map((p) => p.textContent)
 const metrics = () =>
@@ -130,12 +133,31 @@ it('generates the last finished year for all portfolios with one click', async (
     'Total | USD | 455.00 | 400.00 | 5.00 | 50.00 | 12.00 | 0.70',
     'UAH | 18,735.00 | 16,350.00 | 206.00 | 2,179.00 | 498.00 | —',
   ])
+  // The download, the warnings and the exact amounts belong to all tabs.
+  expect(tabs()).toEqual([
+    'Summary',
+    'Sales by asset',
+    'Sales: 2',
+    'Dividends: 4',
+  ])
+  await openTab('Sales by asset')
+  expect(rows('Sales by asset in 2025')).toEqual([
+    'ACMEInvented company | 3,360.00 | 4,233.50 | -873.50',
+    'FUNDInvented fund | 15,375.00 | 12,322.50 | 3,052.50',
+    'Total | 18,735.00 | 16,556.00 | 2,179.00',
+  ])
+  expect(screen.queryByText('Total tax to pay')).toBeNull()
+  // A single year is already in the title.
+  expect(screen.queryByRole('heading', { name: '2025' })).toBeNull()
+  await openTab('Sales: 2')
   expect(rows('Invented growth · Sales: 1')).toEqual([
     'May 20, 2025NBU rate 41.0000 | FUND | Jan 10, 2025NBU rate 40.0000 | 2 | USD | 250.00 | 200.00 | 2.00 | 48.00',
     'UAH | 10,250.00 | 8,000.00 | 81.00 | 2,169.00',
     'May 20, 2025NBU rate 41.0000 | FUND | Feb 10, 2025NBU rate 42.0000 | 1 | USD | 125.00 | 100.00 | 1.00 | 24.00',
     'UAH | 5,125.00 | 4,200.00 | 41.50 | 883.50',
   ])
+  expect(rows('Invented income · Sales: 1')).toHaveLength(2)
+  await openTab('Dividends: 4')
   expect(rows('Invented growth · Dividends: 2')).toEqual([
     'Jun 2, 2025 | FUND | 10.00 | 41.5000 | 415.00 | 1.50',
     'Jun 3, 2025 | FUNDTax refund | 0.00 | — | 0.00 | -0.50',
@@ -144,7 +166,6 @@ it('generates the last finished year for all portfolios with one click', async (
     'Jul 1, 2025 | No asset | 4.00 | 41.7500 | 167.00 | 0.00',
     'Aug 1, 2025 | ACMECancelled dividend | -2.00 | 42.0000 | -84.00 | -0.30',
   ])
-  expect(rows('Invented income · Sales: 1')).toHaveLength(2)
   // Only the portfolio whose cash statement does not cover the year has a warning.
   expect(warnings()).toEqual([
     'Invented income: Your cash statement starts on Feb 1, 2025. Earlier dividends are missing. ' +
@@ -176,12 +197,16 @@ it('covers one portfolio, and an exact view shows every decimal', async () => {
     'USD | 375.00 | 300.00 | 3.00 | 72.00 | 10.00 | 1.00',
     'UAH | 15,375.00 | 12,200.00 | 122.50 | 3,052.50 | 415.00 | —',
   ])
-  expect(rows('Sales: 1')).toHaveLength(4)
   expect(warnings()).toEqual([])
   await userEvent.click(
     screen.getByLabelText('Show exact amounts without rounding'),
   )
   expect(metrics()[0]).toBe('Profit or loss from sales3052.5000000001 UAH')
+  await openTab('Sales: 1')
+  expect(rows('Sales: 1')).toHaveLength(4)
+  // The choice covers all tabs, and the tab already names the only portfolio's table.
+  expect(rows('Sales: 1')[1]).toBe('UAH | 10250 | 8000 | 81 | 2169')
+  expect(screen.queryByRole('heading', { name: 'Sales: 1' })).toBeNull()
   expect(
     screen.getByText(/A tax return covers all your portfolios/).lastChild,
   ).toHaveAttribute('href', '/tax-report')
@@ -196,6 +221,7 @@ it('takes a quarter or own dates and checks the dates first', async () => {
   expect(screen.getByLabelText('Report year')).toHaveValue('2025')
   await generate()
   await screen.findByText('There are no sales and no dividends in this period.')
+  expect(screen.queryByRole('tab')).toBeNull()
   await userEvent.selectOptions(quarter, '1')
   await userEvent.selectOptions(screen.getByLabelText('Report year'), '2026')
   await generate()
@@ -250,7 +276,33 @@ it('says when the tax is an estimate', async () => {
     'Invented income: Some dividends may be missing. Import deposits and dividends from Freedom24',
   ])
   expect(screen.queryByText(/reduces the profit from sales/)).toBeNull()
-  expect(screen.queryByRole('heading', { name: /Dividends: / })).toBeNull()
+  expect(tabs()).toEqual(['Summary', 'Sales by asset', 'Sales: 1'])
+})
+
+it('keeps the open tab in the next report and names several years', async () => {
+  const other = { ...report.assetSales[0]!, year: 2024 }
+  start([
+    complete(report),
+    complete({
+      ...report,
+      generatedAtUtc: '2026-02-10T10:05:00Z',
+      from: '2024-01-01',
+      assetSales: [other, report.assetSales[0]],
+    }),
+    complete(emptyReport),
+    complete({ ...report, assetSales: [], portfolios: [] }),
+  ])
+  await generate()
+  await openTab('Sales by asset')
+  await generate()
+  expect(await screen.findByRole('heading', { name: '2024' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: '2025' })).toBeVisible()
+  expect(rows('Sales by asset in 2024')).toHaveLength(3)
+  // Without sales the tab is gone, so the summary opens.
+  await generate()
+  await screen.findByText('There are no sales and no dividends in this period.')
+  await generate()
+  expect(await screen.findByText('Total tax to pay')).toBeVisible()
 })
 
 it('names the loss that is left for later years', async () => {
@@ -406,7 +458,27 @@ it('downloads the report on the page as an Excel file', async () => {
   await generate()
   const { fileName, sheets } = await download('Download Excel file')
   expect(fileName).toBe('Tax report for all portfolios 2025.xlsx')
-  expect(Object.keys(sheets)).toEqual(['Summary', 'Sales', 'Dividends'])
+  expect(Object.keys(sheets)).toEqual([
+    'Summary',
+    'Sales by asset',
+    'Sales',
+    'Dividends',
+  ])
+  expect(sheets['Sales by asset']).toEqual([
+    {
+      A: 'Year',
+      B: 'Asset',
+      C: 'Asset name',
+      D: 'Sold for, UAH',
+      E: 'Bought for (with fees), UAH',
+      F: 'Profit or loss, UAH',
+    },
+    // prettier-ignore
+    { A: 2025, B: 'ACME', C: 'Invented company', D: 3360, E: 4233.5, F: -873.5 },
+    // prettier-ignore
+    { A: 2025, B: 'FUND', C: 'Invented fund', D: 15375, E: 12322.5, F: 3052.5 },
+    { A: 'Total 2025', D: 18735, E: 16556, F: 2179 },
+  ])
   expect(sheets['Summary']).toEqual([
     { A: 'Tax report for 2025' },
     { A: 'Tax report for all portfolios' },
@@ -533,7 +605,12 @@ it('downloads one portfolio in the chosen language', async () => {
   expect(fileName).toBe(
     'Податковий звіт 2026-01-01 - 2026-03-31 Invented growth.xlsx',
   )
-  expect(Object.keys(sheets)).toEqual(['Підсумок', 'Продажі', 'Дивіденди'])
+  expect(Object.keys(sheets)).toEqual([
+    'Підсумок',
+    'Продажі за активами',
+    'Продажі',
+    'Дивіденди',
+  ])
   expect(sheets['Підсумок']!.slice(0, 6).map((row) => row.A)).toEqual([
     'Податковий звіт: 1 січ. 2026 – 31 бер. 2026',
     'Invented growth',

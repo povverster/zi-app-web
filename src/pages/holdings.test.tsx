@@ -90,11 +90,21 @@ function start(
   )
   return paths
 }
+/** The closed lines: asset, quantity and the result in both currencies. */
 const assets = () =>
-  screen
-    .getAllByRole('heading', { level: 2 })
-    .map((heading) => heading.textContent)
-    .filter((text) => text?.includes(' · '))
+  [...document.querySelectorAll('.positions summary')].map((line) =>
+    [...line.querySelectorAll(':scope > span')]
+      .map((cell) => cell.textContent)
+      .join(' | '),
+  )
+const openTab = async (name: string) =>
+  userEvent.click(await screen.findByRole('tab', { name }))
+const openAssets = () =>
+  Promise.all(
+    [...document.querySelectorAll('.positions summary')].map((line) =>
+      userEvent.click(line),
+    ),
+  )
 const table = (caption: string) =>
   [
     ...screen.getByText(caption).closest('table')!.querySelectorAll('tbody tr'),
@@ -107,33 +117,29 @@ const amounts = async () =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe('holdings', () => {
-  it('hides assets with zero quantity until they are asked for', async () => {
+  it('opens with the assets you hold and keeps sold ones in a tab', async () => {
     const paths = start()
-    const option = await screen.findByLabelText(
-      'Show assets with zero quantity (1)',
-    )
-    expect(option).not.toBeChecked()
-    // A tiny quantity is not zero.
-    expect(assets()).toEqual(['HELD · HELD fund', 'TINY · TINY fund'])
-    await userEvent.click(option)
-    expect(option).toBeChecked()
-    expect(assets()).toHaveLength(3)
-    await userEvent.click(option)
-    expect(assets()).toHaveLength(2)
+    await openTab('You hold: 2')
+    // A tiny quantity is not zero. Without sales there is no result.
+    expect(assets()).toEqual([
+      'HELD HELD fund | Quantity 1,234.33333333 | Net result, USD — | Net result, UAH —',
+      `TINY TINY fund | Quantity ${tiny.quantity} | Net result, USD — | Net result, UAH —`,
+    ])
+    await openTab('Sold: 1')
+    expect(assets()).toEqual([
+      'SOLD SOLD fund | Quantity 0 | Net result, USD — | Net result, UAH —',
+    ])
     expect(paths).toEqual([''])
   })
 
-  it('keeps the choice with another date', async () => {
-    const paths = start(undefined, '?assets=all')
-    expect(
-      await screen.findByLabelText('Show assets with zero quantity (1)'),
-    ).toBeChecked()
+  it('keeps the tab with another date', async () => {
+    const paths = start(undefined, '?tab=sold')
+    const sold = () =>
+      screen.findByRole('tab', { name: 'Sold: 1', selected: true })
+    expect(await sold()).toBeVisible()
     await userEvent.type(screen.getByLabelText('Date (optional)'), '2025-12-31')
     await userEvent.click(screen.getByRole('button', { name: 'Show holdings' }))
-    expect(
-      await screen.findByLabelText('Show assets with zero quantity (1)'),
-    ).toBeChecked()
-    expect(assets()).toHaveLength(3)
+    expect(await sold()).toBeVisible()
     expect(paths.at(-1)).toBe('?asOf=2025-12-31T23%3A59%3A59.999999Z')
     expect(screen.getByText('As of Jan 1, 2026 09:05 (UTC)')).toBeVisible()
     // Today is the current view, because the API refuses a later moment.
@@ -143,14 +149,17 @@ describe('holdings', () => {
       new Date().toISOString().slice(0, 10),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Show holdings' }))
-    await screen.findByLabelText('Show assets with zero quantity (1)')
+    expect(await sold()).toBeVisible()
     expect(paths.at(-1)).toBe('')
   })
 
-  it('offers the option only when something is sold', async () => {
+  it('has a tab for sold assets only when something is sold', async () => {
     start([held])
-    await amounts()
-    expect(screen.queryByLabelText(/Show assets with zero/)).toBeNull()
+    await openTab('You hold: 1')
+    expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual([
+      'You hold: 1',
+      'Realized results',
+    ])
   })
 
   it('says when everything is sold', async () => {
@@ -160,15 +169,22 @@ describe('holdings', () => {
         'You have no open positions. All assets are sold.',
       ),
     ).toBeVisible()
-    await userEvent.click(
-      screen.getByLabelText('Show assets with zero quantity (1)'),
-    )
+    await openTab('Sold: 1')
     expect(screen.queryByText(/All assets are sold/)).toBeNull()
-    expect(assets()).toEqual(['SOLD · SOLD fund'])
+    expect(assets()).toHaveLength(1)
+  })
+
+  it('says when there are no trades', async () => {
+    start([])
+    expect(
+      await screen.findByText('There are no trades up to this date.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('tab')).toBeNull()
   })
 
   it('rounds amounts to two decimals and shows exact ones on request', async () => {
     start()
+    await openTab('Realized results')
     expect(await amounts()).toEqual([
       '-1,234,567.90',
       '0.01',
@@ -179,13 +195,12 @@ describe('holdings', () => {
       '0.00',
       '0.00',
     ])
-    expect(screen.getByText('1,234.33333333')).toBeVisible()
-    expect(screen.getByText(tiny.quantity)).toBeVisible()
     await userEvent.click(
       screen.getByLabelText('Show exact amounts without rounding'),
     )
     expect(await amounts()).toEqual(Object.values(totals))
-    expect(screen.getByText(held.quantity)).toBeVisible()
+    await openTab('You hold: 2')
+    expect(assets()[0]).toContain('Quantity ' + held.quantity)
   })
 
   it('names trades by their date and rate instead of an ID', async () => {
@@ -253,7 +268,12 @@ describe('holdings', () => {
         realizedMatches: null,
       },
     ])
-    await amounts()
+    await openTab('You hold: 2')
+    expect(assets()).toEqual([
+      'HELD HELD fund | Quantity 1,234.33333333 | Net result, USD 0.00 | Net result, UAH 0.00',
+      'WAIT WAIT fund | Quantity 1 | Waiting for exchange rates',
+    ])
+    await openAssets()
     const text = screen.getByRole('main').textContent
     expect(text).toContain('Splits (1)Oct 11, 2024 04:00 · 3 : 1')
     expect(table('Open FIFO lots')).toEqual([
@@ -292,6 +312,7 @@ describe('holdings', () => {
 
   it('uses the number format of the language', async () => {
     start(undefined, '', 'uk')
+    await openTab('Реалізовані результати')
     expect((await amounts())[0]).toMatch(/^-1\s234\s567,90$/)
     await userEvent.click(
       screen.getByLabelText('Показати точні суми без округлення'),

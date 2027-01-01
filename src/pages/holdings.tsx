@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
@@ -12,9 +13,72 @@ import { useAmounts } from '../components/amounts'
 import { useBalanceFormat } from './use-balance-format'
 import { LotTable, SaleTable, TradeLink } from './holdings-tables'
 import { ExactAmounts } from '../components/exact-amounts'
+import { Tabs } from '../components/tabs'
 
 const isHeld = (p: Position) => Number(p.quantity) !== 0
-function PositionPanel({
+/** One line for each asset. A click shows its units, sales and splits. */
+function Positions({
+  positions,
+  base,
+}: {
+  positions: Position[]
+  base: string
+}) {
+  const { t } = useTranslation()
+  return (
+    <section className="portfolio-panel positions">
+      {/* Each line has its own labels for screen readers and small screens. */}
+      <div className="position-columns" aria-hidden="true">
+        <span>{t('dv.asset')}</span>
+        <span>{t('tr.quantity')}</span>
+        <span>{t('hs.colResult')}, USD</span>
+        <span>{t('hs.colResult')}, UAH</span>
+      </div>
+      {positions.map((p) => (
+        <details key={p.instrument.id}>
+          <PositionLine position={p} />
+          <PositionDetails position={p} base={base} />
+        </details>
+      ))}
+    </section>
+  )
+}
+function PositionLine({ position: p }: { position: Position }) {
+  const { t } = useTranslation()
+  const { money, quantity } = useAmounts()
+  const { symbol, name } = p.instrument
+  const figure = (label: string, value: string) => (
+    <span>
+      <small>{label}</small> {value}
+    </span>
+  )
+  const result = (currency: 'Usd' | 'Uah') =>
+    p.status === 'PendingRates' || !p.realizedMatches.length
+      ? '—'
+      : money(p.realizedTotals[`profit${currency}`])
+  return (
+    <summary>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span>
+        <strong>{symbol}</strong> {name !== symbol && name}
+      </span>
+      {figure(t('tr.quantity'), quantity(p.quantity))}
+      {p.status === 'PendingRates' ? (
+        <span className="position-pending">{t('hs.pending')}</span>
+      ) : (
+        (['Usd', 'Uah'] as const).map((currency) => (
+          <Fragment key={currency}>
+            {figure(
+              t('hs.colResult') + ', ' + currency.toUpperCase(),
+              result(currency),
+            )}
+          </Fragment>
+        ))
+      )}
+    </summary>
+  )
+}
+function PositionDetails({
   position: p,
   base,
 }: {
@@ -26,36 +90,9 @@ function PositionPanel({
   const { moment } = useBalanceFormat()
   const splits = '/instruments/' + p.instrument.id + '/splits'
   return (
-    <section className="portfolio-panel ledger-position">
-      <div className="ledger-heading">
-        <h2>
-          {p.instrument.symbol} · {p.instrument.name}
-        </h2>
-        <Link to={splits}>{t('hs.splits')}</Link>
-      </div>
-      <p>
-        {t('tr.quantity')} <strong>{quantity(p.quantity)}</strong>
-      </p>
-      {p.splits.length > 0 && (
-        <details>
-          <summary>
-            {t('hs.appliedSplits')} ({p.splits.length})
-          </summary>
-          <ul>
-            {p.splits.map((s) => (
-              <li key={s.id}>
-                <Link to={splits + '/' + s.id}>
-                  {moment(s.effectiveAtOriginal ?? s.effectiveAtUtc)}
-                </Link>{' '}
-                · {quantity(s.numerator)} : {quantity(s.denominator)}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+    <div>
       {p.status === 'PendingRates' ? (
         <>
-          <h3>{t('hs.pending')}</h3>
           <p>{t('hs.blocked')}</p>
           <ul>
             {p.rateBlockers.map((b) => (
@@ -68,30 +105,46 @@ function PositionPanel({
         </>
       ) : (
         <>
-          <Totals caption="hs.positionTotals" value={p.realizedTotals} />
-          <details>
-            <summary>
-              {t('hs.lots')} ({p.openLots.length})
-            </summary>
-            {p.openLots.length === 0 ? (
-              <p>{t('hs.noLots')}</p>
-            ) : (
+          {p.openLots.length > 0 && (
+            <>
+              <h3>
+                {t('hs.lots')} ({p.openLots.length})
+              </h3>
               <LotTable base={base} lots={p.openLots} />
-            )}
-          </details>
-          <details>
-            <summary>
-              {t('hs.matches')} ({p.realizedMatches.length})
-            </summary>
-            {p.realizedMatches.length === 0 ? (
-              <p>{t('hs.noMatches')}</p>
-            ) : (
+            </>
+          )}
+          {p.realizedMatches.length > 0 && (
+            <>
+              <h3>
+                {t('hs.matches')} ({p.realizedMatches.length})
+              </h3>
               <SaleTable base={base} sales={p.realizedMatches} />
-            )}
-          </details>
+              <Totals caption="hs.positionTotals" value={p.realizedTotals} />
+            </>
+          )}
         </>
       )}
-    </section>
+      {p.splits.length > 0 && (
+        <>
+          <h3>
+            {t('hs.appliedSplits')} ({p.splits.length})
+          </h3>
+          <ul>
+            {p.splits.map((s) => (
+              <li key={s.id}>
+                <Link to={splits + '/' + s.id}>
+                  {moment(s.effectiveAtOriginal ?? s.effectiveAtUtc)}
+                </Link>{' '}
+                · {quantity(s.numerator)} : {quantity(s.denominator)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>
+        <Link to={splits}>{t('hs.splits')}</Link>
+      </p>
+    </div>
   )
 }
 const today = () => new Date().toISOString().slice(0, 10)
@@ -147,14 +200,11 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
   const [refresh, setRefresh] = useState(0)
   // Older links contain a time after the date.
   const asOf = (params.get('asOf') ?? '').slice(0, 10)
-  // The address keeps the choice for the way back from a trade.
-  const [all, setAll] = useState(params.get('assets') === 'all')
-  const view = (time: string, withSold: boolean) =>
+  // The address keeps the tab for the way back from a trade.
+  const [tab, setTab] = useState(params.get('tab') ?? '')
+  const view = (time: string, tab: string) =>
     setParams(
-      {
-        ...(time && { asOf: time }),
-        ...(withSold && { assets: 'all' }),
-      },
+      { ...(time && { asOf: time }), ...(tab && { tab }) },
       { replace: time === asOf },
     )
   const base = '/portfolios/' + portfolio.id
@@ -178,7 +228,7 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
         initial={asOf}
         apply={(value) => {
           if (value === asOf) setRefresh((n) => n + 1)
-          else view(value, all)
+          else view(value, tab)
         }}
       />
       {!portfolio.isArchived && (
@@ -200,46 +250,60 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
           {(data) => {
             if (data.portfolioId !== portfolio.id)
               return <p role="alert">{t('pf.missing')}</p>
+            if (!data.positions.length)
+              return <p className="portfolio-panel">{t('hs.empty')}</p>
             const held = data.positions.filter(isHeld)
-            const sold = data.positions.length - held.length
+            const sold = data.positions.filter((p) => !isHeld(p))
             return (
               <>
-                <section className="portfolio-panel">
-                  <h2>{t('hs.portfolioTotals')}</h2>
-                  {data.realizedTotals ? (
-                    <Totals caption="hs.realized" value={data.realizedTotals} />
-                  ) : (
-                    <p role="status">{t('hs.totalPending')}</p>
-                  )}
-                  <ExactAmounts />
-                  <p>{t('hs.asOfTime', { time: moment(data.asOfUtc) })}</p>
-                </section>
-                {!data.positions.length && (
-                  <p className="portfolio-panel">{t('hs.empty')}</p>
-                )}
-                {sold > 0 && (
-                  <label className="view-option">
-                    <input
-                      type="checkbox"
-                      checked={all}
-                      onChange={({ target }) => {
-                        setAll(target.checked)
-                        view(asOf, target.checked)
-                      }}
-                    />{' '}
-                    {t('hs.showSold', { count: sold })}
-                  </label>
-                )}
-                {sold > 0 && !held.length && !all && (
-                  <p className="portfolio-panel">{t('hs.allSold')}</p>
-                )}
-                {(all ? data.positions : held).map((p) => (
-                  <PositionPanel
-                    key={p.instrument.id}
-                    position={p}
-                    base={base}
-                  />
-                ))}
+                <p className="mt-5">
+                  {t('hs.asOfTime', { time: moment(data.asOfUtc) })}
+                </p>
+                <Tabs
+                  label={t('hs.holdings')}
+                  open={tab}
+                  onOpen={(next) => {
+                    setTab(next)
+                    view(asOf, next)
+                  }}
+                  aside={<ExactAmounts />}
+                  tabs={[
+                    {
+                      id: 'held',
+                      label: t('hs.held', { total: held.length }),
+                      content: held.length ? (
+                        <Positions positions={held} base={base} />
+                      ) : (
+                        <p className="portfolio-panel">{t('hs.allSold')}</p>
+                      ),
+                    },
+                    ...(sold.length
+                      ? [
+                          {
+                            id: 'sold',
+                            label: t('hs.sold', { total: sold.length }),
+                            content: <Positions positions={sold} base={base} />,
+                          },
+                        ]
+                      : []),
+                    {
+                      id: 'results',
+                      label: t('hs.portfolioTotals'),
+                      content: (
+                        <section className="portfolio-panel">
+                          {data.realizedTotals ? (
+                            <Totals
+                              caption="hs.realized"
+                              value={data.realizedTotals}
+                            />
+                          ) : (
+                            <p role="status">{t('hs.totalPending')}</p>
+                          )}
+                        </section>
+                      ),
+                    },
+                  ]}
+                />
               </>
             )
           }}

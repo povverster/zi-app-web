@@ -91,6 +91,60 @@ test('a user changes their own name, email and password; other devices are signe
   await otherContext.close()
 })
 
+test('a user and an administrator keep their own colors on every device', async ({
+  page,
+  browser,
+}) => {
+  const theme = (on: Page) =>
+    on.evaluate(() => ({ ...document.documentElement.dataset }))
+  async function choose(on: Page, mode: string, color: string) {
+    await followNavigation(on, 'My account')
+    const look = on.getByRole('region', { name: 'Appearance' })
+    const saved = on.waitForResponse('**/api/account/personalization')
+    await look.getByRole('button', { name: mode }).click()
+    await look.getByRole('button', { name: color }).click()
+    expect((await saved).status()).toBe(200)
+  }
+  // Other tests share the first administrator, so this one gets its own.
+  await signIn(page)
+  const email = await createAccount(page)
+  const admin = await createAccount(page, 'en', 'SuperAdmin')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/login')
+  await signIn(page, admin)
+  await choose(page, 'Light', 'Red')
+  const context = await browser.newContext()
+  const user = await context.newPage()
+  await signIn(user, email)
+  expect(await theme(user)).toEqual({})
+  await choose(user, 'Dark', 'Blue')
+  await user.getByRole('button', { name: 'Sign out' }).click()
+  await expect(user).toHaveURL('/login')
+  expect(await theme(user)).toEqual({})
+
+  // Another device has both choices after signing in, and another change of the account keeps them.
+  const otherContext = await browser.newContext()
+  const other = await otherContext.newPage()
+  await signIn(other, email)
+  expect(await theme(other)).toEqual({ mode: 'Dark', theme: 'blue' })
+  await followNavigation(other, 'My account')
+  const details = form(other, 'Name and email')
+  await details.getByLabel('Display name').fill('Colorful Investor')
+  await details.getByRole('button', { name: 'Save changes' }).click()
+  await expect(details.getByRole('status')).toHaveText('Changes saved.')
+  expect(await theme(other)).toEqual({ mode: 'Dark', theme: 'blue' })
+
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: 'Color theme: Red' }),
+  ).toBeVisible()
+  expect(await theme(page)).toEqual({ mode: 'Light', theme: 'red' })
+  await page.getByRole('button', { name: 'Restore default' }).click()
+  await expect.poll(() => theme(page)).toEqual({})
+  await context.close()
+  await otherContext.close()
+})
+
 test('an administrator edits, resets, disables and enables another account', async ({
   page,
   browser,

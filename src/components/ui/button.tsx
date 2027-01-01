@@ -8,11 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-forest text-white hover:bg-forest-dark',
-        secondary: 'border border-line bg-white text-ink hover:bg-canvas',
-        danger: 'bg-danger text-white hover:bg-danger-dark',
+        primary: 'bg-accent text-on-accent hover:bg-accent-strong',
+        secondary: 'border border-line bg-surface text-ink hover:bg-canvas',
+        danger: 'bg-danger text-on-accent hover:bg-danger-strong',
         dangerOutline:
-          'border border-danger bg-white text-danger hover:bg-danger-soft',
+          'border border-danger bg-surface text-danger hover:bg-danger-soft',
       },
     },
     defaultVariants: { variant: 'primary' },

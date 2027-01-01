@@ -1,7 +1,8 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pageSize } from '../api/portfolios'
 import type {
+  TaxAssetYear,
   TaxDividend,
   TaxPortfolio,
   TaxReport,
@@ -11,7 +12,7 @@ import type {
 import { useAmounts } from '../components/amounts'
 import { AmountTable } from '../components/ledger-money'
 import { Pager } from './trading/controls'
-import { dividendKind, isZero } from './tax-report-text'
+import { countText, dividendKind, isZero } from './tax-report-text'
 import { useBalanceFormat } from './use-balance-format'
 
 const currencies = ['Usd', 'Uah'] as const
@@ -153,14 +154,59 @@ export function TotalsTable({
   )
 }
 
+/** Lines for appendix Ф1 of the tax return, which the user copies into the form. */
+export function AssetTables({ years }: { years: TaxAssetYear[] }) {
+  const { t } = useTranslation()
+  const { money } = useAmounts()
+  const line = ({ proceedsUah, costUah, profitUah }: TaxAssetYear['total']) =>
+    [proceedsUah, costUah, profitUah].map((value, i) => (
+      <td key={i}>{money(value)}</td>
+    ))
+  return (
+    <>
+      <p className="perf-note">{t('rp.assetHelp')}</p>
+      {years.map(({ year, assets, total }) => (
+        <div className="lot-table report-table asset-sales" key={year}>
+          {years.length > 1 && <h3>{year}</h3>}
+          <AmountTable caption={t('rp.byAssetIn', { year })}>
+            <thead>
+              <tr>
+                <th scope="col">{t('dv.asset')}</th>
+                <th scope="col">{t('rp.proceeds')}, UAH</th>
+                <th scope="col">{t('rp.costWithFees')}, UAH</th>
+                <th scope="col">{t('rp.income')}, UAH</th>
+              </tr>
+            </thead>
+            <tbody>
+              {assets.map(({ symbol, name, amounts }) => (
+                <tr key={symbol}>
+                  <th scope="row">
+                    {symbol}
+                    {name !== symbol && <small>{name}</small>}
+                  </th>
+                  {line(amounts)}
+                </tr>
+              ))}
+              <tr className="report-sum">
+                <th scope="row">{t('rp.sum')}</th>
+                {line(total)}
+              </tr>
+            </tbody>
+          </AmountTable>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function Paged<T>({
   title,
-  note,
+  named,
   rows,
   children,
 }: {
   title: string
-  note?: string
+  named: boolean
   rows: T[]
   children: (rows: T[], start: number) => ReactNode
 }) {
@@ -168,19 +214,20 @@ function Paged<T>({
   const start = (page - 1) * pageSize
   if (!rows.length) return null
   return (
-    <section className="portfolio-panel">
-      <h2>{title}</h2>
-      {note && <p className="perf-note">{note}</p>}
+    <section>
+      {named && <h3>{title}</h3>}
       {children(rows.slice(start, start + pageSize), start)}
       <Pager page={page} totalCount={rows.length} onPage={setPage} />
     </section>
   )
 }
-export function SalesPanel({
+function Sales({
   title,
+  named,
   rows,
 }: {
   title: string
+  named: boolean
   rows: TaxSale[]
 }) {
   const { t, day, rate } = useBalanceFormat()
@@ -194,7 +241,7 @@ export function SalesPanel({
     </>
   )
   return (
-    <Paged title={title} note={t('rp.saleHelp')} rows={rows}>
+    <Paged title={title} named={named} rows={rows}>
       {(shown) => (
         <div className="lot-table sale-table report-table report-rows">
           <AmountTable caption={title}>
@@ -240,17 +287,19 @@ export function SalesPanel({
     </Paged>
   )
 }
-export function DividendsPanel({
+function Dividends({
   title,
+  named,
   rows,
 }: {
   title: string
+  named: boolean
   rows: TaxDividend[]
 }) {
   const { t, day, rate } = useBalanceFormat()
   const { money } = useAmounts()
   return (
-    <Paged title={title} rows={rows}>
+    <Paged title={title} named={named} rows={rows}>
       {(shown, start) => (
         <div className="lot-table report-table report-rows">
           <AmountTable caption={title}>
@@ -288,32 +337,39 @@ export function DividendsPanel({
     </Paged>
   )
 }
+/** The sales or the dividends, a table for each portfolio. */
 export function PortfolioRows({
+  kind,
   portfolios,
   named,
 }: {
+  kind: 'sales' | 'dividends'
   portfolios: TaxPortfolio[]
   named: boolean
 }) {
   const { t } = useTranslation()
-  return portfolios.map((item) => {
-    const title = (key: string, total: number) =>
-      (named ? item.name + ' · ' : '') + t(key, { total })
-    return (
-      <Fragment key={item.id}>
-        <SalesPanel
-          // A sale of units from several purchases has several rows.
-          title={title(
-            'rp.saleCount',
-            new Set(item.saleRows.map((row) => row.saleTradeId)).size,
-          )}
+  const title = (item: TaxPortfolio) =>
+    (named ? item.name + ' · ' : '') + countText(kind, [item], t)
+  return kind === 'sales' ? (
+    <>
+      <p className="perf-note">{t('rp.saleHelp')}</p>
+      {portfolios.map((item) => (
+        <Sales
+          key={item.id}
+          title={title(item)}
+          named={named}
           rows={item.saleRows}
         />
-        <DividendsPanel
-          title={title('rp.dividendCount', item.dividendRows.length)}
-          rows={item.dividendRows}
-        />
-      </Fragment>
-    )
-  })
+      ))}
+    </>
+  ) : (
+    portfolios.map((item) => (
+      <Dividends
+        key={item.id}
+        title={title(item)}
+        named={named}
+        rows={item.dividendRows}
+      />
+    ))
+  )
 }

@@ -21,8 +21,24 @@ const portfolio = {
 }
 // Longer amounts than usual, and enough rows for a second page.
 const sale = growth.saleRows[0]!
+const longAsset = {
+  symbol: 'LONGNAME',
+  name: 'Invented fund with an unusually long and detailed name',
+  amounts: {
+    proceedsUah: '12345678.90',
+    costUah: '12222222.80',
+    profitUah: '123456.10',
+  },
+}
 const long = {
   ...report,
+  assetSales: [
+    {
+      year: 2025,
+      assets: [report.assetSales[0]!.assets[0], longAsset],
+      total: longAsset.amounts,
+    },
+  ],
   sales: { ...report.sales, costUah: '12345678.123456' },
   portfolios: [
     {
@@ -128,11 +144,29 @@ test('the tax report fits every language and screen and stays accessible', async
     await generate.click()
     await expect(page.getByRole('heading', { name: inYear })).toBeFocused()
     await verify(language + '-all')
+    const tab = (
+      key: 'rp.byAsset' | 'rp.saleCount' | 'rp.dividendCount',
+      n = 0,
+    ) =>
+      page
+        .getByRole('tab', { name: t[key].replace('{{total}}', String(n)) })
+        .click()
+    await tab('rp.byAsset')
+    await expect(
+      page.getByRole('table').getByRole('row', { name: /LONGNAME/ }),
+    ).toBeVisible()
+    await verify(language + '-assets')
+    await tab('rp.dividendCount', 4)
+    await verify(language + '-dividends')
+    await tab('rp.saleCount', 25)
+    await verify(language + '-sales')
     const sales = page.getByRole('heading', {
       name:
         portfolio.name + ' · ' + t['rp.saleCount'].replace('{{total}}', '24'),
     })
-    const panel = page.locator('section.portfolio-panel').filter({ has: sales })
+    const panel = page.getByRole('tabpanel').locator('section').filter({
+      has: sales,
+    })
     await expect(panel.locator('tbody')).toHaveCount(20)
     await panel.getByRole('button', { name: t['pf.next'] }).click()
     await expect(panel.locator('tbody')).toHaveCount(4)
@@ -162,6 +196,7 @@ test('the tax report fits every language and screen and stays accessible', async
     const sheets = readWorkbook(await readFile(await file.path()))
     expect(Object.keys(sheets)).toEqual([
       t['rp.summary'],
+      t['rp.byAsset'],
       t['rp.sales'],
       t['rp.dividends'],
     ])

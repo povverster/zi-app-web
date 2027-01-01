@@ -26,6 +26,12 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Long pages have tabs. The [tax report](docs/tax-report-ui.md#read-the-report) has Summary, Sales by asset, Sales and Dividends. Dividends, the comparison with the S&P 500 and Tax settings have tabs for their lists.
+
+- [Holdings](docs/holdings-ui.md#reading-a-portfolio) is a list with one line for each asset, which opens with a click. Sold assets and the realized results have their own tabs, which replace the option for assets with zero quantity.
+
+- Saved versions of tax rates are a table without IDs.
+
 - One [tax report](docs/tax-report-ui.md) replaces the saved drafts, the separate tax reports and the annual preparation summary. Choose a year, a quarter or your own dates and press **Generate tax report**. It shows every sale and dividend and the tax on them in UAH. **Tax report for all portfolios** in the menu adds all portfolios up. Nothing is saved, and **Download Excel file** keeps a copy. Deploy the matching API first.
 
 - Lists of assets show symbols and names in columns, for users and administrators, and a click anywhere in a row opens or selects the asset. On a phone the name is under the symbol.
@@ -33,8 +39,6 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - [Dividends](docs/portfolio-ui.md#dividends) opens with the current year instead of all years. While it has no dividends, the newest year that has some is shown.
 
 - Only administrators see **Connection** in the menu. The page still opens at `/connection` without signing in, for the time when the API is down.
-
-- [Holdings](docs/holdings-ui.md#reading-a-portfolio) hides assets with zero quantity. An option shows them.
 
 - Holdings has a date picker instead of a field for a timestamp. Trades and splits are named by their date, with the NBU rate, instead of an ID. Open lots and sales are compact tables. Deploy the matching API first.
 
@@ -65,6 +69,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account. The sign-in page is light or dark like the device. Deploy the matching API first.
+
+- The [tax report](docs/tax-report-ui.md#read-the-report) and its Excel file have the sales by asset, as appendix Ф1 of the tax return needs them: sold for, bought for with fees, and profit or loss in UAH. Deploy the matching API first.
 
 - A portfolio has a [Dividends](docs/portfolio-ui.md#dividends) page with the received amounts and the withheld tax, in total, by year, by asset and for each payment.
 

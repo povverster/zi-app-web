@@ -154,6 +154,7 @@ test('long decimal results scroll within the named table region and keep keyboar
   await expect(
     page.getByRole('link', { name: 'National Bank of Ukraine open data' }),
   ).toBeFocused()
+  await page.getByRole('tab', { name: 'Summary' }).focus()
   await page.keyboard.press('Tab')
   const exact = page.getByLabel('Show exact amounts without rounding')
   await expect(exact).toBeFocused()

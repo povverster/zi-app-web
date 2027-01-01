@@ -41,12 +41,16 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   expect([purchase.status, sale.status]).toEqual([201, 201])
   await page.goto(base)
   await page.getByRole('link', { name: 'Holdings', exact: true }).click()
-  const position = page.locator('.ledger-position')
-  const quantity = position.locator('.ledger-heading + p')
+  const position = page.locator('.positions > details')
+  const line = position.locator('summary')
+  const quantity = line.locator(':scope > span').nth(1)
+  const results = page.getByRole('tab', { name: 'Realized results' })
   await expect(quantity).toHaveText('Quantity 2')
+  await line.click()
   await expect(
     position.getByRole('listitem').filter({ hasText: 'Rate pending' }),
   ).toHaveCount(2)
+  await results.click()
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
   // The test runner seeded these two dates in its isolated cache.
   await page
@@ -57,14 +61,16 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     .getByRole('table', { name: 'Sales up to this date' })
     .getByRole('row', { name: /Net realized gain or loss/ })
   await expect(profit.getByRole('cell')).toHaveText(['18.00', '839.00'])
-  await position.getByText('Open FIFO lots (1)').click()
+  await page.getByRole('tab', { name: 'You hold: 1' }).click()
+  await expect(line).toContainText('Net result, USD 18.00')
+  await expect(line).toContainText('Net result, UAH 839.00')
+  await line.click()
   await expect(
     position
       .getByRole('table', { name: 'Open FIFO lots' })
       .getByRole('row', { name: /^Jan 1, 2025 14:00/ })
       .getByRole('cell'),
   ).toHaveText(['2', '40.0000', '200.00', '8,000.00', '2.00', '80.00'])
-  await position.getByText('Realized FIFO matches (1)').click()
   await expect(
     position.getByRole('link', { name: 'Jan 3, 2025 14:00' }),
   ).toHaveAttribute('href', base + '/trades/' + sale.data.id)
@@ -114,13 +120,16 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await switchTo(page, email)
   await page.goto(base + '/holdings')
   await expect(quantity).toHaveText('Quantity 5')
+  await results.click()
   await expect(profit.getByRole('cell')).toHaveText(['68.50', '2,859.00'])
   await page.getByLabel('Date (optional)').fill('2025-01-01')
   await page.getByRole('button', { name: 'Show holdings', exact: true }).click()
-  await expect(quantity).toHaveText('Quantity 3')
+  // The address keeps the date and the tab.
+  await expect(page).toHaveURL(/\?asOf=2025-01-01&tab=results$/)
   await page.reload()
-  await expect(quantity).toHaveText('Quantity 3')
   await expect(profit.getByRole('cell')).toHaveText(['0.00', '0.00'])
+  await page.getByRole('tab', { name: 'You hold: 1' }).click()
+  await expect(quantity).toHaveText('Quantity 3')
   await switchTo(page)
   await page.goto(original)
   await page.getByRole('link', { name: 'Correct split' }).click()

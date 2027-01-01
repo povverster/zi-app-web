@@ -130,9 +130,11 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
     '20.00 USD',
   ])
   await expect(page.getByRole('button', { name: /NBU rates/ })).toHaveCount(0)
+  await page.getByRole('tab', { name: 'By asset' }).click()
   await expect(
     page.getByRole('region', { name: 'By asset' }).getByRole('row').last(),
   ).toHaveText(symbol + 'Invented asset20.00840.000.0020.00')
+  await page.getByRole('tab', { name: 'Payments: 2' }).click()
   await expect(
     page.getByRole('region', { name: 'Payments: 2' }).getByRole('row'),
   ).toHaveText([
