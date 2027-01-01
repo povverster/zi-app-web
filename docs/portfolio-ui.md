@@ -17,7 +17,7 @@ The portfolio page has four parts, from top to bottom:
 
 1. **Your result** compares the last recorded balance with the same money in the S&P 500. It appears after the first record.
 2. **Record your balance** is the form for a new record. It holds the page's only green button.
-3. **Holdings**, **Trade history**, **Reports** and **Dividends**. Reports opens the annual reports, which link to the tax reports.
+3. **Holdings**, **Trade history**, **Tax report** and **Dividends**.
 4. **Update from Freedom24** has both imports and a link to the cash statement.
 
 The Performance page stays at `/portfolios/:id/performance` but has no link here until real market prices exist.
@@ -80,4 +80,4 @@ the runner removed its test container and volumes. The API Release build passed.
 
 ## Following stage
 
-Portfolio detail now links to [manual trading](trading-ui.md), [holdings and splits](holdings-ui.md) and [annual portfolio reports](annual-report-ui.md).
+Portfolio detail now links to [manual trading](trading-ui.md), [holdings and splits](holdings-ui.md) and the [tax report](tax-report-ui.md).

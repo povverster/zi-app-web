@@ -117,7 +117,7 @@ The screens call the `SuperAdmin` role **Administrator**, because there is only 
 `SuperAdmin` value in code, the API and the database.
 
 Administrators have no portfolios. The API returns 403 to them for portfolio,
-trade, rate, holdings, performance, cash, tax and annual features. Put new pages of
+trade, rate, holdings, performance, cash and tax features. Put new pages of
 that kind under `<RequireSession role="User" />` and show their links only to users.
 
 Instrument and manual trade APIs are available as of 2026-09-20. Read the
@@ -199,57 +199,19 @@ Split and holdings APIs are available as of 2026-10-02. Read the
   automatic cash-in-lieu workflow exists. New entries reject duplicate active
   effective instants. Only current revisions are listed by default.
 
-Saved draft reporting APIs are available as of 2026-10-03. Read the
-[report contract](../zi-app-api/docs/reports/draft-tax-reports.md):
+### Tax report, 2027-01-01
 
-- Owner-only `POST /api/portfolios/{portfolioId}/tax-reports` with `{ "taxYear": 2025 }`
-  and CSRF saves one portfolio/year draft. Archived owned portfolios are supported.
-- GET the collection for paginated history, `/{id}` for the saved snapshot,
-  `/{id}/current-status` for source comparison, and `/{id}/export?format=csv|json`
-  for downloads. Only lowercase `csv` or `json` is accepted.
-- Select sales by their unchanged broker calendar year, not browser/UTC year.
-  The backend replays earlier trades/splits to consume prior FIFO lots.
-- Every report is `Draft` with `isTaxReady: false`. Do not imply tax payable,
-  official filing forms or final rounding are implemented. Preserve all decimal strings.
-- Unresolved included rates block creation with 409 `UnresolvedRates` and trade
-  blockers; there is no partial report. Report operations never fetch/resolve rates.
-- GET/export uses saved inputs/results, even after corrections. Show current-status
-  separately: Current, InputsChanged, or CurrentInputsInvalid (unknown, not current).
-  Recalculation is an explicit new POST, not replacement of the saved report.
-- Legacy runs without full snapshots return 409 `LegacySnapshotUnavailable` for
-  details/status/export; don't invent a reconstructed report in the client.
-- Download attachments unchanged. CSV prefixes user text with a literal apostrophe
-  for formula safety; import financial columns as text to avoid spreadsheet precision
-  loss. JSON retains original text and is the authoritative complete snapshot.
+Read the [tax report guide](docs/tax-report-ui.md) and the [API contract](../zi-app-api/docs/reports/period-tax-report.md). The user decided:
 
-### Filing research and separate annual summary
+- One button generates the report. It is never saved, and the user can download it as an Excel file.
+- One portfolio has its own report. A separate page covers all portfolios.
+- A period is a full year, a quarter or own dates.
+- Dividends are taxed with the dividend rate and the military levy, also those of ETFs. Tax withheld abroad never reduces the tax.
+- A loss reduces the sales of later years, but only in whole years. A part of a year is an estimate, and the page says so.
+- The API owns all arithmetic. Show its decimal strings, and never add up or round money in the browser.
 
-The [2025 filing-readiness review](../zi-app-api/docs/reports/ua-2025-filing-readiness.md)
-records the user's scope: Ukrainian tax-resident individuals, personal foreign-
-broker stock/ETF sales, initially year 2025. Legal FX/fee/loss/FIFO/rounding and
-form-version validation remains open. Research is not a new filing-ready contract.
-
-The user approved a separate taxpayer-year summary with relevant portfolios,
-outside-app activity and prior-loss claims. The
-[annual preparation API](../zi-app-api/docs/reports/annual-preparation-drafts.md)
-is implemented as of 2026-10-04. Preserve existing one-portfolio drafts.
-
-- `POST /api/annual-summaries` saves an immutable draft of one year with explicit owned
-  report IDs, broker-account aliases, external inputs and prior-loss claims.
-  Requires CSRF and explicit coverage/overlap-review confirmations.
-- GET the collection for private history; `/{id}` for saved details,
-  `/{id}/export` for exact JSON and `/{id}/current-status` for a separate comparison.
-- Show Unknown, None and Provided distinctly. Unknown external amounts are null,
-  not zero; claims are unverified and never deducted. Keep signed decimal-string
-  selected-report subtotals separate from external results and legal taxable income.
-- Render evidence references as text. Show omitted portfolios, unknown broker
-  context and possible overlap without implying legal completeness. Known overlap
-  and mixed source policy versions reject creation; no automatic latest selection.
-- Archived owned sources work. New selections create new annual IDs; never replace
-  old reports/exports. `Current` describes observed inputs only, not readiness.
-- All remain `Draft` / `isTaxReady: false`. There are no official forms, payable,
-  accepted loss deductions or client-side tax calculations. See the contract for
-  bounds, machine-readable errors and exact confirmation semantics.
+These pages replaced the saved drafts, tax reports and annual preparation summaries. The API still has their endpoints, but do not
+build on them.
 
 Use [synthetic examples](../zi-app-api/docs/domain/synthetic-examples.md) for report checks. Never transcribe personal records into UI fixtures.
 
@@ -258,40 +220,10 @@ cash and valuation APIs. Retain the synthetic price warning until a live source 
 
 ## Development progress
 
-### Available backend: user-configured reporting, 2026-10-04
+### Yearly tax settings
 
-Read the [configured-report contract](../zi-app-api/docs/reports/configured-tax-reports.md)
-before building settings/report screens. The user clarified that configurable
-spreadsheet-based reports, not official filing certification, are the immediate
-goal. Specialist review is not a blocker for those screens/calculations.
-
-- Private `GET/POST /api/tax-settings/{year}` and `/{year}/history` save/read
-  immutable revisions; use explicit same-year settings, never today's rates for
-  older years. Percentages are decimal strings in [0, 100], up to four places.
-- The user's example is investment income 18%, military 5%, dividend income 9%.
-  No settings are implicitly seeded. The dividend rate is stored but not applied:
-  dividend tax calculation remains deferred. Performance cash statements can record net credits.
-- `POST /api/portfolios/{id}/configured-tax-reports` selects `sourceReportId`
-  and `settingsId`. GET history/details, JSON/CSV export and current-status.
-  Existing portfolio drafts and the separate annual preparation API remain.
-- Display signed `netProfitUah` and `lossUah` separately from taxes. A loss
-  of `-10000` must stay visible while income/military/total taxes show `0.00`.
-  Never replace a negative result with zero or present it as a refund.
-- Taxes apply to positive annual net realized profit only; each final tax rounds
-  to two places, half away from zero. The backend owns arithmetic; preserve strings.
-- Label `UserConfigured`, dividends `NotIncluded` and `isTaxReady: false` clearly;
-  that flag means no official filing certification, not absent configured taxes.
-  No withholding/accepted carryforward or taxpayer-wide tax aggregation exists.
-- Changing settings appends a revision; generating again creates another report.
-  Do not rewrite old displays/exports with current rates or recompute in JavaScript.
-
-### Current handoff for annual preparation, 2026-12-11
-
-Portfolio detail now opens annual reports for one portfolio and year. History, generation, saved FIFO inputs and matches, loss/gain totals, current-status comparison and CSV/JSON downloads work for active and archived portfolios in all three languages. Use the [annual report handoff](docs/annual-report-ui.md) for the implementation, fixtures, verification and acceptance criteria.
-
-Year-specific settings and saved tax reports are available in all three languages. Start with the [configured tax UI guide](docs/configured-tax-ui.md) for routes, amount examples and checks.
-
-The [annual preparation guide](docs/annual-preparation-ui.md) covers the yearly summary, explicit portfolio selections, omissions, declared outside investments, unverified loss claims, JSON and source comparisons. The API owns the saved subtotals.
+Private `GET/POST /api/tax-settings/{year}` and `/{year}/history` save and read immutable revisions. Percentages are decimal strings in
+[0, 100] with up to four places. Each year keeps its own rates. Never use the rates of another year and never fill in a default.
 
 **Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
 
@@ -325,9 +257,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Owner-scoped portfolio list, detail, create, rename and archive/restore.
 - [x] Manual trades, instrument catalog, correction history and rate resolution.
 - [x] Current/historical holdings, FIFO matches, shared split history and administrator corrections.
-- [x] Saved annual portfolio reports, input comparison and CSV/JSON exports.
-- [x] Year-specific settings, immutable configured tax reports, change comparisons and exports.
-- [x] Separate 2025 taxpayer-year preparation screen, source comparisons and immutable JSON exports.
+- [x] Year-specific tax settings, and a tax report for one or all portfolios and any dates with an Excel file.
 - [x] Portfolio performance and synthetic S&P 500 comparison.
 - [x] Responsive navigation, accessible amount tables, validation focus and account-to-report acceptance.
 - [x] Web Dockerfile and local same-origin HTTPS rehearsal. Public staging and production verification remain open.
@@ -348,10 +278,7 @@ and cleared across account switches; a query cache must not leak prior-user data
    entry, localized display, duplicates, and API validation errors.
 5. [x] Holdings and splits: show positions and realized results, add the permitted
    split-management workflow, and verify results against the backend FIFO cases.
-6. Annual reporting screens
-   - [x] Saved portfolio/year drafts, history, lot matches, source rates, signed results, changed-input status and CSV/JSON exports.
-   - [x] Year-specific settings and configured tax reports with explicit revisions, signed losses, zero payable tax on a loss and deferred dividends.
-   - [x] Separate 2025 preparation summary with explicit coverage, unverified loss claims, status checks and saved JSON. See the [annual preparation guide](docs/annual-preparation-ui.md).
+6. [x] Tax settings for each year and the [tax report](docs/tax-report-ui.md), which replaced the saved annual reports.
 7. [x] Portfolio statistics and synthetic S&P 500 comparison.
    - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
    - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
@@ -362,10 +289,12 @@ and cleared across account switches; a query cache must not leak prior-user data
    - [ ] Verify the first real merged deployment on Ubuntu and repeat the release checklist through public HTTPS.
 
 The [asset](../zi-app-api/docs/imports/asset-import.md), [trade](../zi-app-api/docs/imports/trade-import.md) and [deposit and dividend](../zi-app-api/docs/imports/cash-import.md) imports are done. The API guide lists the next stages.
-Dividend tax, transfers, and account recovery screens follow
+Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-01 the [tax report](docs/tax-report-ui.md) replaced the saved drafts, tax reports and annual preparation summaries. `npm run check` passed with 309 unit/component tests. All 86 stub browser cases passed on development and on the built preview, and all 20 real API cases passed on development. There are fewer browser cases because the old pages are gone. Tests use invented figures. The tax report needs the matching API.
 
 On 2027-01-01 the dividends page began to open with the current year, the annual preparation summary got a year choice, and the asset lists got columns. `npm run check` passed with 287 unit/component tests. All 98 stub browser cases passed on the built preview, and all 22 real API cases passed on development. Tests use invented figures. The annual summary needs the matching API.
 
@@ -401,7 +330,7 @@ Release preparation verified locally on 2026-12-12. `npm run check` passed with 
 
 On 2026-12-12, npm run check passed including 90 unit/component tests. All 64 browser cases passed on both development and production preview. All 12 real API browser cases passed with an isolated PostgreSQL container, including the [performance example](docs/performance-ui.md). No changes to the development database.
 
-On 2026-12-11, all 86 web unit/component tests, 58 browser cases on each of development and production preview, and 11 real-API browser cases passed. The API Release build and 53 annual-summary unit, integration and migration tests passed, including the synthetic loss regression. See the [2025 summary guide](docs/annual-preparation-ui.md) for fixtures and the next stage.
+On 2026-12-11, all 86 web unit/component tests, 58 browser cases on each of development and production preview, and 11 real-API browser cases passed. The API Release build and 53 annual-summary unit, integration and migration tests passed, including the synthetic loss regression.
 
 Run from this repository root:
 
@@ -422,14 +351,14 @@ labelled disposable DB on a random loopback port, and cleans up its own resource
 Never redirect these tests at personal data. See README for preview-build checks.
 Screenshots stay in ignored test-results folders; real-auth network tracing is off
 to avoid retaining passwords/tokens. CI currently runs stub tests, not this real suite.
-The real suite includes portfolio and trade lifecycles, corrections, archive restrictions, account isolation and all three reporting workflows. Its former command,
+The real suite includes portfolio and trade lifecycles, corrections, archive restrictions, account isolation and the tax report. Its former command,
 `npm run test:auth:real`, remains an alias.
 
 Manual trading verified on 2026-11-30. All 72 unit/component tests passed,
 the production build passed, and all 36 desktop/mobile browser cases passed
 against both dev and built preview. All seven real-API browser cases passed.
 Trade entry and detail passed automated accessibility checks in en/uk/ru.
-See the [trading](docs/trading-ui.md), [holdings](docs/holdings-ui.md), [annual draft](docs/annual-report-ui.md) and [configured tax](docs/configured-tax-ui.md) guides.
+See the [trading](docs/trading-ui.md) and [holdings](docs/holdings-ui.md) guides.
 
 Portfolio stage verified locally on 2026-11-29: 66 unit/component tests, 28
 desktop/mobile Chromium cases on each of dev and built preview, and six

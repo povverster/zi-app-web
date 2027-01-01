@@ -288,7 +288,7 @@ export function PortfolioDetailPage() {
 const links = [
   ['/holdings', 'hs.holdings', 'pf.holdingsHelp'],
   ['/trades', 'nav.trades', 'pf.tradesHelp'],
-  ['/tax-reports', 'pf.reports', 'pf.reportsHelp'],
+  ['/tax-report', 'rp.title', 'pf.reportsHelp'],
   ['/dividends', 'dv.title', 'pf.dividendsHelp'],
 ] as const
 

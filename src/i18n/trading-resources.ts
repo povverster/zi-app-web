@@ -46,7 +46,7 @@ const en = {
     'Check the ISIN. It has 2 letters, then 9 letters or digits, and its last digit must match the others.',
   'tr.editAsset': 'Edit asset',
   'tr.editAssetHelp':
-    'The change applies to everyone, including trades already recorded. Saved reports keep the earlier details.',
+    'The change applies to everyone, including trades already recorded.',
   'tr.saveAsset': 'Save asset',
   'tr.assetInvalid':
     'Check the symbol, name, type and ISIN. Nothing was saved.',
@@ -165,8 +165,7 @@ const uk: Record<keyof typeof en, string> = {
   'tr.isinHelp':
     'Перевірте ISIN. У ньому 2 літери, потім 9 літер або цифр, а остання цифра має відповідати решті.',
   'tr.editAsset': 'Змінити актив',
-  'tr.editAssetHelp':
-    'Зміни побачать усі, зокрема в уже записаних угодах. У збережених звітах залишаться попередні дані.',
+  'tr.editAssetHelp': 'Зміни побачать усі, зокрема в уже записаних угодах.',
   'tr.saveAsset': 'Зберегти актив',
   'tr.assetInvalid':
     'Перевірте тикер, назву, тип та ISIN. Нічого не збережено.',
@@ -283,7 +282,7 @@ const ru: Record<keyof typeof en, string> = {
     'Проверьте ISIN. В нём 2 буквы, затем 9 букв или цифр, а последняя цифра должна соответствовать остальным.',
   'tr.editAsset': 'Изменить актив',
   'tr.editAssetHelp':
-    'Изменения увидят все, в том числе в уже записанных сделках. В сохранённых отчётах останутся прежние данные.',
+    'Изменения увидят все, в том числе в уже записанных сделках.',
   'tr.saveAsset': 'Сохранить актив',
   'tr.assetInvalid':
     'Проверьте тикер, название, тип и ISIN. Ничего не сохранено.',

@@ -10,7 +10,7 @@ const en = {
   'dv.inYear': 'Dividends in {{year}}',
   'dv.note':
     'Before tax is the received amount plus the withheld tax. In hryvnia, each payment is multiplied by the NBU rate of its day.',
-  'dv.reports': 'The tax reports in ZiApp cover sales only, not dividends.',
+  'dv.reports': 'The tax report calculates the tax on dividends.',
   'dv.scroll': 'Swipe the tables sideways to see all columns.',
   'dv.years': 'By year',
   'dv.year': 'Year',
@@ -38,8 +38,7 @@ const uk: typeof en = {
   'dv.inYear': 'Дивіденди за {{year}} рік',
   'dv.note':
     'До податку — це отримана сума разом з утриманим податком. У гривні кожну виплату помножено на курс НБУ її дня.',
-  'dv.reports':
-    'Податкові звіти в ZiApp охоплюють лише продажі, без дивідендів.',
+  'dv.reports': 'Податок з дивідендів рахує податковий звіт.',
   'dv.scroll': 'Гортайте таблиці вбік, щоб побачити всі стовпці.',
   'dv.years': 'За роками',
   'dv.year': 'Рік',
@@ -66,8 +65,7 @@ const ru: typeof en = {
   'dv.inYear': 'Дивиденды за {{year}} год',
   'dv.note':
     'До налога — это полученная сумма вместе с удержанным налогом. В гривне каждая выплата умножена на курс НБУ её дня.',
-  'dv.reports':
-    'Налоговые отчёты в ZiApp охватывают только продажи, без дивидендов.',
+  'dv.reports': 'Налог с дивидендов считает налоговый отчёт.',
   'dv.scroll': 'Листайте таблицы вбок, чтобы увидеть все столбцы.',
   'dv.years': 'По годам',
   'dv.year': 'Год',

@@ -1,6 +1,4 @@
 const en = {
-  'tx.title': 'Tax reports',
-  'tx.reportYear': 'Tax report for {{year}}',
   'tx.edit': 'Rates for {{year}}',
   'tx.accountRates':
     'These rates apply to your portfolios for the selected year. Each save creates a dated revision.',
@@ -10,7 +8,7 @@ const en = {
   'tx.militaryPercent': 'Military levy (%)',
   'tx.dividendIncomePercent': 'Dividend income tax (%)',
   'tx.dividends':
-    'The dividend rate is saved for future dividend reporting. This report covers stock and ETF sales only.',
+    'The tax report uses these rates. If you change them, generate the report again.',
   'tx.saveSettings': 'Save rates for this year',
   'tx.saved': 'Rates saved for {{year}}.',
   'tx.invalidRates':
@@ -18,51 +16,11 @@ const en = {
   'tx.revisions': 'Saved rate revisions',
   'tx.latest': 'Latest revision',
   'tx.noSettings': 'No rates have been saved for {{year}}.',
-  'tx.backDraft': 'Open source portfolio draft',
-  'tx.sourceNet': 'Net result in the selected draft',
-  'tx.choose': 'Rate revision for {{year}}',
-  'tx.select': 'Select saved rates',
-  'tx.generate': 'Save tax report',
-  'tx.manageRates': 'Manage rates for {{year}}',
-  'tx.prepare': 'Calculate tax from this draft',
-  'tx.pickDraft': 'Choose an annual portfolio draft',
-  'tx.history': 'Saved tax reports',
-  'tx.empty': 'No tax reports on this page.',
-  'tx.scope':
-    'Calculated from the selected portfolio draft and your saved rates. For use in preparing your declaration.',
-  'tx.totals': 'Sales result and tax payable',
-  'tx.netProfitUah': 'Net realized gain or loss',
-  'tx.lossUah': 'Loss for declaration preparation',
-  'tx.taxBaseUah': 'Taxable profit',
-  'tx.investmentTaxUah': 'Investment income tax',
-  'tx.militaryTaxUah': 'Military levy',
-  'tx.totalTaxUah': 'Total tax payable',
-  'tx.used': 'Rates used in this report',
-  'tx.revision': 'Rate revision ID',
-  'tx.reportId': 'Tax report ID',
-  'tx.compareTitle': 'Changes since this report',
-  'tx.compare': 'Check source and rates',
-  'tx.latestUsed': 'This report uses the latest saved rates for its year.',
-  'tx.olderUsed': 'This report uses an earlier rate revision for its year.',
-  'tx.Current': 'The portfolio inputs match the saved source draft.',
-  'tx.InputsChanged':
-    'Portfolio inputs have changed. Generate a new portfolio draft to include those changes.',
-  'tx.CurrentInputsInvalid':
-    'The current portfolio inputs could not be compared.',
-  'tx.SourceUnavailable': 'The source draft is unavailable for comparison.',
   'tx.unavailable': 'These tax records are unavailable.',
   'tx.InvalidInput': 'Check the year and percentage values.',
-  'tx.YearMismatch': 'Choose rates for the source draft’s year.',
-  'tx.InvalidSource':
-    'The source draft could not be verified. Generate a new annual draft.',
-  'tx.ArithmeticNotRepresentable':
-    'The calculated amount exceeds the supported range.',
-  'tx.annual': 'Annual preparation summary',
 }
 
 const uk: Record<keyof typeof en, string> = {
-  'tx.title': 'Податкові звіти',
-  'tx.reportYear': 'Податковий звіт за {{year}} рік',
   'tx.edit': 'Ставки за {{year}} рік',
   'tx.accountRates':
     'Ці ставки діють для ваших портфелів за вибраний рік. Кожне збереження створює нову версію з датою.',
@@ -72,7 +30,7 @@ const uk: Record<keyof typeof en, string> = {
   'tx.militaryPercent': 'Військовий збір (%)',
   'tx.dividendIncomePercent': 'ПДФО з дивідендів (%)',
   'tx.dividends':
-    'Ставку для дивідендів збережено для майбутніх звітів про дивіденди. Цей звіт охоплює лише продаж акцій та ETF.',
+    'Податковий звіт використовує ці ставки. Якщо ви їх зміните, сформуйте звіт ще раз.',
   'tx.saveSettings': 'Зберегти ставки за цей рік',
   'tx.saved': 'Ставки за {{year}} рік збережено.',
   'tx.invalidRates':
@@ -80,50 +38,11 @@ const uk: Record<keyof typeof en, string> = {
   'tx.revisions': 'Збережені версії ставок',
   'tx.latest': 'Остання версія',
   'tx.noSettings': 'За {{year}} рік ще не збережено ставок.',
-  'tx.backDraft': 'Відкрити вихідну чернетку портфеля',
-  'tx.sourceNet': 'Чистий результат у вибраній чернетці',
-  'tx.choose': 'Версія ставок за {{year}} рік',
-  'tx.select': 'Виберіть збережені ставки',
-  'tx.generate': 'Зберегти податковий звіт',
-  'tx.manageRates': 'Налаштувати ставки за {{year}} рік',
-  'tx.prepare': 'Розрахувати податки за чернеткою',
-  'tx.pickDraft': 'Вибрати річну чернетку портфеля',
-  'tx.history': 'Збережені податкові звіти',
-  'tx.empty': 'На цій сторінці немає податкових звітів.',
-  'tx.scope':
-    'Розраховано за вибраною чернеткою портфеля та вашими ставками. Для підготовки декларації.',
-  'tx.totals': 'Результат продажу та податки до сплати',
-  'tx.netProfitUah': 'Чистий реалізований прибуток або збиток',
-  'tx.lossUah': 'Збиток для підготовки декларації',
-  'tx.taxBaseUah': 'Оподатковуваний прибуток',
-  'tx.investmentTaxUah': 'ПДФО з інвестиційного прибутку',
-  'tx.militaryTaxUah': 'Військовий збір',
-  'tx.totalTaxUah': 'Усього податків до сплати',
-  'tx.used': 'Ставки цього звіту',
-  'tx.revision': 'ID версії ставок',
-  'tx.reportId': 'ID податкового звіту',
-  'tx.compareTitle': 'Зміни після збереження звіту',
-  'tx.compare': 'Перевірити вихідні дані та ставки',
-  'tx.latestUsed': 'У звіті використано останню версію ставок за цей рік.',
-  'tx.olderUsed': 'У звіті використано попередню версію ставок за цей рік.',
-  'tx.Current': 'Дані портфеля збігаються зі збереженою чернеткою.',
-  'tx.InputsChanged':
-    'Дані портфеля змінилися. Щоб урахувати зміни, створіть нову чернетку портфеля.',
-  'tx.CurrentInputsInvalid': 'Не вдалося порівняти поточні дані портфеля.',
-  'tx.SourceUnavailable': 'Вихідна чернетка недоступна для порівняння.',
   'tx.unavailable': 'Ці податкові записи недоступні.',
   'tx.InvalidInput': 'Перевірте рік і значення відсотків.',
-  'tx.YearMismatch': 'Виберіть ставки за рік вихідної чернетки.',
-  'tx.InvalidSource':
-    'Не вдалося перевірити вихідну чернетку. Створіть нову річну чернетку.',
-  'tx.ArithmeticNotRepresentable':
-    'Розрахована сума перевищує допустимий діапазон.',
-  'tx.annual': 'Річне зведення для декларування',
 }
 
 const ru: Record<keyof typeof en, string> = {
-  'tx.title': 'Налоговые отчёты',
-  'tx.reportYear': 'Налоговый отчёт за {{year}} год',
   'tx.edit': 'Ставки за {{year}} год',
   'tx.accountRates':
     'Эти ставки действуют для ваших портфелей за выбранный год. При каждом сохранении создаётся новая версия с датой.',
@@ -133,7 +52,7 @@ const ru: Record<keyof typeof en, string> = {
   'tx.militaryPercent': 'Военный сбор (%)',
   'tx.dividendIncomePercent': 'НДФЛ с дивидендов (%)',
   'tx.dividends':
-    'Ставка по дивидендам сохраняется для будущих отчётов по дивидендам. Этот отчёт охватывает только продажи акций и ETF.',
+    'Налоговый отчёт использует эти ставки. Если вы их измените, сформируйте отчёт ещё раз.',
   'tx.saveSettings': 'Сохранить ставки за этот год',
   'tx.saved': 'Ставки за {{year}} год сохранены.',
   'tx.invalidRates':
@@ -141,44 +60,7 @@ const ru: Record<keyof typeof en, string> = {
   'tx.revisions': 'Сохранённые версии ставок',
   'tx.latest': 'Последняя версия',
   'tx.noSettings': 'За {{year}} год ещё нет сохранённых ставок.',
-  'tx.backDraft': 'Открыть исходный черновик портфеля',
-  'tx.sourceNet': 'Чистый результат в выбранном черновике',
-  'tx.choose': 'Версия ставок за {{year}} год',
-  'tx.select': 'Выберите сохранённые ставки',
-  'tx.generate': 'Сохранить налоговый отчёт',
-  'tx.manageRates': 'Настроить ставки за {{year}} год',
-  'tx.prepare': 'Рассчитать налоги по черновику',
-  'tx.pickDraft': 'Выбрать годовой черновик портфеля',
-  'tx.history': 'Сохранённые налоговые отчёты',
-  'tx.empty': 'На этой странице нет налоговых отчётов.',
-  'tx.scope':
-    'Рассчитано по выбранному черновику портфеля и вашим ставкам. Для подготовки декларации.',
-  'tx.totals': 'Результат продаж и налоги к уплате',
-  'tx.netProfitUah': 'Чистая реализованная прибыль или убыток',
-  'tx.lossUah': 'Убыток для подготовки декларации',
-  'tx.taxBaseUah': 'Налогооблагаемая прибыль',
-  'tx.investmentTaxUah': 'НДФЛ с инвестиционной прибыли',
-  'tx.militaryTaxUah': 'Военный сбор',
-  'tx.totalTaxUah': 'Итого налогов к уплате',
-  'tx.used': 'Ставки этого отчёта',
-  'tx.revision': 'ID версии ставок',
-  'tx.reportId': 'ID налогового отчёта',
-  'tx.compareTitle': 'Изменения после сохранения отчёта',
-  'tx.compare': 'Проверить исходные данные и ставки',
-  'tx.latestUsed': 'В отчёте использована последняя версия ставок за этот год.',
-  'tx.olderUsed': 'В отчёте использована прежняя версия ставок за этот год.',
-  'tx.Current': 'Данные портфеля совпадают с сохранённым черновиком.',
-  'tx.InputsChanged':
-    'Данные портфеля изменились. Чтобы учесть изменения, создайте новый черновик портфеля.',
-  'tx.CurrentInputsInvalid': 'Не удалось сравнить текущие данные портфеля.',
-  'tx.SourceUnavailable': 'Исходный черновик недоступен для сравнения.',
   'tx.unavailable': 'Эти налоговые записи недоступны.',
   'tx.InvalidInput': 'Проверьте год и значения процентов.',
-  'tx.YearMismatch': 'Выберите ставки за год исходного черновика.',
-  'tx.InvalidSource':
-    'Не удалось проверить исходный черновик. Создайте новый годовой черновик.',
-  'tx.ArithmeticNotRepresentable':
-    'Рассчитанная сумма превышает допустимый диапазон.',
-  'tx.annual': 'Годовая сводка для декларирования',
 }
 export const taxResources = { en, uk, ru }

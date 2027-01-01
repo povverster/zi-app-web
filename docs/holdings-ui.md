@@ -6,7 +6,7 @@ Open **Portfolios → a portfolio → Holdings**, or open **Holdings** from its 
 
 The page shows the assets you hold. Assets with zero quantity are hidden. **Show assets with zero quantity** adds them with their results. The portfolio totals always include them.
 
-Amounts have two decimals. **Show exact amounts without rounding** displays every digit the API returned. The choice also applies to tax reports and annual summaries, which have the same option, until you reload the app. Rounding is only for reading. The database, calculations and downloaded files keep the exact values.
+Amounts have two decimals. **Show exact amounts without rounding** displays every digit the API returned. The choice also applies to the tax report, which has the same option, until you reload the app. Rounding is only for reading. The database, calculations and downloaded files keep the exact values.
 
 The default view shows the current holdings. To see an earlier day, choose a **Date** and select **Show holdings**. It includes the whole day in UTC. The URL keeps the date. Today is the same as the current view. Selecting **Show current holdings** clears the date. Historical views use the latest trade and split revisions. A correction recorded today can therefore change an earlier view.
 
@@ -29,6 +29,6 @@ To correct a current split, open it, choose **Correct split**, enter a reason, a
 - Verified with 76 frontend unit/component tests, 42 desktop/mobile browser cases each on the development server and built preview, eight browser cases against the real API, and 48 targeted backend tests (12 unit and 36 PostgreSQL integration). The production frontend and Release API builds passed. The real browser fixture buys three units, sells one and initially shows two remaining. Applying a two-for-one split between those trades gives five remaining. Correcting the split to three-for-one gives eight. A historical cutoff before the split still shows three.
 - Use synthetic records for testing. Both the browser fixtures and the backend FIFO regression cases are repeatable on another PC.
 
-## Annual reporting
+## Tax report
 
-Follow the [saved annual report guide](annual-report-ui.md) to create a FIFO draft and the [configured tax guide](configured-tax-ui.md) to calculate taxes from it.
+The [tax report](tax-report-ui.md) shows the sales of a period with their tax.
