@@ -74,6 +74,12 @@ const CashImportPage = lazy(() =>
 const BalancesPage = lazy(() =>
   import('../pages/balances').then((m) => ({ default: m.BalancesPage })),
 )
+// Temporary, see pages/balance-import.tsx.
+const BalanceImportPage = lazy(() =>
+  import('../pages/balance-import').then((m) => ({
+    default: m.BalanceImportPage,
+  })),
+)
 const AnnualSummaries = lazy(() => import('../pages/annual-summaries'))
 
 function WorkspaceMenu({ children }: { children: ReactNode }) {
@@ -163,7 +169,9 @@ function Layout() {
                         : 'nav.trades'
                       : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
                         ? 'perf.title'
-                        : /^\/portfolios\/[^/]+\/balances\/?$/.test(pathname)
+                        : /^\/portfolios\/[^/]+\/balances(?:\/import)?\/?$/.test(
+                              pathname,
+                            )
                           ? 'bl.title'
                           : /^\/portfolios\/[^/]+\/cash\/import\/?$/.test(
                                 pathname,
@@ -375,6 +383,10 @@ export function App() {
             element={<CashImportPage />}
           />
           <Route path="portfolios/:id/balances" element={<BalancesPage />} />
+          <Route
+            path="portfolios/:id/balances/import"
+            element={<BalanceImportPage />}
+          />
           <Route path="portfolios/:id/holdings" element={<HoldingsPage />} />
           <Route
             path="portfolios/:id/tax-reports/:reportId?"

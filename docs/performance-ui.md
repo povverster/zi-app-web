@@ -4,31 +4,38 @@ The daily results on the **Performance** page need market prices, which ZiApp do
 
 ## Compare with the S&P 500 by hand
 
-1. Open **Portfolios → a portfolio → Compare with the S&P 500**.
-2. Under **Add a record**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
-3. Add another record later, for example once a month. From the second record the page shows your balance, the same money in the S&P 500 and the difference.
+1. Open **Portfolios** and then your portfolio.
+2. Under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
+3. Add another record later, for example once a month. From the second record, **Your result** shows your balance, the same money in the S&P 500 and the difference.
+4. **All records and details** shows the full calculation and every record.
 
 Deposits come from the cash statement, so [import them](#import-deposits-and-dividends-from-freedom24) first. The page says when deposits may be missing, because a missing deposit looks like a gain. It also asks you to check a level that is very different from the nearest record.
 
 Select a date in the list to change its record. **Danger zone → Delete record** asks for a typed confirmation. Archived portfolios are read-only.
 
-The route is `/portfolios/:id/balances`, in `src/pages/balances.tsx` and `src/api/balances.ts`. The API calculates everything. See the [balance record contract](../../zi-app-api/docs/portfolios/balance-records.md).
+The form and the result are in `src/pages/balance-card.tsx`, and `/portfolios/:id/balances` is in `src/pages/balances.tsx`. The API calculates everything. See the [balance record contract](../../zi-app-api/docs/portfolios/balance-records.md).
 
-Open **Portfolios → a portfolio → Performance**. The route `/portfolios/:id/performance?from=2025-02-03&to=2025-02-06` selects the worked example dates. The default is year to date in UTC. Dates follow the [API trading calendar](../../zi-app-api/docs/performance/portfolio-performance.md#calendar-and-maintenance) for 2022–2028. Only completed sessions appear.
+The portfolio page has no link to this screen until real market prices exist, so open its address. The route `/portfolios/:id/performance?from=2025-02-03&to=2025-02-06` selects the worked example dates. The default is year to date in UTC. Dates follow the [API trading calendar](../../zi-app-api/docs/performance/portfolio-performance.md#calendar-and-maintenance) for 2022–2028. Only completed sessions appear.
 
 ## Enter cash
 
-1. Open **Cash statement**. Enter the opening cash in USD, including zero, and the instant it represents. Include seconds and an offset such as `16:00:00-05:00` or `21:00:00Z`.
+1. On the portfolio page, select **See or correct deposits and dividends**, or select **Cash statement** on the Performance page. Enter the opening cash in USD, including zero, and the instant it represents. Include seconds and an offset such as `16:00:00-05:00` or `21:00:00Z`.
 2. Add positive deposits, withdrawals or net dividend credits after opening. Optionally link a security to a dividend. The ledger already supplies purchases, sales and trading fees. Net credits affect performance only. Dividend tax reporting remains separate.
 3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. Opening and coverage reload in UTC. Movement timestamps keep the original broker offset.
 4. Save to replace the whole statement and refresh the selected range. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
 
 Movements imported from Freedom24 are in their own list at the top. They cannot be edited, only removed one by one or all together. A removed movement returns with the next import.
 
+### Import old records from Excel (temporary)
+
+**Import old records from Excel** next to **Save record** reads a workbook with the columns Date, Balance and S&P500, shows the rows and adds the missing days. Days that already have a record do not change. The browser reads the file, and only the three values of each day are sent.
+
+It exists to move records from an old workbook. The comment at the top of `src/pages/balance-import.tsx` lists everything to delete when it is no longer needed.
+
 ## Import deposits and dividends from Freedom24
 
 1. In Freedom24, export **Cash flow** and **Trades** in English as Excel, both for the whole period since the account was opened.
-2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio**. Under **Add deposits and dividends**, select **Import deposits and dividends from Freedom24**.
+2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio**. Under **Update from Freedom24**, select **Import deposits and dividends**.
 3. Choose both files and select **Check files**. Nothing is saved yet. The page lists new and changed operations and the totals in the files.
 4. Compare **Cash after the import** with the cash in Freedom24. If it is different, some trades or operations are missing.
 5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the last operation in the file.

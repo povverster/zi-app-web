@@ -17,6 +17,16 @@ const collection = (
   totalCount = items.length,
 ) => ({ items, page, pageSize: 20, totalCount })
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/portfolios/*/balances', (route) =>
+    route.fulfill({
+      json: {
+        depositsKnownFrom: null,
+        depositsKnownThrough: null,
+        records: [],
+        summary: null,
+      },
+    }),
+  )
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ json: testAccount }),
   )

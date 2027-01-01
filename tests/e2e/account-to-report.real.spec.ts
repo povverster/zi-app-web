@@ -109,7 +109,7 @@ for (const scenario of [
       await link(page, 'All trades').click()
       await trade(page, 'Sell', scenario.price)
       await link(page, name).click()
-      await link(page, 'Annual portfolio reports').click()
+      await link(page, 'Reports').click()
       await page.getByLabel('Report year').selectOption('2025')
       await button(page, 'Save a new draft').click()
       const result = page

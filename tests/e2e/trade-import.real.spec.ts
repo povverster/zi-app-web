@@ -27,7 +27,7 @@ test('a Freedom24 file adds, updates and replaces the trades of one portfolio', 
   })
   const base = '/portfolios/' + data.id
   await page.goto(base)
-  await page.getByRole('link', { name: 'Import trades from Freedom24' }).click()
+  await page.getByRole('link', { name: 'Import trades' }).click()
   const status = page.getByRole('status')
   async function check(...rows: Parameters<typeof tradeRows>) {
     await page.getByLabel('Trades file (.xlsx)').setInputFiles({

@@ -34,8 +34,7 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
     })
     expect(trade.status).toBe(201)
   }
-  await page.goto(base)
-  await page.getByRole('link', { name: 'Performance', exact: true }).click()
+  await page.goto(base + '/performance')
   await page.getByLabel('From', { exact: true }).fill('2025-02-03')
   await page.getByLabel('To', { exact: true }).fill('2025-02-06')
   await page.getByRole('button', { name: 'Apply dates' }).click()

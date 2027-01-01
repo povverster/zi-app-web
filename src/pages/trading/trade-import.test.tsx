@@ -232,28 +232,6 @@ describe('trade import', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('2 MB')
     expect(writes).toEqual([])
   })
-  it('is linked from an active portfolio', async () => {
-    start({}, '/portfolios/' + portfolio.id)
-    const group = within(
-      await screen.findByRole('region', { name: 'Add trades' }),
-    )
-    expect(
-      group.getByRole('link', { name: 'Import trades from Freedom24' }),
-    ).toHaveAttribute('href', base + '/import')
-    expect(group.getByRole('link', { name: 'Record a trade' })).toHaveAttribute(
-      'href',
-      base + '/new',
-    )
-    expect(group.getByText(/the check lists them/)).toBeVisible()
-  })
-  it('is not linked from an archived portfolio', async () => {
-    start({}, '/portfolios/' + portfolio.id, { ...portfolio, isArchived: true })
-    expect(await screen.findByRole('region', { name: 'View' })).toBeVisible()
-    expect(screen.queryByRole('region', { name: 'Add trades' })).toBeNull()
-    expect(
-      screen.getByRole('button', { name: 'Restore portfolio' }),
-    ).toBeVisible()
-  })
   it('is closed for an archived portfolio', async () => {
     start({}, base + '/import', { ...portfolio, isArchived: true })
     expect(

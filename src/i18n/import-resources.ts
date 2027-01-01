@@ -68,8 +68,6 @@ const en = {
   'ac.failed':
     'The request could not be confirmed. Check the list to see which assets are still there.',
   'ti.title': 'Import trades from Freedom24',
-  'ti.unknown':
-    'If the file has assets that ZiApp does not know yet, the check lists them for your administrator.',
   'ti.intro':
     'Upload your Freedom24 Trades file. You see every change before it is saved. Deposits and dividends have their own import on the portfolio page.',
   'ti.file': 'Trades file (.xlsx)',
@@ -199,8 +197,6 @@ const uk: Record<keyof typeof en, string> = {
   'ac.failed':
     'Не вдалося підтвердити запит. Перевірте список, щоб побачити, які активи залишилися.',
   'ti.title': 'Імпорт угод із Freedom24',
-  'ti.unknown':
-    'Якщо у файлі є активи, яких ZiApp ще не знає, перевірка покаже їхній список для адміністратора.',
   'ti.intro':
     'Завантажте файл Trades із Freedom24. Ви побачите кожну зміну до збереження. Для поповнень і дивідендів є окремий імпорт на сторінці портфеля.',
   'ti.file': 'Файл Trades (.xlsx)',
@@ -332,8 +328,6 @@ const ru: Record<keyof typeof en, string> = {
   'ac.failed':
     'Не удалось подтвердить запрос. Проверьте список, чтобы увидеть, какие активы остались.',
   'ti.title': 'Импорт сделок из Freedom24',
-  'ti.unknown':
-    'Если в файле есть активы, которых ZiApp ещё не знает, проверка покажет их список для администратора.',
   'ti.intro':
     'Загрузите файл Trades из Freedom24. Вы увидите каждое изменение до сохранения. Для пополнений и дивидендов есть отдельный импорт на странице портфеля.',
   'ti.file': 'Файл Trades (.xlsx)',

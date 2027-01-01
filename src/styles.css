@@ -920,38 +920,45 @@ footer {
   font-weight: 600;
 }
 .portfolio-list span,
-.portfolio-metadata dt {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-.portfolio-metadata {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 40px;
-  margin-bottom: 24px;
-}
-.portfolio-metadata dd {
-  font-weight: 600;
-}
 .portfolio-name-form {
   max-width: 34rem;
   display: grid;
   gap: 16px;
   padding: 12px 0;
 }
-.portfolio-group {
-  margin-top: 24px;
-  padding-top: 20px;
+.portfolio-links li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+}
+.portfolio-links li + li {
   border-top: 1px solid var(--color-line);
 }
-.portfolio-group h2 {
-  margin-bottom: 12px;
+.portfolio-links a {
+  font-weight: 600;
 }
-.portfolio-group p {
+.portfolio-links a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.portfolio-links li:hover a {
+  text-decoration: underline;
+}
+.portfolio-links p {
+  margin: 2px 0 0;
   font-size: 0.875rem;
   color: var(--color-muted);
 }
-.portfolio-group h2,
+.portfolio-panel.portfolio-links {
+  padding-block: 10px;
+}
+.portfolio-settings {
+  margin-top: 24px;
+}
 .portfolio-confirm h2 {
   font-size: 1.15rem;
   font-weight: 600;

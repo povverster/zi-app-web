@@ -5,12 +5,21 @@ current account's portfolios in API order. It starts with active portfolios and
 uses pages of 20. The archive filter and page are in the URL, so reload and
 browser history preserve the view.
 
-| Route                      | Actions                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `/portfolios`              | Browse portfolios, include archived records, move between pages                                        |
-| `/portfolios/new`          | Create a USD portfolio and open its saved details                                                      |
-| `/portfolios/:id`          | View name, status, currency and creation date, rename, archive or restore                              |
-| `/portfolios/:id/balances` | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
+| Route                      | Actions                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/portfolios`              | Browse portfolios, include archived records, move between pages                                                     |
+| `/portfolios/new`          | Create a USD portfolio and open its saved details                                                                   |
+| `/portfolios/:id`          | Your result and the balance form, links to holdings, trades and reports, broker imports, rename, archive or restore |
+| `/portfolios/:id/balances` | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500              |
+
+The portfolio page has four parts, from top to bottom:
+
+1. **Your result** compares the last recorded balance with the same money in the S&P 500. It appears after the first record.
+2. **Record your balance** is the form for a new record. It holds the page's only green button.
+3. **Holdings**, **Trade history** and **Reports**. Reports opens the annual reports, which link to the tax reports.
+4. **Update from Freedom24** has both imports and a link to the cash statement.
+
+The Performance page stays at `/portfolios/:id/performance` but has no link here until real market prices exist.
 
 Archive and restore require confirmation. Archiving retains records, and archived
 portfolios still reserve their names. The API permits renaming an archived portfolio.

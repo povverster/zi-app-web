@@ -22,7 +22,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- The buttons on the portfolio page are grouped by purpose: **View**, **Add trades** and **Manage portfolio**. Only the import button is green there and on the trade history page. Archived portfolios have no **Add trades** group.
+- The [portfolio page](docs/portfolio-ui.md) is much shorter. Your result and the balance form are at the top, followed by Holdings, Trade history and Reports, and one **Update from Freedom24** section with both imports. Performance has no link there until real market prices exist.
+
+- Amounts in the S&P 500 comparison use thousands separators and two decimals.
 
 - The trade history now says **Replaced or deleted** instead of **Superseded**.
 
@@ -39,6 +41,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- A temporary page [imports old balance records](docs/performance-ui.md#import-old-records-from-excel-temporary) from an Excel workbook. The browser reads the file, and days that already have a record do not change. It will be removed later.
 
 - A portfolio can be [compared with the S&P 500](docs/performance-ui.md#compare-with-the-sp-500-by-hand) without market prices. Record the date, the account balance and the S&P 500 level. The page shows what the same money would be worth in the index, using the imported deposits. The Performance page links to it. Deploy the matching API first.
 

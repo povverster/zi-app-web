@@ -94,7 +94,10 @@ test('localized charts, keyboard selection, tables and cash form', async ({
         await page.locator('.perf-row select').selectOption('NetDividend')
       }
       await expect(
-        page.getByRole('heading', { name: t['perf.title'], exact: true }),
+        page.getByRole('heading', {
+          level: 1,
+          name: t[screen === 'chart' ? 'perf.title' : 'perf.statement'],
+        }),
       ).toBeVisible()
       expect(
         await page.evaluate(

@@ -1,5 +1,6 @@
 const en = {
   'ci.title': 'Import deposits and dividends from Freedom24',
+  'ci.done': 'Back to the portfolio',
   'ci.intro':
     'Upload two Freedom24 files. You see every change before it is saved. Import your trades first, otherwise the calculated cash will be wrong.',
   'ci.file': 'Cash flow file (.xlsx)',
@@ -72,6 +73,7 @@ const en = {
 }
 const uk: Record<keyof typeof en, string> = {
   'ci.title': 'Імпорт поповнень і дивідендів із Freedom24',
+  'ci.done': 'Назад до портфеля',
   'ci.intro':
     'Завантажте два файли з Freedom24. Ви побачите кожну зміну до збереження. Спочатку імпортуйте угоди, інакше розрахований залишок коштів буде неправильним.',
   'ci.file': 'Файл руху коштів, cash flow (.xlsx)',
@@ -145,6 +147,7 @@ const uk: Record<keyof typeof en, string> = {
 }
 const ru: Record<keyof typeof en, string> = {
   'ci.title': 'Импорт пополнений и дивидендов из Freedom24',
+  'ci.done': 'Назад к портфелю',
   'ci.intro':
     'Загрузите два файла из Freedom24. Вы увидите каждое изменение до сохранения. Сначала импортируйте сделки, иначе рассчитанный остаток средств будет неверным.',
   'ci.file': 'Файл движения средств, cash flow (.xlsx)',

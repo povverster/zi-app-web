@@ -1,6 +1,6 @@
 # Saved annual portfolio reports
 
-Open **Portfolios → a portfolio → Annual portfolio reports**. Select a year and choose **Save a new draft**. The selector initially shows the last completed UTC year. You can select any supported year from 2000 through the current year. The current year includes activity recorded so far. The backend selects sales by their original broker calendar date and replays earlier FIFO lots where needed.
+Open **Portfolios → a portfolio → Reports**. Select a year and choose **Save a new draft**. The selector initially shows the last completed UTC year. You can select any supported year from 2000 through the current year. The current year includes activity recorded so far. The backend selects sales by their original broker calendar date and replays earlier FIFO lots where needed.
 
 Each save creates a separate run for that portfolio and year. Archived portfolios support the same workflow. The history lists the selected year, offers all years and preserves the filter and page in the URL. Open a draft to read its saved portfolio name, exact signed USD and UAH results, matched lots, captured trades, exchange rates and splits. Expand the calculation details for the run ID, policies and input digest. A year without sales has zero totals. Older runs without a snapshot remain identifiable in history.
 

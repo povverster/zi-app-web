@@ -20,8 +20,10 @@ Trades need an NBU rate before ZiApp can calculate profit and tax reports. When 
 
 If NBU is unavailable, the rates added so far stay. Select the button again later to continue. Trades that already have a rate never change. Archived portfolios do not show the button.
 
+## Import trades from Freedom24
+
 1. In Freedom24, export **Trades** in English as Excel, for the whole period since the account was opened.
-2. Open **Portfolios → a portfolio**. Under **Add trades**, select **Import trades from Freedom24**. The same button is on the trade history page.
+2. Open **Portfolios → a portfolio**. Under **Update from Freedom24**, select **Import trades**. The trade history page has the same import.
 3. Choose the file and select **Check file**. Nothing is saved yet. The page lists new trades, changed trades with their old and new values, and trades you corrected yourself.
 4. Select **Import trades**. New trades are added and changed ones updated. Your corrections and all other trades stay.
 

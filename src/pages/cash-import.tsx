@@ -271,9 +271,7 @@ export function CashImport({ portfolio }: { portfolio: Portfolio }) {
         <p>{t('ci.balanceNow', { amount: usd(saved.cashUsd) })}</p>
         <div className="portfolio-actions">
           <Button asChild>
-            <Link to={'/portfolios/' + portfolio.id + '/performance'}>
-              {t('perf.title')}
-            </Link>
+            <Link to={'/portfolios/' + portfolio.id}>{t('ci.done')}</Link>
           </Button>
           <Button
             variant="secondary"

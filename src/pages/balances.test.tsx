@@ -63,7 +63,12 @@ function start(
   {
     language = 'en',
     data = portfolio,
-  }: { language?: 'en' | 'uk'; data?: typeof portfolio } = {},
+    page = base,
+  }: {
+    language?: 'en' | 'uk'
+    data?: typeof portfolio
+    page?: string
+  } = {},
 ) {
   const writes: unknown[] = []
   vi.stubGlobal(
@@ -84,7 +89,7 @@ function start(
   )
   render(
     <I18nextProvider i18n={createAppI18n(language)}>
-      <MemoryRouter initialEntries={[base + '/balances']}>
+      <MemoryRouter initialEntries={[page]}>
         <AuthProvider>
           <App />
         </AuthProvider>
@@ -108,30 +113,30 @@ async function enter(balance: string, level: string, date?: string) {
     await userEvent.type(field, value)
   }
 }
+const records = { page: base + '/balances' }
 const save = () =>
   userEvent.click(screen.getByRole('button', { name: 'Save record' }))
 
 describe('balance records', () => {
   it('compares the portfolio with the same money in the index', async () => {
-    start(two)
+    start(two, undefined, records)
     expect(
-      await screen.findByRole('heading', {
-        name: 'Result from Jan 1, 2025 to Feb 1, 2025',
-      }),
+      await screen.findByRole('heading', { name: 'Your result' }),
     ).toBeVisible()
+    expect(screen.getByText('Jan 1, 2025 – Feb 1, 2025')).toBeVisible()
     const details = within(
       screen.getByRole('table', { name: 'How the result is calculated' }),
     )
     expect(details.getAllByRole('row').map((row) => row.textContent)).toEqual([
       'USDYour portfolioS&P 500',
-      'Starting balance10001000',
-      'Deposits less withdrawals550550',
-      'Total paid in15501550',
-      'Balance1600.51650',
-      'Gain50.5100',
+      'Starting balance1,000.001,000.00',
+      'Deposits less withdrawals550.00550.00',
+      'Total paid in1,550.001,550.00',
+      'Balance1,600.501,650.00',
+      'Gain+50.50+100.00',
       'Gain as a share of the total paid in3.26%6.45%',
     ])
-    expect(screen.getByText('-49.5 USD')).toBeVisible()
+    expect(screen.getByText('-49.50 USD')).toBeVisible()
     expect(screen.getByText(/The index itself changed by 10%\./)).toBeVisible()
     // The newest record comes first.
     const list = within(screen.getByRole('region', { name: 'Records: 2' }))
@@ -146,7 +151,10 @@ describe('balance records', () => {
     expect(await screen.findByLabelText('Date')).toHaveValue(
       new Intl.DateTimeFormat('sv-SE').format(new Date()),
     )
-    expect(screen.queryByText(/^Records:/)).toBeNull()
+    expect(
+      screen.getByText(/^Enter what your broker shows today\./),
+    ).toBeVisible()
+    expect(screen.queryByText('Your result')).toBeNull()
     await enter('1 600.50', '5 500.00', '2025-02-01')
     await save()
     expect(await screen.findByText('Record saved.')).toBeVisible()
@@ -158,7 +166,17 @@ describe('balance records', () => {
       ],
     ])
     expect(screen.getByLabelText('Account balance (USD)')).toHaveValue('')
-    expect(screen.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
+    expect(screen.getByText('1,600.50 USD')).toBeVisible()
+    expect(
+      screen.getByText('Last record: Feb 1, 2025, 1,600.50 USD.'),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'All records and details' }),
+    ).toHaveAttribute('href', base + '/balances')
+  })
+  it('asks for a second record after the first one', async () => {
+    start(one)
+    expect(await screen.findByText(/^Add one more record later/)).toBeVisible()
   })
   it('accepts a decimal comma in Ukrainian', async () => {
     const writes = start(none, undefined, { language: 'uk' })
@@ -171,6 +189,9 @@ describe('balance records', () => {
       screen.getByRole('button', { name: 'Зберегти запис' }),
     )
     await screen.findByText('Запис збережено.')
+    expect(
+      screen.getByText(/^Останній запис: 1 лют\. 2025, 1\s600,50 USD\.$/),
+    ).toBeVisible()
     expect(writes[0]).toMatchObject([
       'POST',
       '',
@@ -194,13 +215,13 @@ describe('balance records', () => {
     start(two)
     await enter('1600', '690', '2025-02-03')
     expect(
-      screen.getByText(/very different from 5500 on Feb 1, 2025/),
+      screen.getByText(/very different from 5,500.00 on Feb 1, 2025/),
     ).toBeVisible()
     await enter('1600', '5600')
     expect(screen.queryByText(/very different/)).toBeNull()
   })
   it('changes a record of the list', async () => {
-    const writes = start(two)
+    const writes = start(two, undefined, records)
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Change the record of Feb 1, 2025',
@@ -215,10 +236,10 @@ describe('balance records', () => {
     expect(writes).toEqual([
       ['PUT', '/2025-02-01', { balanceUsd: '1700', indexLevel: '5600' }],
     ])
-    expect(screen.getByRole('heading', { name: 'Add a record' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
   })
   it('deletes a record only after the phrase is typed', async () => {
-    const writes = start(two, () => Response.json(one))
+    const writes = start(two, () => Response.json(one), records)
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Change the record of Feb 1, 2025',
@@ -226,7 +247,9 @@ describe('balance records', () => {
     )
     const zone = within(screen.getByRole('region', { name: 'Danger zone' }))
     expect(
-      zone.getByText(/record of Feb 1, 2025: 1600.5 USD, S&P 500 5500\./),
+      zone.getByText(
+        /record of Feb 1, 2025: 1,600.50 USD, S&P 500 5,500\.00\./,
+      ),
     ).toBeVisible()
     await userEvent.click(zone.getByRole('button', { name: 'Delete record' }))
     expect(zone.getByRole('button', { name: 'Delete record' })).toBeDisabled()
@@ -235,9 +258,10 @@ describe('balance records', () => {
     await userEvent.click(zone.getByRole('button', { name: 'Delete record' }))
     expect(await screen.findByText('Record deleted.')).toBeVisible()
     expect(writes).toEqual([['POST', '/2025-02-01/delete', undefined]])
+    expect(screen.getByText(/^Add one more record later/)).toBeVisible()
     expect(
-      screen.getByText('Add one more record to see the comparison.'),
-    ).toBeVisible()
+      screen.getByRole('link', { name: 'Record your balance' }),
+    ).toHaveAttribute('href', base)
   })
   it('says when deposits may be missing', async () => {
     start({
@@ -277,7 +301,10 @@ describe('balance records', () => {
     expect(screen.getByLabelText('S&P 500 level')).toHaveValue('5500')
   })
   it('only shows the records of an archived portfolio', async () => {
-    start(two, undefined, { data: { ...portfolio, isArchived: true } })
+    start(two, undefined, {
+      ...records,
+      data: { ...portfolio, isArchived: true },
+    })
     const list = within(
       await screen.findByRole('region', { name: 'Records: 2' }),
     )
@@ -285,11 +312,49 @@ describe('balance records', () => {
     expect(list.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save record' })).toBeNull()
   })
+  it('keeps the portfolio page short', async () => {
+    start(two)
+    expect(await screen.findByText('1,600.50 USD')).toBeVisible()
+    expect(screen.queryByRole('table')).toBeNull()
+    const links = (name: string) =>
+      screen.getByRole('link', { name }).getAttribute('href')
+    expect([
+      links('Holdings'),
+      links('Trade history'),
+      links('Reports'),
+      links('Import trades'),
+      links('Import deposits and dividends'),
+      links('See or correct deposits and dividends'),
+    ]).toEqual(
+      [
+        '/holdings',
+        '/trades',
+        '/tax-reports',
+        '/trades/import',
+        '/cash/import',
+        '/performance#cash',
+      ].map((page) => base + page),
+    )
+  })
+  it('hides everything that changes an archived portfolio', async () => {
+    start(two, undefined, { data: { ...portfolio, isArchived: true } })
+    expect(await screen.findByText('1,600.50 USD')).toBeVisible()
+    expect(screen.getByText('Archived')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Save record' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Import/ })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Restore portfolio' }),
+    ).toBeVisible()
+  })
   it('shows a dash when a share cannot be calculated', async () => {
-    start({
-      ...two,
-      summary: { ...two.summary, gainPercent: null, indexGainPercent: null },
-    })
+    start(
+      {
+        ...two,
+        summary: { ...two.summary, gainPercent: null, indexGainPercent: null },
+      },
+      undefined,
+      records,
+    )
     expect(
       await screen.findByRole('row', {
         name: 'Gain as a share of the total paid in — —',

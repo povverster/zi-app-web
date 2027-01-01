@@ -18,19 +18,19 @@ test('balance records use the imported deposits and follow every change', async 
   const difference = page.locator('.perf-metrics dd').last()
   const row = (name: string) => page.getByRole('row', { name })
   async function add(date: string, balance: string, level: string) {
-    await page.getByLabel('Date').fill(date)
+    await page.getByLabel('Date', { exact: true }).fill(date)
     await page.getByLabel('Account balance (USD)').fill(balance)
     await page.getByLabel('S&P 500 level').fill(level)
     await page.getByRole('button', { name: 'Save record' }).click()
   }
 
   await page.goto(base + '/performance')
-  await page.getByRole('link', { name: 'Compare with the S&P 500' }).click()
+  await page.getByRole('link', { name: 'Record your balance' }).click()
   await add('2025-06-01', '1000', '5000')
   await expect(page.getByText('Record saved.')).toBeVisible()
   await expect(page.getByText(/^Add one more record/)).toBeVisible()
   await add('2025-07-01', '1600', '5500')
-  await expect(difference).toHaveText('500 USD')
+  await expect(difference).toHaveText('+500.00 USD')
   await expect(page.getByText(/does not know your deposits yet/)).toBeVisible()
   await add('2025-07-01', '1', '5500')
   await expect(page.getByRole('alert')).toHaveText(/already has a record/)
@@ -78,23 +78,24 @@ test('balance records use the imported deposits and follow every change', async 
     page.getByText('Added: 1. Updated: 0. Deleted: 0.'),
   ).toBeVisible()
 
-  await page.goto(base + '/balances')
+  await page.getByRole('link', { name: 'Back to the portfolio' }).click()
   // 1000 grew by 10% to 1100, and the deposit of 550 was added.
-  await expect(difference).toHaveText('-50 USD')
-  await expect(row('Gain as a share of the total paid in')).toHaveText(
-    /3\.23%6\.45%$/,
-  )
+  await expect(difference).toHaveText('-50.00 USD')
   await expect(page.getByText(/does not know your deposits yet/)).toHaveCount(0)
   await add('2025-08-01', '1700', '5500')
   await expect(page.getByText(/known through Jul 1, 2025/)).toBeVisible()
-  await expect(difference).toHaveText('50 USD')
+  await expect(difference).toHaveText('+50.00 USD')
 
+  await page.getByRole('link', { name: 'All records and details' }).click()
+  await expect(row('Gain as a share of the total paid in')).toHaveText(
+    /9\.68%6\.45%$/,
+  )
   await page
     .getByRole('button', { name: 'Change the record of Aug 1, 2025' })
     .click()
   await page.getByLabel('Account balance (USD)').fill('1600')
   await page.getByRole('button', { name: 'Save record' }).click()
-  await expect(difference).toHaveText('-50 USD')
+  await expect(difference).toHaveText('-50.00 USD')
   await page
     .getByRole('button', { name: 'Change the record of Jun 1, 2025' })
     .click()
@@ -104,5 +105,5 @@ test('balance records use the imported deposits and follow every change', async 
   await expect(page.getByText('Record deleted.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Records: 2' })).toBeVisible()
-  await expect(difference).toHaveText('0 USD')
+  await expect(difference).toHaveText('0.00 USD')
 })
