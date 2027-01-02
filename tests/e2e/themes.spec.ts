@@ -141,6 +141,15 @@ test('the sign-in page is light or dark like the device', async ({
     await page.emulateMedia({ colorScheme })
     await page.goto('/login')
     await expect(page.locator('#login-email')).toBeVisible()
+    const home = page.locator('.brand')
+    await expect(home).toHaveAttribute('href', '/')
+    await expect(home).toHaveAccessibleName(
+      info.project.name === 'mobile-chromium'
+        ? 'ZiApp.'
+        : 'ZiApp. Investment workspace',
+    )
+    // A missing SVG fragment leaves the outer box intact but the drawing empty.
+    await expect(home.locator('use')).toBeVisible()
     expect(await isDark(page)).toBe(colorScheme === 'dark')
     // Graphite, the default theme, has no tint.
     expect(new Set(await background(page)).size).toBe(1)

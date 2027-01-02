@@ -189,6 +189,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - Preserve decimal result strings (possibly up to 28 fractional digits), source
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
+- The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.

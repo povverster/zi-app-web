@@ -26,6 +26,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The ZiApp home link and browser tab now share a dinosaur holding a sprouting coin. The sidebar follows your theme and the tab uses graphite.
+
 - Long pages have tabs. The [tax report](docs/tax-report-ui.md#read-the-report) has Summary, Sales by asset, Sales, Dividends by asset and Dividends. Dividends, the comparison with the S&P 500 and Tax settings have tabs for their lists.
 
 - [Holdings](docs/holdings-ui.md#reading-a-portfolio) is a list with one line for each asset, which opens with a click. Symbols and names have their own columns. Sold assets and the realized results have their own tabs, which replace the option for assets with zero quantity.

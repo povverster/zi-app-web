@@ -230,9 +230,13 @@ function Layout() {
       </a>
       <aside className="sidebar">
         <NavLink to="/" className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            Z<span>i</span>
-          </span>
+          <svg
+            className="brand-mark"
+            viewBox="0 -11 122 122"
+            aria-hidden="true"
+          >
+            <use href="/favicon.svg#brand" />
+          </svg>
           <span>
             <strong>
               ZiApp<span className="brand-dot">.</span>

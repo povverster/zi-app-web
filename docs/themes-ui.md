@@ -16,6 +16,8 @@ The API saves `mode`, `theme` and `hue` with the account. See [personal settings
 - `src/theme/theme.css` has every color of the app. A theme is a hue, a strength and the lightness of its accent, and all other colors follow
   from them. Use the variables, such as `var(--surface)` and `var(--muted)`, or the classes, such as `bg-surface`. Never write a fixed color,
   because it works in only one of the two modes.
+- The sidebar uses the `#brand` drawing in `public/favicon.svg`. Its `.brand-mark` variables in `src/theme/theme.css` follow the accent
+  and keep the coin gold and the leaves green. The standalone icon uses graphite and switches to a simpler drawing below 24 px.
 - Errors, warnings, success messages and chart lines have a meaning, so they keep their colors in every theme.
 - `src/theme/theme.ts` has the list of themes and puts the choice on the page. `src/theme/look-form.tsx` is the form.
 - The script in `index.html` shows the colors of the last session before the first paint. They are in `localStorage` only while someone is

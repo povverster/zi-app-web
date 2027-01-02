@@ -134,6 +134,30 @@
   --on-accent: light-dark(white, oklch(0.22 calc(var(--c) * 0.3) var(--h)));
 }
 
+/* The mark follows the accent. The coin and leaves keep their own colors. */
+.brand-mark {
+  --brand-deep: light-dark(
+    color-mix(in srgb, var(--accent) 48%, var(--ink)),
+    var(--on-accent)
+  );
+  --brand-bright: light-dark(var(--on-accent), var(--ink));
+  --brand-mid: light-dark(
+    color-mix(in srgb, var(--accent) 40%, var(--on-accent)),
+    var(--accent)
+  );
+  --brand-shade: light-dark(
+    color-mix(in srgb, var(--accent) 72%, var(--on-accent)),
+    color-mix(in srgb, var(--accent) 69%, var(--on-accent))
+  );
+  --brand-pale: color-mix(in srgb, var(--brand-mid) 45%, var(--brand-bright));
+  --brand-rim: light-dark(transparent, var(--accent));
+  --brand-leaf: #71d69c;
+  --brand-gold: #ffd057;
+  --brand-shine: #ffecac;
+  --brand-bronze: #e89824;
+  --brand-metal: #533815;
+}
+
 /* These have a meaning, so they are the same in every theme. */
 :root {
   --danger: light-dark(oklch(0.5 0.18 28), oklch(0.78 0.13 25));
