@@ -40,7 +40,7 @@ If NBU is unavailable, the rates added so far stay. Select the button again late
 
 The import stops and names the assets when the catalog does not have them yet. An administrator adds them first. It also stops when more units would be sold than bought before, which usually means that a split is not recorded.
 
-**Danger zone → Replace all trades** also deletes every trade that is not in the file, including trades entered by hand, and overwrites your own corrections. Deleted trades cannot be restored. The page lists them, warns when some are outside the period of the file, and asks for the portfolio name. Saved tax reports do not change. Trades they use stay visible under **Include replaced and deleted trades**.
+**Danger zone → Replace all trades** also deletes every trade that is not in the file, including trades entered by hand, and overwrites your own corrections. Deleted trades cannot be restored. The page lists them, warns when some are outside the period of the file, and asks for the portfolio name.
 
 [Import deposits and dividends](performance-ui.md#import-deposits-and-dividends-from-freedom24) after the trades. An imported or updated trade starts with a pending NBU rate. [Get the rates together](#get-nbu-rates-for-all-trades) after the import. The [trade import contract](../../zi-app-api/docs/imports/trade-import.md) explains how trades are matched.
 
