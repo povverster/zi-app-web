@@ -4,9 +4,8 @@ const en = {
   'perf.close': 'Close without saving',
   'perf.revision': 'Revision {{n}}',
   'perf.timeHelp':
-    'Enter broker dates and times with a UTC offset, e.g. 16:00:00-05:00 or 21:00:00Z. Saved opening and coverage times appear in UTC.',
+    'Enter dates and times as your broker shows them and choose their time zone. After saving, the opening balance and the confirmed periods show Kyiv time.',
   'perf.date': 'Date',
-  'perf.time': 'Time and offset',
   'perf.openingAt': 'Opening balance as of',
   'perf.opening': 'Opening cash (USD)',
   'perf.movements': 'Cash movements',
@@ -15,7 +14,6 @@ const en = {
   'perf.entry': 'Movement {{n}}',
   'perf.kind': 'Type',
   'perf.amount': 'Amount (USD)',
-  'perf.effective': 'Effective time',
   'perf.Deposit': 'Deposit',
   'perf.Withdrawal': 'Withdrawal',
   'perf.NetDividend': 'Net dividend',
@@ -36,7 +34,7 @@ const en = {
   'perf.save': 'Save statement',
   'perf.saved': 'Cash statement saved.',
   'perf.invalid':
-    'Check amounts and timestamps. Movements must follow the opening balance. Use up to 12 decimal places and no future dates.',
+    'Check the amounts, dates and times. Movements must follow the opening balance. Use up to 12 decimal places and no future dates.',
   'perf.conflict':
     'The statement changed or the portfolio was archived. Review the saved version and copy any edits you need before reloading.',
   'perf.review': 'Review saved version',
@@ -83,9 +81,8 @@ const uk: Record<keyof typeof en, string> = {
   'perf.close': 'Закрити без збереження',
   'perf.revision': 'Версія {{n}}',
   'perf.timeHelp':
-    'Укажіть дату й час брокера зі зміщенням UTC, наприклад 16:00:00-05:00 або 21:00:00Z. Після збереження час початку та підтвердження відображається в UTC.',
+    'Введіть дату й час так, як їх показує брокер, і виберіть часовий пояс. Після збереження час початкового залишку та підтверджених періодів показується за Києвом.',
   'perf.date': 'Дата',
-  'perf.time': 'Час і зміщення',
   'perf.openingAt': 'Початковий залишок станом на',
   'perf.opening': 'Початковий залишок (USD)',
   'perf.movements': 'Операції з коштами',
@@ -94,7 +91,6 @@ const uk: Record<keyof typeof en, string> = {
   'perf.entry': 'Операція {{n}}',
   'perf.kind': 'Тип',
   'perf.amount': 'Сума (USD)',
-  'perf.effective': 'Час операції',
   'perf.Deposit': 'Поповнення',
   'perf.Withdrawal': 'Виведення',
   'perf.NetDividend': 'Чисті дивіденди',
@@ -115,7 +111,7 @@ const uk: Record<keyof typeof en, string> = {
   'perf.save': 'Зберегти дані',
   'perf.saved': 'Дані про рух коштів збережено.',
   'perf.invalid':
-    'Перевірте суми й час. Операції мають бути після початкового залишку. До 12 знаків після коми, без майбутніх дат.',
+    'Перевірте суми, дати й час. Операції мають бути після початкового залишку. До 12 знаків після коми, без майбутніх дат.',
   'perf.conflict':
     'Дані змінилися або портфель архівовано. Перегляньте збережену версію й скопіюйте потрібні зміни перед оновленням.',
   'perf.review': 'Переглянути збережену версію',
@@ -161,9 +157,8 @@ const ru: Record<keyof typeof en, string> = {
   'perf.close': 'Закрыть без сохранения',
   'perf.revision': 'Версия {{n}}',
   'perf.timeHelp':
-    'Укажите дату и время брокера со смещением UTC, например 16:00:00-05:00 или 21:00:00Z. После сохранения время начала и подтверждения отображается в UTC.',
+    'Введите дату и время так, как их показывает брокер, и выберите часовой пояс. После сохранения время начального остатка и подтверждённых периодов показывается по Киеву.',
   'perf.date': 'Дата',
-  'perf.time': 'Время и смещение',
   'perf.openingAt': 'Начальный остаток на',
   'perf.opening': 'Начальный остаток (USD)',
   'perf.movements': 'Денежные операции',
@@ -172,7 +167,6 @@ const ru: Record<keyof typeof en, string> = {
   'perf.entry': 'Операция {{n}}',
   'perf.kind': 'Тип',
   'perf.amount': 'Сумма (USD)',
-  'perf.effective': 'Время операции',
   'perf.Deposit': 'Пополнение',
   'perf.Withdrawal': 'Вывод',
   'perf.NetDividend': 'Чистые дивиденды',
@@ -193,7 +187,7 @@ const ru: Record<keyof typeof en, string> = {
   'perf.save': 'Сохранить данные',
   'perf.saved': 'Данные о движении средств сохранены.',
   'perf.invalid':
-    'Проверьте суммы и время. Операции должны быть после начального остатка. До 12 знаков после запятой, без будущих дат.',
+    'Проверьте суммы, даты и время. Операции должны быть после начального остатка. До 12 знаков после запятой, без будущих дат.',
   'perf.conflict':
     'Данные изменились или портфель в архиве. Просмотрите сохранённую версию и скопируйте нужные изменения перед обновлением.',
   'perf.review': 'Просмотреть сохранённую версию',

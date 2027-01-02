@@ -79,3 +79,33 @@ export function readMoment(moment: string) {
           ) ?? offset),
   }
 }
+
+/** The same moment, written in the time of that zone. */
+export function inZone(zone: Zone, moment: string) {
+  const local =
+    zoneTime(zone, moment).replace(' ', 'T') +
+    moment.slice(16).replace(/(Z|[+-]\d{2}:\d{2})$/, '')
+  return (
+    offsets[zone]
+      .map((offset) => local + offset)
+      .find((same) => Date.parse(same) === Date.parse(moment)) ?? moment
+  )
+}
+
+export type MomentParts = { day: string; time: string; zone: string }
+const empty: MomentParts = { day: '', time: '', zone: 'Europe/Kyiv' }
+
+/**
+ * A form keeps one text for its three fields: the timestamp, or "day|time|zone" until they make one. So a recorded
+ * moment that nobody changes goes back exactly as it came.
+ */
+export const joinMoment = ({ day, time, zone }: MomentParts) =>
+  zoneStart(zone, day, time) ?? [day, time, zone].join('|')
+export function splitMoment(value: string): MomentParts {
+  const [day, time, zone] = value.split('|')
+  return readMoment(value) ?? (zone ? { day: day!, time: time!, zone } : empty)
+}
+export function hasMoment(value: string) {
+  const { day, time } = splitMoment(value)
+  return !!(day || time)
+}

@@ -227,6 +227,13 @@
 .perf-time {
   flex: 2 1 330px;
 }
+/* The type, amount, date, time and zone of a movement fit in one row. */
+.perf-row .field {
+  flex-basis: 125px;
+}
+.perf-coverage .perf-time {
+  flex-basis: 100%;
+}
 .perf-time legend,
 .perf-row legend {
   font-weight: 600;

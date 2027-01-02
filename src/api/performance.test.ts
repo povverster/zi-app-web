@@ -74,6 +74,7 @@ const cash = {
 it('retains the precise amount, original offset and revision for a replacement', () => {
   expect(readCash(cash)).toMatchObject({
     expectedRevision: 2,
+    openingAt: date + 'T23:00:00+02:00',
     openingUsd: '0',
     flowsConfirmedThrough: '',
     movements: [

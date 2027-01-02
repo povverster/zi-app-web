@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { readMoment, zoneStart, zoneTime } from './zone-time'
+import {
+  hasMoment,
+  inZone,
+  joinMoment,
+  readMoment,
+  splitMoment,
+  zoneStart,
+  zoneTime,
+} from './zone-time'
 
 describe('time zones', () => {
   it.each([
@@ -47,5 +55,29 @@ describe('time zones', () => {
     expect(zoneTime('UTC', moment)).toBe('2025-01-15 23:30')
     expect(zoneTime('Europe/Kyiv', moment)).toBe('2025-01-16 01:30')
     expect(zoneTime('America/New_York', moment)).toBe('2025-01-15 18:30')
+  })
+  it.each([
+    ['2025-02-03T21:00:00Z', '2025-02-03T23:00:00+02:00'],
+    ['2025-07-31T22:15:09.123456+00:00', '2025-08-01T01:15:09.123456+03:00'],
+    // 03:30 happens twice when the clocks go back. Each keeps its own moment.
+    ['2025-10-26T00:30:00Z', '2025-10-26T03:30:00+03:00'],
+    ['2025-10-26T01:30:00Z', '2025-10-26T03:30:00+02:00'],
+  ])('writes %s in Kyiv time', (moment, kyiv) => {
+    expect(inZone('Europe/Kyiv', moment)).toBe(kyiv)
+    expect(splitMoment(kyiv).zone).toMatch(/^(Europe\/Kyiv|\+02:00)$/)
+  })
+  it('keeps what a form holds until it is a timestamp', () => {
+    const start = splitMoment('')
+    expect(start).toEqual({ day: '', time: '', zone: 'Europe/Kyiv' })
+    expect(hasMoment('')).toBe(false)
+    const zone = joinMoment({ ...start, zone: 'UTC' })
+    expect(splitMoment(zone)).toEqual({ day: '', time: '', zone: 'UTC' })
+    expect(hasMoment(zone)).toBe(false)
+    const day = joinMoment({ ...splitMoment(zone), day: '2025-07-01' })
+    expect(splitMoment(day).day).toBe('2025-07-01')
+    expect(hasMoment(day)).toBe(true)
+    expect(joinMoment({ ...splitMoment(day), time: '10:15' })).toBe(
+      '2025-07-01T10:15:00Z',
+    )
   })
 })

@@ -161,7 +161,7 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   await movement.getByLabel('Type').selectOption('Withdrawal')
   await movement.getByLabel('Amount (USD)').fill('40')
   await movement.getByLabel('Date', { exact: true }).fill('2025-07-10')
-  await movement.getByLabel('Time and offset').fill('10:00:00Z')
+  await movement.getByLabel('Time', { exact: true }).fill('13:00')
   await page.getByRole('button', { name: 'Save statement' }).click()
   await expect(page.getByText('Cash statement saved.')).toBeVisible()
 

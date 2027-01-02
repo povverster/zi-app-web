@@ -19,9 +19,9 @@ The portfolio page has no link to this screen until real market prices exist, so
 
 ## Enter cash
 
-1. On the portfolio page, select **See or correct deposits and dividends**, or select **Cash statement** on the Performance page. Enter the opening cash in USD, including zero, and the instant it represents. Include seconds and an offset such as `16:00:00-05:00` or `21:00:00Z`.
+1. On the portfolio page, select **See or correct deposits and dividends**, or select **Cash statement** on the Performance page. Enter the opening cash in USD, including zero, and its date, time and time zone: Kyiv, New York or UTC. The app adds the offset of summer or winter time.
 2. Add positive deposits, withdrawals or net dividend credits after opening. Optionally link a security to a dividend. The ledger already supplies purchases, sales and trading fees. Net credits affect performance only. Dividend tax reporting remains separate.
-3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. Opening and coverage reload in UTC. Movement timestamps keep the original broker offset.
+3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. The API keeps only the moment of the opening and the coverage, so they return in Kyiv time. Movements keep their own time zone, and a time that nobody changes goes back exactly as it came.
 4. Save to replace the whole statement and refresh the selected range. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
 
 Movements imported from Freedom24 are in their own list at the top. They cannot be edited, only removed one by one or all together. A removed movement returns with the next import.

@@ -46,7 +46,8 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
   const time = async (name: string, date: string) => {
     const field = page.getByRole('group', { name, exact: true })
     await field.getByLabel('Date', { exact: true }).fill('2025-02-' + date)
-    await field.getByLabel('Time and offset').fill('16:00:00-05:00')
+    await field.getByLabel('Time', { exact: true }).fill('16:00')
+    await field.getByLabel('Time zone').selectOption('New York')
   }
   await time('Opening balance as of', '03')
   await page.getByLabel('Opening cash (USD)').fill('200')
@@ -62,7 +63,8 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
     await row.getByRole('combobox', { name: 'Type' }).selectOption(kind)
     await row.getByLabel('Amount (USD)').fill(amount)
     await row.getByLabel('Date', { exact: true }).fill('2025-02-' + day)
-    await row.getByLabel('Time and offset').fill('16:00:00-05:00')
+    await row.getByLabel('Time', { exact: true }).fill('16:00')
+    await row.getByLabel('Time zone').selectOption('New York')
   }
   await page.getByRole('button', { name: 'Save statement' }).click()
   const metrics = page.locator('.perf-metrics dd')
@@ -73,9 +75,13 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
   await expect(metrics).toHaveText(['1,122.10', '123.10', '999.00'])
   await statement.click()
   await expect(page.locator('.perf-row')).toHaveCount(3)
-  await expect(
-    page.locator('.perf-row').first().getByLabel('Time and offset'),
-  ).toHaveValue('16:00:00-05:00')
+  const first = page.locator('.perf-row').first()
+  await expect(first.getByLabel('Time', { exact: true })).toHaveValue('16:00')
+  await expect(first.getByLabel('Time zone')).toHaveValue('America/New_York')
+  // 16:00 in New York, at the same moment in Kyiv.
+  const opening = page.getByRole('group', { name: 'Opening balance as of' })
+  await expect(opening.getByLabel('Time', { exact: true })).toHaveValue('23:00')
+  await expect(opening.getByLabel('Time zone')).toHaveValue('Europe/Kyiv')
   expect((await post(page, base + '/archive')).status).toBe(200)
   await page.reload()
   await statement.click()

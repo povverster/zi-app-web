@@ -10,6 +10,7 @@ import {
 } from './ledger-values'
 import { brokerInstant, validAmount } from './trading'
 import { ApiError } from './client'
+import { inZone } from './zone-time'
 import { portfolioError } from './portfolios'
 
 function day(v: unknown) {
@@ -27,6 +28,8 @@ function instant(v: unknown) {
   if (!brokerInstant.test(s) || !Number.isFinite(Date.parse(s))) invalid()
   return s
 }
+// The API keeps only the moment of these times, so they return in Kyiv time.
+const kyiv = (v: unknown) => inZone('Europe/Kyiv', instant(v))
 function revision(v: unknown) {
   if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0) invalid()
   return v
@@ -168,16 +171,16 @@ export function readCash(v: unknown): Statement {
   if (expectedRevision && !validAmount(amount(r.openingUsd), true)) invalid()
   return {
     expectedRevision,
-    openingAt: expectedRevision ? instant(r.openingAtUtc) : '',
+    openingAt: expectedRevision ? kyiv(r.openingAtUtc) : '',
     openingUsd: expectedRevision ? amount(r.openingUsd) : '',
     flowsConfirmedThrough:
       r.flowsConfirmedThroughUtc === null
         ? ''
-        : instant(r.flowsConfirmedThroughUtc),
+        : kyiv(r.flowsConfirmedThroughUtc),
     dividendsConfirmedThrough:
       r.dividendsConfirmedThroughUtc === null
         ? ''
-        : instant(r.dividendsConfirmedThroughUtc),
+        : kyiv(r.dividendsConfirmedThroughUtc),
     movements,
   }
 }

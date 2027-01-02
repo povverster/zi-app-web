@@ -126,7 +126,7 @@ admin-only instrument creation, owner-scoped trade list/create/get, paginated
 correction audit, and replacement corrections with a required reason.
 Quantity/price/fee values are exact invariant decimal JSON strings, not numbers.
 Execution timestamps require an explicit offset. The form asks for a date, a time and
-a time zone and adds the offset with `src/api/zone-time.ts`; never ask people to type one.
+a time zone with `src/pages/moment-fields.tsx`, which adds the offset; never ask people to type one.
 An untouched time keeps its original text in a correction. Show times with `recorded` of
 `useBalanceFormat`. New trades have pending rates and are not
 tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
@@ -300,6 +300,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the cash statement got the same date, time and time zone fields as the trade form, from `src/pages/moment-fields.tsx`. `npm run check` passed with 375 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.1.0`, because this round is not merged yet.
 
 On 2027-01-02 the trade form began to ask for a date, a time and a time zone, the app version became `1.1.0`, set by hand, and administrators got both versions on the Connection page. `npm run check` passed with 370 unit/component tests. 107 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The image check passed with the right day and failed with a wrong one. The API needs `GET /api/admin/version`.
 

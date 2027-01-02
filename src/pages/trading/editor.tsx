@@ -6,13 +6,13 @@ import {
   inputDecimal,
   displayDecimal,
   validAmount,
+  brokerInstant,
   readTrade,
   type Instrument,
   type Trade,
   type TradeInput,
 } from '../../api/trading'
-import { readMoment, zoneStart, zones } from '../../api/zone-time'
-import { useBalanceFormat } from '../use-balance-format'
+import { MomentFields } from '../moment-fields'
 import { InstrumentPicker } from './instruments'
 import { Field, Message } from './controls'
 import { useTradePost } from './use-trade-post'
@@ -29,7 +29,6 @@ export function TradeEditor({
   instrument?: Instrument
 }) {
   const { t, i18n } = useTranslation()
-  const { zone: zoneName } = useBalanceFormat()
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Instrument | null>(
     instrument ?? null,
@@ -38,13 +37,9 @@ export function TradeEditor({
   const side = useRef<HTMLSelectElement>(null)
   const picker = useRef<HTMLFieldSetElement>(null)
   const [invalid, setInvalid] = useState('')
-  const recorded =
-    original && (original.executedAtOriginal ?? original.executedAtUtc)
-  const moment = (recorded && readMoment(recorded)) || {
-    day: '',
-    time: '',
-    zone: 'Europe/Kyiv',
-  }
+  const [executedAt, setExecutedAt] = useState(
+    original?.executedAtOriginal ?? original?.executedAtUtc ?? '',
+  )
   function validation(name: string) {
     return {
       'aria-invalid': invalid === name || undefined,
@@ -91,15 +86,10 @@ export function TradeEditor({
             picker.current?.querySelector<HTMLInputElement>('input')?.focus()
             return
           }
-          // An untouched moment keeps its recorded seconds and offset.
-          const executedAt =
-            recorded &&
-            value('day') === moment.day &&
-            value('time') === moment.time &&
-            value('zone') === moment.zone
-              ? recorded
-              : zoneStart(value('zone'), value('day'), value('time'))
-          if (!executedAt || Date.parse(executedAt) > Date.now())
+          if (
+            !brokerInstant.test(executedAt) ||
+            Date.parse(executedAt) > Date.now()
+          )
             return reject('time', 'tr.timeError')
           const input: TradeInput = {
             instrumentId: selected.id,
@@ -145,38 +135,15 @@ export function TradeEditor({
             </select>
           </label>
           <div className="moment-fields">
-            <Field
-              label="tr.day"
-              name="day"
-              type="date"
-              min="1996-09-02"
-              max="9999-12-31"
-              defaultValue={moment.day}
-              aria-describedby="broker-help"
-              required
+            <MomentFields
+              value={executedAt}
+              onChange={setExecutedAt}
+              dayProps={{
+                min: '1996-09-02',
+                'aria-describedby': 'broker-help',
+              }}
+              timeProps={validation('time')}
             />
-            <Field
-              label="tr.time"
-              name="time"
-              type="time"
-              step={moment.time.length > 5 ? 1 : undefined}
-              defaultValue={moment.time}
-              required
-              {...validation('time')}
-            />
-            <label className="field">
-              <span>{t('tr.zone')}</span>
-              <select name="zone" defaultValue={moment.zone}>
-                {zones.map((zone) => (
-                  <option key={zone} value={zone}>
-                    {zoneName(zone)}
-                  </option>
-                ))}
-                {!zones.some((zone) => zone === moment.zone) && (
-                  <option value={moment.zone}>{zoneName(moment.zone)}</option>
-                )}
-              </select>
-            </label>
           </div>
           <p id="broker-help" className="form-help">
             {t('tr.brokerHelp')}

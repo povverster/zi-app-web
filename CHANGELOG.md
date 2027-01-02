@@ -28,7 +28,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- Recording or correcting a trade asks for a date, a time and a time zone instead of a timestamp with an offset. The page of a trade shows them in a readable form.
+- Recording or correcting a trade and the cash statement ask for a date, a time and a time zone instead of a timestamp with an offset. The opening balance and the confirmed periods of the cash statement show Kyiv time instead of UTC. The page of a trade shows them in a readable form.
 
 - Recording or correcting a split needs only its date. The app adds the time, midnight in New York, with the right offset. The splits page and Holdings show a readable date, and the details show the New York time.
 
