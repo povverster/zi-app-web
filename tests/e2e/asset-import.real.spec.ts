@@ -115,7 +115,9 @@ test('an administrator adds assets from broker files and corrects one, and users
     'The catalog already has every US asset from these files.',
   )
   await page.getByText('Already in the catalog: 2').click()
-  await expect(page.getByText(`${fund} · Invented Fund ETF`)).toBeVisible()
+  await expect(
+    page.getByRole('listitem').filter({ hasText: `${fund} Invented Fund ETF` }),
+  ).toBeVisible()
 
   // Replacing deletes only the assets that the files leave out.
   const spare = 'X' + id
@@ -139,7 +141,9 @@ test('an administrator adds assets from broker files and corrects one, and users
   })
   await check.click()
   await expect(page.getByText('Assets that will be deleted: 1')).toBeVisible()
-  await expect(page.getByText(spare + ' · Unused asset')).toBeVisible()
+  await expect(
+    page.getByRole('listitem').filter({ hasText: spare + ' Unused asset' }),
+  ).toBeVisible()
   await replace.click()
   await page.getByLabel('Type “delete assets” to confirm').fill('delete assets')
   await replace.click()

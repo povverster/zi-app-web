@@ -83,8 +83,8 @@ describe('asset list', () => {
     expect(
       zone.getAllByRole('listitem').map((item) => item.textContent),
     ).toEqual([
-      'AAA · AAA Fund',
-      'BBB · BBB FundRecorded splits that will be deleted: 2',
+      'AAA AAA Fund',
+      'BBB BBB FundRecorded splits that will be deleted: 2',
     ])
     expect(box('BBB')).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))

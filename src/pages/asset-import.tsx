@@ -13,6 +13,7 @@ import { readAssetForm } from '../api/assets'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
 import { AssetFields } from './trading/asset-fields'
+import { AssetRows } from '../components/asset-rows'
 import { AssetsToDelete } from './trading/assets-to-delete'
 import { Field } from './trading/controls'
 import { useImportPost } from './trading/use-import-post'
@@ -84,13 +85,7 @@ function Results({
         {!!existing.length && (
           <details>
             <summary>{t('ai.existing', { total: existing.length })}</summary>
-            <ul className="trade-list">
-              {existing.map((row) => (
-                <li key={row.id}>
-                  {row.symbol} · {row.name}
-                </li>
-              ))}
-            </ul>
+            <AssetRows rows={existing} />
           </details>
         )}
         <form
@@ -234,15 +229,10 @@ export function AssetImportPage() {
           {!!saved.added.length && (
             <>
               <p>{t('ai.splitHelp')}</p>
-              <ul className="trade-list">
-                {saved.added.map((row) => (
-                  <li key={row.id}>
-                    <Link to={'/instruments/' + row.id + '/splits'}>
-                      {row.symbol} · {row.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <AssetRows
+                rows={saved.added}
+                to={(row) => '/instruments/' + row.id + '/splits'}
+              />
             </>
           )}
           <Button

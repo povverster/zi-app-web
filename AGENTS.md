@@ -147,7 +147,7 @@ the comment at the top of `src/pages/balance-import.tsx`. Read the
 They see their dividends in USD and UAH at `/portfolios/:id/dividends`, with totals by year and by asset. It opens with the current year. Read the
 [dividend contract](../zi-app-api/docs/portfolios/dividends.md). It is not a tax report.
 
-Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only. Both lists use the `.asset-list` columns.
+Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only. Both lists use the `.asset-list` columns. Show other lists of assets with `AssetRows`.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
@@ -298,6 +298,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the asset import and the lists of assets to delete got columns for symbol and name. `npm run check` passed with 334 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
 
 On 2027-01-02 the menu got the [app version](docs/ci-cd.md#app-version), and the splits page got a clearer checkbox for old versions. `npm run check` passed with 334 unit/component tests. 101 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. The image check passed with the right build number and failed with a wrong one. No API change.
 

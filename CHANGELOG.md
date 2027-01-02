@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- **Import assets from broker files** shows the added, known and deleted assets with symbols and names in columns, like the catalog. So does the list of assets to delete in the catalog.
+
 - The checkbox on the splits page now says **Show old versions of corrected splits**, and such a record is marked **Old version**.
 
 - Everyone can change their preferred language in **My account**, and administrators can change it for other people. The app opens in it after sign-in. Deploy the matching API first.

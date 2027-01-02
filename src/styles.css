@@ -1088,7 +1088,7 @@ h1 {
 .asset-list li {
   border-radius: 8px;
 }
-.asset-list li:hover {
+.asset-list li:has(a, button):hover {
   background: var(--tint);
 }
 .asset-list :is(a, button) {
@@ -1106,10 +1106,23 @@ h1 {
   text-decoration: none;
 }
 .asset-list strong {
-  color: var(--accent);
   font-weight: 600;
+}
+.asset-list :is(a, button) strong {
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* These rows stand between texts, so their own text lines up with them. */
+.asset-rows {
+  margin: 16px -12px;
+}
+.asset-rows li:not(:has(a)) {
+  padding: 10px 12px;
+}
+.asset-rows small {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 /* The administrator's rows start with a checkbox and can end with a note. */
 .asset-list.asset-choices {
@@ -1143,6 +1156,9 @@ h1 {
   }
   .asset-list strong {
     padding-inline-end: 24px;
+  }
+  .asset-rows small {
+    grid-column: 2;
   }
   .asset-list.asset-choices {
     grid-template-columns: 44px fit-content(45%) minmax(0, 1fr) auto;
