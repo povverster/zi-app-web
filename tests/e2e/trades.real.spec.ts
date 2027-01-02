@@ -122,6 +122,7 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await page.getByLabel('Include replaced and deleted trades').check()
   await expect(page.locator('.trade-table tbody tr')).toHaveCount(3)
   await page.getByRole('link', { name: 'Trade acceptance' }).click()
+  await page.getByRole('tab', { name: 'Import and settings' }).click()
   await page.getByRole('button', { name: 'Archive portfolio' }).click()
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.getByText('Archived', { exact: true })).toBeVisible()

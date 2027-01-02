@@ -87,6 +87,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   }
   expect((await post(page, splits, input)).status).toBe(403)
   await page.goto(base)
+  await page.getByRole('tab', { name: 'Import and settings' }).click()
   await page.getByRole('button', { name: 'Archive portfolio' }).click()
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.getByText('Archived', { exact: true })).toBeVisible()

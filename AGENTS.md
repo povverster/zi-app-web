@@ -144,7 +144,8 @@ They import deposits and dividends at `/portfolios/:id/cash/import`. Read the
 [cash import contract](../zi-app-api/docs/imports/cash-import.md). `CashMovements` shows imported movements there and
 in the cash editor. The editor sends `brokerOperationIds` back unchanged and never lets the user edit such a movement.
 
-They record their balance on the portfolio page and compare it with the S&P 500 there and at
+The portfolio page has the tabs **Value**, **What you own** and **Import and settings**. Put a new block into one of them, never below all of them.
+They record their balance in the last tab and compare it with the S&P 500 there and at
 `/portfolios/:id/balances`. `/portfolios/:id/balances/import` is temporary: when the owner asks to remove it, follow
 the comment at the top of `src/pages/balance-import.tsx`. Read the
 [balance record contract](../zi-app-api/docs/portfolios/balance-records.md). The API calculates every figure.
@@ -301,6 +302,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the portfolio page and Overview got tabs instead of one long column, and the links to the other pages became buttons next to the name. `npm run check` passed with 416 unit/component tests. 121 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.2.1`, because this round is not merged yet.
 
 On 2027-01-02 the day and the amounts above a chart got fixed places (`src/components/steady-text.tsx`) and one line on a computer. `npm run check` passed with 416 unit/component tests. 121 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version became `1.2.1`.
 

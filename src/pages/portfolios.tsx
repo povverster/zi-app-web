@@ -295,49 +295,43 @@ export function PortfolioDetailPage() {
 }
 
 const links = [
-  ['/holdings', 'hs.holdings', 'pf.holdingsHelp'],
-  ['/trades', 'nav.trades', 'pf.tradesHelp'],
-  ['/tax-report', 'rp.title', 'pf.reportsHelp'],
-  ['/dividends', 'dv.title', 'pf.dividendsHelp'],
+  ['/holdings', 'hs.holdings'],
+  ['/trades', 'nav.trades'],
+  ['/tax-report', 'rp.title'],
+  ['/dividends', 'dv.title'],
 ] as const
 
-function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {
+function PortfolioLinks({ base }: { base: string }) {
   const { t } = useTranslation()
-  const base = '/portfolios/' + portfolio.id
-  const [chart, setChart] = useState(false)
   return (
-    <>
-      <PortfolioValueView portfolio={portfolio} onShown={setChart} />
-      <ul className="portfolio-panel portfolio-links">
-        {links.map(([page, label, help]) => (
-          <li key={page}>
-            <div>
-              <Link to={base + page}>{t(label)}</Link>
-              <p>{t(help)}</p>
-            </div>
-            <ArrowRight size={18} aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
-      {!portfolio.isArchived && (
-        <section className="portfolio-panel" aria-labelledby="broker-files">
-          <h2 id="broker-files">{t('pf.update')}</h2>
-          <p>{t('pf.updateHelp')}</p>
-          <div className="portfolio-actions">
-            <Button variant="secondary" asChild>
-              <Link to={base + '/trades/import'}>{t('pf.importTrades')}</Link>
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link to={base + '/cash/import'}>{t('pf.importCash')}</Link>
-            </Button>
-          </div>
-          <p className="perf-note">
-            <Link to={base + '/cash'}>{t('pf.cash')}</Link>
-          </p>
-        </section>
-      )}
-      <BalanceCard portfolio={portfolio} result={!chart} />
-    </>
+    <nav className="portfolio-links" aria-label={t('pf.pages')}>
+      {links.map(([page, label]) => (
+        <Button key={page} variant="secondary" asChild>
+          <Link to={base + page}>{t(label)}</Link>
+        </Button>
+      ))}
+    </nav>
+  )
+}
+
+function BrokerFiles({ base }: { base: string }) {
+  const { t } = useTranslation()
+  return (
+    <section className="portfolio-panel" aria-labelledby="broker-files">
+      <h2 id="broker-files">{t('pf.update')}</h2>
+      <p>{t('pf.updateHelp')}</p>
+      <div className="portfolio-actions">
+        <Button variant="secondary" asChild>
+          <Link to={base + '/trades/import'}>{t('pf.importTrades')}</Link>
+        </Button>
+        <Button variant="secondary" asChild>
+          <Link to={base + '/cash/import'}>{t('pf.importCash')}</Link>
+        </Button>
+        <span className="perf-note">
+          <Link to={base + '/cash'}>{t('pf.cash')}</Link>
+        </span>
+      </div>
+    </section>
   )
 }
 
@@ -346,8 +340,10 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
   const [portfolio, setPortfolio] = useState(initial)
   const [mode, setMode] = useState<'view' | 'rename' | 'confirm'>('view')
   const [saved, setSaved] = useState(false)
+  const [tab, setTab] = useState('')
   const write = usePortfolioWrite()
   const path = portfoliosPath + '/' + portfolio.id
+  const base = '/portfolios/' + portfolio.id
   const action = portfolio.isArchived ? 'pf.restore' : 'pf.archive'
   function edit(next: typeof mode) {
     setMode(next)
@@ -363,21 +359,35 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
     return <h1 role="alert">{t(write.error)}</h1>
   return (
     <>
-      <h1>{portfolio.name}</h1>
+      <div className="portfolio-toolbar">
+        <h1>{portfolio.name}</h1>
+        {mode === 'view' && <PortfolioLinks base={base} />}
+      </div>
       {portfolio.isArchived && <p>{t('pf.archived')}</p>}
       {saved && <p role="status">{t('pf.saved')}</p>}
       {mode === 'view' ? (
-        <>
-          <PortfolioHome portfolio={portfolio} />
-          <div className="portfolio-actions portfolio-settings">
-            <Button variant="secondary" onClick={() => edit('rename')}>
-              {t('pf.rename')}
-            </Button>
-            <Button variant="secondary" onClick={() => edit('confirm')}>
-              {t(action)}
-            </Button>
-          </div>
-        </>
+        <PortfolioValueView
+          portfolio={portfolio}
+          tab={tab}
+          onTab={setTab}
+          manage={{
+            label: t(portfolio.isArchived ? 'pf.settings' : 'pf.manage'),
+            content: (chart) => (
+              <>
+                {!portfolio.isArchived && <BrokerFiles base={base} />}
+                <BalanceCard portfolio={portfolio} result={!chart} />
+                <div className="portfolio-actions portfolio-settings">
+                  <Button variant="secondary" onClick={() => edit('rename')}>
+                    {t('pf.rename')}
+                  </Button>
+                  <Button variant="secondary" onClick={() => edit('confirm')}>
+                    {t(action)}
+                  </Button>
+                </div>
+              </>
+            ),
+          }}
+        />
       ) : (
         <div className="portfolio-panel">
           {mode === 'rename' && (

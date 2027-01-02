@@ -641,6 +641,10 @@ h1 {
 }
 .portfolio-toolbar {
   justify-content: space-between;
+  margin-top: 13px;
+}
+.portfolio-toolbar h1 {
+  margin-top: 0;
 }
 .portfolio-panel {
   background: var(--surface);
@@ -743,35 +747,16 @@ h1 {
   gap: 16px;
   padding: 12px 0;
 }
-.portfolio-links li {
-  position: relative;
+.portfolio-links {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 14px;
+  gap: 8px;
 }
-.portfolio-links li + li {
-  border-top: 1px solid var(--line);
-}
-.portfolio-links a {
-  font-weight: 600;
-}
-.portfolio-links a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.portfolio-links li:hover a {
-  text-decoration: underline;
-}
-.portfolio-links p {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-.portfolio-panel.portfolio-links {
-  padding-block: 10px;
+@media (max-width: 650px) {
+  .portfolio-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
 }
 .portfolio-settings {
   margin-top: 24px;
@@ -1146,7 +1131,7 @@ h1 {
 @media (max-width: 650px) {
   .switch button {
     flex: auto;
-    padding-inline: 9px;
+    padding-inline: 6px;
   }
 }
 .tab-bar {
@@ -1157,7 +1142,9 @@ h1 {
   gap: 10px 20px;
   margin-block: 20px;
 }
-.portfolio-panel > .tab-bar:first-child {
+.portfolio-panel > .tab-bar:first-child,
+[role='tabpanel'] > .portfolio-panel:first-child,
+[role='tabpanel'] > .portfolio-panel > :is(p, .balance-period):first-child {
   margin-top: 0;
 }
 .tab-bar .view-option {

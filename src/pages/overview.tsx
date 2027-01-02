@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight, ChartNoAxesCombined, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -65,10 +66,11 @@ function Start() {
 
 function UserOverview() {
   const { t } = useTranslation()
+  const [tab, setTab] = useState('')
   return (
     <section className="page portfolio-page performance">
       <h1>{t('nav.overview')}</h1>
-      <PortfolioValueView empty={<Start />} />
+      <PortfolioValueView tab={tab} onTab={setTab} empty={<Start />} />
     </section>
   )
 }

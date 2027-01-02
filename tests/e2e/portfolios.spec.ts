@@ -145,6 +145,9 @@ test('validation, pending writes, CSRF rename, conflict and expired session', as
     return route.fulfill({ status: writes === 1 ? 409 : 401 })
   })
   await page.goto('/portfolios/' + row.id)
+  // The values cannot be loaded here, but the rest of the page works.
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Import trades' })).toBeVisible()
   await page.getByRole('button', { name: 'Rename portfolio' }).click()
   await page.getByLabel('Portfolio name').fill('  ')
   await page.getByRole('button', { name: 'Save name' }).click()

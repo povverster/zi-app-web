@@ -81,6 +81,24 @@ test('the chart and the shares fit every language and screen', async ({
     })
     await page.locator('#language').selectOption(lang)
     await expect(page.getByText(t['vl.now'])).toBeVisible()
+    await check(page)
+    const shot = (name: string) =>
+      page.screenshot({
+        path: info.outputPath(name + '-' + lang + '.png'),
+        fullPage: true,
+      })
+    await shot('value')
+    await page.getByRole('tab', { name: t['pf.manage'] }).click()
+    await expect(page.getByRole('heading', { name: t['bl.add'] })).toBeVisible()
+    await check(page)
+    await shot('manage')
+    // The form for a new name does not change the open tab.
+    await page.getByRole('button', { name: t['pf.rename'] }).click()
+    await page.getByRole('button', { name: t['pf.cancel'] }).click()
+    await expect(
+      page.getByRole('tab', { name: t['pf.manage'] }),
+    ).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: t['vl.owned'] }).click()
     const rows = page.locator('.share-table tbody tr')
     await expect(rows).toHaveCount(6)
     await expectAlternatingRows(rows)
@@ -95,14 +113,11 @@ test('the chart and the shares fit every language and screen', async ({
         .evaluate((box) => box.scrollWidth <= box.clientWidth),
     ).toBe(true)
     await check(page)
-    await page.screenshot({
-      path: info.outputPath('portfolio-' + lang + '.png'),
-      fullPage: true,
-    })
+    await shot('owned')
   }
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.reload()
-  await expect(page.locator('.share-table')).toBeVisible()
+  await expect(page.locator('.chart')).toBeVisible()
   await check(page)
   await page.screenshot({
     path: info.outputPath('portfolio-dark.png'),
@@ -133,6 +148,8 @@ test('the chart and the shares fit every language and screen', async ({
     path: info.outputPath('overview.png'),
     fullPage: true,
   })
+  await page.getByRole('tab', { name: 'Portfolios' }).click()
+  await check(page)
   await page
     .getByRole('table', { name: 'Portfolios' })
     .getByRole('link', { name: 'Long term' })
@@ -247,6 +264,11 @@ test('people see that prices are missing, old or wrong', async ({
   ).toBeVisible()
   await expect(
     page.getByText('The prices of SAMPLE do not match your trades'),
+  ).toBeVisible()
+  await page.getByRole('tab', { name: 'What you own' }).click()
+  // People see it next to the shares too.
+  await expect(
+    page.getByText('Prices could not be loaded for DEMO.'),
   ).toBeVisible()
   const row = page.getByRole('row', { name: /^DEMO/ })
   await expect(row.getByRole('cell').last()).toHaveText('—')

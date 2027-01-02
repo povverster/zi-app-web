@@ -1,6 +1,6 @@
 # Value, profit and the S&P 500
 
-**Overview** shows all portfolios together, and the page of a portfolio shows that one. Both begin with the same two blocks.
+**Overview** shows all portfolios together, and the page of a portfolio shows that one. Both have the same tabs, **Value** and **What you own**.
 
 ## Value and shares
 
@@ -8,9 +8,9 @@
 2. **Value** has the value now, the profit and the difference from the S&P 500. The chart opens with all time. Choose a month, a quarter, a year or your own dates in the list above it.
 3. Move the mouse over the chart, touch it, or select it and use the arrow keys to see the amounts of another day. The solid line is your portfolio, the dashed one is the same money in the S&P 500 and the dotted one is what you put in.
 4. **What you own** lists every asset with its share, value and profit, the largest first, and the cash.
-5. With more than one portfolio, **Overview** also has the share of each.
+5. With more than one portfolio, **Overview** also has the tab **Portfolios** with the share of each.
 
-Profit in the first block includes sales, dividends and fees. Profit of an asset in the second block is only its value less the cost of the units that are still there.
+Profit in the first tab includes sales, dividends and fees. Profit of an asset in **What you own** is only its value less the cost of the units that are still there.
 
 ### Notices about prices
 
@@ -25,12 +25,12 @@ Administrators see on their **Overview** which prices could not be loaded and wh
 
 ### Where it is
 
-`src/pages/portfolio-value.tsx` has the blocks for both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. A text above a chart that changes with the cursor belongs in `SteadyText`, which keeps the room of the widest one, so nothing moves. `expectSteady` in `tests/e2e/steady.ts` checks that. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
+`src/pages/portfolio-value.tsx` has the tabs of both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. A text above a chart that changes with the cursor belongs in `SteadyText`, which keeps the room of the widest one, so nothing moves. `expectSteady` in `tests/e2e/steady.ts` checks that. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
 
 ## Compare with the S&P 500 by hand
 
 1. Open **Portfolios** and then your portfolio.
-2. Near the end of the page, under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
+2. Open the tab **Import and settings**. Under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
 3. Add another record later, for example once a month. From the second record, **All records and details** shows your balance, the same money in the S&P 500 and the difference. While the portfolio has no chart, its page shows them too.
 4. Choose a period above the result: all time, a month, a quarter, a year or **Own dates**. See [one period](#one-period).
 5. The same page has the full calculation and, in the tab **Records**, every record.
@@ -53,7 +53,7 @@ The form and the result are in `src/pages/balance-card.tsx`, and `/portfolios/:i
 
 ## Enter cash
 
-1. On the portfolio page, select **See or correct deposits and dividends**. Enter the opening cash in USD, including zero, and its date, time and time zone: Kyiv, New York or UTC. The app adds the offset of summer or winter time.
+1. On the portfolio page, open the tab **Import and settings** and select **See or correct deposits and dividends**. Enter the opening cash in USD, including zero, and its date, time and time zone: Kyiv, New York or UTC. The app adds the offset of summer or winter time.
 2. Add positive deposits, withdrawals or net dividend credits after opening. Optionally link a security to a dividend. The ledger already supplies purchases, sales and trading fees. Dividends also appear on the Dividends page and in the tax report.
 3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. The API keeps only the moment of the opening and the coverage, so they return in Kyiv time. Movements keep their own time zone, and a time that nobody changes goes back exactly as it came.
 4. Save to replace the whole statement. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
@@ -71,7 +71,7 @@ It exists to move records from an old workbook. The comment at the top of `src/p
 ## Import deposits and dividends from Freedom24
 
 1. In Freedom24, export **Cash flow** and **Trades** in English as Excel, both for the whole period from the day the account was opened to today.
-2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio**. Under **Update from Freedom24**, select **Import deposits and dividends**.
+2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio → Import and settings**. Under **Update from Freedom24**, select **Import deposits and dividends**.
 3. Choose both files and select **Check files**. Nothing is saved yet. The page lists new and changed operations and the totals in the files.
 4. Compare **Cash after the import** with the cash in Freedom24. If it is different, some trades or operations are missing.
 5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the day before the export, and the page shows that day first. If nothing is new except that day, the button says **Mark as complete**.

@@ -16,6 +16,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- The page of a portfolio is no longer one long column. It has the tabs **Value**, **What you own** and **Import and settings**, and buttons next to the name open **Holdings**, **Trade history**, **Tax report** and **Dividends**. **Overview** has tabs too. Notices about prices are also next to the shares. When the values cannot be loaded, the imports and settings still work.
+
 - The day and the amounts above a chart keep their places while you move over it. On a computer they always take one line, also for a period: the amounts there have no **USD** any more, and **Starting value and deposits** became **Start + deposits**.
 
 - The lists of accounts and portfolios had rows that were far too high, and the page of a person lost the layout of its first lines. Both came from styles removed with the simpler portfolio page.

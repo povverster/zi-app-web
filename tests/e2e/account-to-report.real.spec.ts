@@ -68,6 +68,7 @@ const workbook = (name: string, buffer: Buffer) => ({
 async function importDividend(page: Page) {
   const comment =
     'security (Synthetic comparison (ZPERF.US)), record date 2025-07-01. Per security 5 USD.'
+  await page.getByRole('tab', { name: 'Import and settings' }).click()
   await link(page, 'Import deposits and dividends').click()
   await page.getByLabel('Cash flow file (.xlsx)').setInputFiles(
     workbook(

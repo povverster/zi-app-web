@@ -4,7 +4,7 @@
 
 Track trades, see what your portfolios are worth, compare them with the S&P 500 and get a tax report in English, Ukrainian or Russian. The React client uses the [ZiApp API](https://github.com/povverster/zi-app-api) for ownership checks, FIFO calculations and exports.
 
-![ZiApp with the value of an invented portfolio, its shares and the S&P 500](docs/value-demo.png)
+![ZiApp with the value of invented portfolios and the S&P 500](docs/value-demo.png)
 
 _The account, the assets and all amounts are invented._
 
