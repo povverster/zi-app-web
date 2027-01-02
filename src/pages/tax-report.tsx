@@ -25,7 +25,8 @@ import { Field, Message } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { saveFile, taxReportFile, taxReportFileName } from './tax-report-file'
 import {
-  AssetTables,
+  AssetDividends,
+  AssetSales,
   PortfolioRows,
   TaxTable,
   TotalsTable,
@@ -281,7 +282,7 @@ function Report({
   // Screen readers announce the new report. The page itself does not move.
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   const several = !portfolio
-  const { portfolios, assetSales } = report
+  const { portfolios, assetSales, assetDividends } = report
   const rows = (kind: 'sales' | 'dividends') => ({
     id: kind,
     label: countText(kind, portfolios, t),
@@ -300,13 +301,20 @@ function Report({
           {
             id: 'assets',
             label: t('rp.byAsset'),
-            content: <AssetTables years={assetSales} />,
+            content: <AssetSales years={assetSales} />,
           },
           rows('sales'),
         ]
       : []),
-    ...(portfolios.some((item) => item.dividendRows.length)
-      ? [rows('dividends')]
+    ...(assetDividends.length
+      ? [
+          {
+            id: 'dividend-assets',
+            label: t('rp.dividendsByAsset'),
+            content: <AssetDividends years={assetDividends} />,
+          },
+          rows('dividends'),
+        ]
       : []),
   ]
   return (

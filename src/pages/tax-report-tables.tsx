@@ -4,6 +4,7 @@ import { pageSize } from '../api/portfolios'
 import type {
   TaxAssetYear,
   TaxDividend,
+  TaxDividendYear,
   TaxPortfolio,
   TaxReport,
   TaxSale,
@@ -154,48 +155,90 @@ export function TotalsTable({
   )
 }
 
-/** Lines for appendix Ф1 of the tax return, which the user copies into the form. */
-export function AssetTables({ years }: { years: TaxAssetYear[] }) {
+/** One table for each year, with a line for each asset and their total. */
+function AssetYears<T>({
+  caption,
+  columns,
+  years,
+  cells,
+}: {
+  caption: 'rp.byAssetIn' | 'rp.dividendsByAssetIn'
+  columns: string[]
+  years: {
+    year: number
+    assets: { symbol: string | null; name: string | null; amounts: T }[]
+    total: T
+  }[]
+  cells: (amounts: T) => string[]
+}) {
   const { t } = useTranslation()
   const { money } = useAmounts()
-  const line = ({ proceedsUah, costUah, profitUah }: TaxAssetYear['total']) =>
-    [proceedsUah, costUah, profitUah].map((value, i) => (
-      <td key={i}>{money(value)}</td>
-    ))
+  const line = (amounts: T) =>
+    cells(amounts).map((value, i) => <td key={i}>{money(value)}</td>)
+  return years.map(({ year, assets, total }) => (
+    <div className="lot-table report-table asset-table" key={year}>
+      {years.length > 1 && <h3>{year}</h3>}
+      <AmountTable caption={t(caption, { year })}>
+        <thead>
+          <tr>
+            <th scope="col">{t('tr.symbol')}</th>
+            <th scope="col">{t('hs.colName')}</th>
+            {columns.map((column) => (
+              <th scope="col" key={column}>
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {assets.map(({ symbol, name, amounts }) => (
+            <tr key={symbol ?? ''}>
+              <th scope="row">{symbol ?? t('dv.noAsset')}</th>
+              <td>{name ?? '—'}</td>
+              {line(amounts)}
+            </tr>
+          ))}
+          <tr className="report-sum">
+            <th scope="row">{t('rp.sum')}</th>
+            <td />
+            {line(total)}
+          </tr>
+        </tbody>
+      </AmountTable>
+    </div>
+  ))
+}
+
+/** Lines for appendix Ф1 of the tax return, which the user copies into the form. */
+export function AssetSales({ years }: { years: TaxAssetYear[] }) {
+  const { t } = useTranslation()
   return (
     <>
       <p className="perf-note">{t('rp.assetHelp')}</p>
-      {years.map(({ year, assets, total }) => (
-        <div className="lot-table report-table asset-sales" key={year}>
-          {years.length > 1 && <h3>{year}</h3>}
-          <AmountTable caption={t('rp.byAssetIn', { year })}>
-            <thead>
-              <tr>
-                <th scope="col">{t('dv.asset')}</th>
-                <th scope="col">{t('rp.proceeds')}, UAH</th>
-                <th scope="col">{t('rp.costWithFees')}, UAH</th>
-                <th scope="col">{t('rp.income')}, UAH</th>
-              </tr>
-            </thead>
-            <tbody>
-              {assets.map(({ symbol, name, amounts }) => (
-                <tr key={symbol}>
-                  <th scope="row">
-                    {symbol}
-                    {name !== symbol && <small>{name}</small>}
-                  </th>
-                  {line(amounts)}
-                </tr>
-              ))}
-              <tr className="report-sum">
-                <th scope="row">{t('rp.sum')}</th>
-                {line(total)}
-              </tr>
-            </tbody>
-          </AmountTable>
-        </div>
-      ))}
+      <AssetYears
+        caption="rp.byAssetIn"
+        columns={['rp.proceeds', 'rp.costWithFees', 'rp.income'].map(
+          (key) => t(key) + ', UAH',
+        )}
+        years={years}
+        cells={(sales) => [sales.proceedsUah, sales.costUah, sales.profitUah]}
+      />
     </>
+  )
+}
+export function AssetDividends({ years }: { years: TaxDividendYear[] }) {
+  const { t } = useTranslation()
+  return (
+    <AssetYears
+      caption="rp.dividendsByAssetIn"
+      columns={[
+        t('dv.beforeTax') + ', USD',
+        t('dv.beforeTax') + ', UAH',
+        t('rp.withheld') + ', USD',
+      ]}
+      years={years}
+      cells={(sum) => [sum.beforeTaxUsd, sum.beforeTaxUah, sum.withheldUsd]}
+    />
   )
 }
 

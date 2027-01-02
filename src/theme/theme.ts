@@ -45,7 +45,7 @@ export function readPersonalization(value: unknown): Personalization {
   }
 }
 
-/** The script in index.html reads this before the first paint. */
+/** The colors last used in this browser, also after sign-out. The script in index.html reads them before the first paint. */
 export const lookStorageKey = 'ziapp.look'
 
 export function showLook(look: Personalization) {

@@ -220,6 +220,42 @@ export function taxReportFile(
       ],
     ],
   }
+  const dividendsByAsset: Sheet = {
+    name: t('rp.dividendsByAsset'),
+    widths: [14, 12, 40, 20, 20, 24],
+    frozen: 1,
+    rows: [
+      [
+        head(t('dv.year')),
+        head(t('dv.asset')),
+        head(t('rp.assetName')),
+        head(t('dv.beforeTax') + ', USD'),
+        uah('dv.beforeTax'),
+        head(t('rp.withheld') + ', USD'),
+      ],
+      ...report.assetDividends.flatMap(({ year, assets, total }): Cell[][] => {
+        const line = (sum: typeof total, style: typeof money) => [
+          style(sum.beforeTaxUsd),
+          style(sum.beforeTaxUah),
+          style(sum.withheldUsd),
+        ]
+        return [
+          ...assets.map(({ symbol, name, amounts }) => [
+            number(String(year)),
+            text(symbol ?? t('dv.noAsset')),
+            name ? text(name) : null,
+            ...line(amounts, money),
+          ]),
+          [
+            bold(t('rp.sum') + ' ' + year),
+            null,
+            null,
+            ...line(total, moneyBold),
+          ],
+        ]
+      }),
+    ],
+  }
   const dividends: Sheet = {
     name: t('rp.dividends'),
     widths: [...named('').map(() => 24), 12, 10, 34, 24, 17, 12, 17, 17],
@@ -263,7 +299,7 @@ export function taxReportFile(
       ],
     ],
   }
-  return createWorkbook([summary, byAsset, sales, dividends])
+  return createWorkbook([summary, byAsset, sales, dividendsByAsset, dividends])
 }
 
 export function taxReportFileName(

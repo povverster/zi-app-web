@@ -90,10 +90,10 @@ function start(
   )
   return paths
 }
-/** The closed lines: asset, quantity and the result in both currencies. */
+/** The closed lines: symbol, name, quantity and the result in both currencies. */
 const assets = () =>
   [...document.querySelectorAll('.positions summary')].map((line) =>
-    [...line.querySelectorAll(':scope > span')]
+    [...line.querySelectorAll(':scope > :not(svg)')]
       .map((cell) => cell.textContent)
       .join(' | '),
   )
@@ -122,12 +122,12 @@ describe('holdings', () => {
     await openTab('You hold: 2')
     // A tiny quantity is not zero. Without sales there is no result.
     expect(assets()).toEqual([
-      'HELD HELD fund | Quantity 1,234.33333333 | Net result, USD — | Net result, UAH —',
-      `TINY TINY fund | Quantity ${tiny.quantity} | Net result, USD — | Net result, UAH —`,
+      'HELD | HELD fund | Quantity 1,234.33333333 | Net result, USD — | Net result, UAH —',
+      `TINY | TINY fund | Quantity ${tiny.quantity} | Net result, USD — | Net result, UAH —`,
     ])
     await openTab('Sold: 1')
     expect(assets()).toEqual([
-      'SOLD SOLD fund | Quantity 0 | Net result, USD — | Net result, UAH —',
+      'SOLD | SOLD fund | Quantity 0 | Net result, USD — | Net result, UAH —',
     ])
     expect(paths).toEqual([''])
   })
@@ -270,8 +270,8 @@ describe('holdings', () => {
     ])
     await openTab('You hold: 2')
     expect(assets()).toEqual([
-      'HELD HELD fund | Quantity 1,234.33333333 | Net result, USD 0.00 | Net result, UAH 0.00',
-      'WAIT WAIT fund | Quantity 1 | Waiting for exchange rates',
+      'HELD | HELD fund | Quantity 1,234.33333333 | Net result, USD 0.00 | Net result, UAH 0.00',
+      'WAIT | WAIT fund | Quantity 1 | Waiting for exchange rates',
     ])
     await openAssets()
     const text = screen.getByRole('main').textContent

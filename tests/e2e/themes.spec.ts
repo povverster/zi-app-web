@@ -33,6 +33,9 @@ const pairs = [
   ['series-1', 'surface', 3],
 ] as const
 
+// Small texts on a dark page need more than that, or they look too dark.
+const leastOnDark = { muted: 8 } as Record<string, number | undefined>
+
 async function serve(page: Page, account = testAccount) {
   let look: Personalization = account.personalization
   let signedIn = true
@@ -88,7 +91,7 @@ test('every text is readable in every theme, light and dark', async ({
     })),
   ]
   const { failures, accents } = await page.evaluate(
-    ({ looks, modes, pairs }) => {
+    ({ looks, modes, pairs, leastOnDark }) => {
       const root = document.documentElement
       const probe = document.body.appendChild(document.createElement('i'))
       const pixel = document
@@ -118,7 +121,8 @@ test('every text is readable in every theme, light and dark', async ({
               (a, b) => a - b,
             )
             const contrast = (light! + 0.05) / (dark! + 0.05)
-            if (!(contrast >= least))
+            const needed = (mode === 'Dark' && leastOnDark[text]) || least
+            if (!(contrast >= needed))
               failures.push(
                 `${mode} ${theme} ${hue}: ${text} on ${behind} ${contrast.toFixed(2)}`,
               )
@@ -126,7 +130,7 @@ test('every text is readable in every theme, light and dark', async ({
         }
       return { failures, accents: accents.size }
     },
-    { looks, modes, pairs },
+    { looks, modes, pairs, leastOnDark },
   )
   expect(failures).toEqual([])
   // Every theme really has its own colors in both modes.
@@ -141,7 +145,19 @@ test('the sign-in page is light or dark like the device', async ({
     await page.emulateMedia({ colorScheme })
     await page.goto('/login')
     await expect(page.locator('#login-email')).toBeVisible()
+    const home = page.locator('.brand')
+    await expect(home).toHaveAttribute('href', '/')
+    await expect(home).toHaveAccessibleName(
+      info.project.name === 'mobile-chromium'
+        ? 'ZiApp.'
+        : 'ZiApp. Investment workspace',
+    )
+    // A missing SVG fragment leaves the outer box intact but the drawing empty.
+    await expect(home.locator('use')).toBeVisible()
     expect(await isDark(page)).toBe(colorScheme === 'dark')
+    // Green is the default theme.
+    const [red, green] = await background(page)
+    expect(green!).toBeGreaterThan(red!)
     await expectReadable(page)
     await page.screenshot({ path: info.outputPath(`login-${colorScheme}.png`) })
   }
@@ -151,7 +167,7 @@ test('the sign-in page is light or dark like the device', async ({
 })
 
 for (const account of [testAccount, testAdmin])
-  test(`a ${account.role} keeps the chosen colors after a reload and loses them on sign-out`, async ({
+  test(`a ${account.role} keeps the chosen colors after a reload and after sign-out`, async ({
     page,
   }, info) => {
     await page.emulateMedia({ colorScheme: 'light' })
@@ -203,9 +219,43 @@ for (const account of [testAccount, testAdmin])
 
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page.locator('#login-email')).toBeVisible()
-    expect(await isDark(page)).toBe(false)
-    expect(await page.evaluate(() => localStorage.length)).toBe(1) // The language.
+    expect(await background(page)).toEqual(chosen)
+    await page.reload()
+    await expect(page.locator('#login-email')).toBeVisible()
+    expect(await background(page)).toEqual(chosen)
+    await expectReadable(page)
+    // The browser keeps the colors and the language, and nothing about the account.
+    expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
+      'ziapp.language': 'en',
+      'ziapp.look': JSON.stringify({ mode: 'Dark', theme: 'custom', hue: 321 }),
+    })
   })
+
+test('the next person in the same browser gets their own colors', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+  await page.goto('/login')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'ziapp.look',
+      JSON.stringify({ mode: 'Dark', theme: 'red', hue: null }),
+    ),
+  )
+  await page.reload()
+  await expect(page.locator('#login-email')).toBeVisible()
+  expect(await isDark(page)).toBe(true)
+  // This account never chose a color.
+  await page.unroute('**/api/auth/me')
+  await serve(page)
+  await page.goto('/account')
+  await expect(page.getByRole('region', { name: 'Appearance' })).toBeVisible()
+  expect(await isDark(page)).toBe(false)
+  expect(
+    await page.evaluate(() => localStorage.getItem('ziapp.look')),
+  ).toBeNull()
+})
 
 test('the picker fits every language and restores the default', async ({
   page,
@@ -240,7 +290,7 @@ test('the picker fits every language and restores the default', async ({
     .poll(() => saved.at(-1))
     .toEqual({ mode: null, theme: null, hue: null })
   await expect(
-    page.getByRole('button', { name: t['color.green'], exact: true }),
+    page.getByRole('button', { name: t[`color.${themes[0]}`], exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   expect(
     await page.evaluate(() => ({ ...document.documentElement.dataset })),
@@ -254,8 +304,9 @@ test('colors that cannot be saved go back to the previous ones', async ({
     ...testAccount,
     personalization: { mode: 'Dark', theme: 'teal', hue: null },
   })
+  let status = 500
   await page.route('**/api/account/personalization', (route) =>
-    route.fulfill({ status: 500 }),
+    route.fulfill({ status }),
   )
   await page.goto('/account')
   const look = page.getByRole('region', { name: 'Appearance' })
@@ -272,4 +323,10 @@ test('colors that cannot be saved go back to the previous ones', async ({
     'true',
   )
   expect(await background(page)).toEqual(before)
+
+  // Also when the session has ended, which shows the sign-in page.
+  status = 401
+  await look.getByRole('button', { name: 'Red' }).click()
+  await expect(page.locator('#login-email')).toBeVisible()
+  await expect.poll(() => background(page)).toEqual(before)
 })

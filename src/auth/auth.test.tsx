@@ -124,25 +124,37 @@ describe('authentication screens', () => {
       ])
     },
   )
-  it.each([
-    ['a user', () => Response.json(testAccount)],
-    ['a visitor', () => new Response(null, { status: 401 })],
-  ])(
-    'keeps the connection check out of the menu of %s but open by its address',
-    async (_, me) => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => me()),
-      )
-      renderApp('/connection')
-      expect(
-        await screen.findByRole('button', { name: 'Check connection' }),
-      ).toBeVisible()
-      const nav = within(screen.getByRole('navigation'))
-      expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible()
-      expect(nav.queryByRole('link', { name: 'Connection' })).toBeNull()
-    },
-  )
+  it('keeps the connection check out of the menu of a user but open by its address', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(testAccount)),
+    )
+    renderApp('/connection')
+    expect(
+      await screen.findByRole('button', { name: 'Check connection' }),
+    ).toBeVisible()
+    const nav = within(screen.getByRole('navigation'))
+    expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible()
+    expect(nav.queryByRole('link', { name: 'Connection' })).toBeNull()
+  })
+  it('gives a visitor no menu, and a link to sign in only on other pages', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 401 })),
+    )
+    const links = () =>
+      screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+    renderApp('/connection')
+    expect(
+      await screen.findByRole('button', { name: 'Check connection' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(links()).toEqual(['#main-content', '/', '/login'])
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }))
+    expect(await screen.findByRole('form')).toBeVisible()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(links()).toEqual(['#main-content', '/'])
+  })
   it.each([
     '/portfolios',
     '/portfolios/new',

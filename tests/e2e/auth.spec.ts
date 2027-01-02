@@ -15,6 +15,9 @@ test('login has all languages, accessible states and no 320px overflow', async (
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       resources[language.code].translation['auth.title'],
     )
+    // Nothing to open before sign-in, so the page has no menu.
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    await expect(page.locator('.topbar .brand')).toBeVisible()
     expect(
       (
         await new AxeBuilder({ page })
@@ -33,6 +36,7 @@ test('login has all languages, accessible states and no 320px overflow', async (
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true)
+  await page.screenshot({ path: info.outputPath('login-320.png') })
 })
 
 test('account creation screens are translated, accessible and preserve admin privilege choice', async ({

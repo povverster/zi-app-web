@@ -43,7 +43,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await page.getByRole('link', { name: 'Holdings', exact: true }).click()
   const position = page.locator('.positions > details')
   const line = position.locator('summary')
-  const quantity = line.locator(':scope > span').nth(1)
+  const quantity = line.locator(':scope > span', { hasText: 'Quantity' })
   const results = page.getByRole('tab', { name: 'Realized results' })
   await expect(quantity).toHaveText('Quantity 2')
   await line.click()

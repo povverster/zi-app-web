@@ -4,7 +4,7 @@ Open **Portfolios → a portfolio → Holdings**, or open **Holdings** from its 
 
 ## Reading a portfolio
 
-The page opens with the assets you hold, one line each, with the quantity and the net result of what was already sold. **Sold** lists the assets with zero quantity. **Realized results** adds up all sales of the portfolio. The address keeps the open tab, so you return to it from a trade.
+The page opens with the assets you hold, one line each, with the symbol, name, quantity and the net result of what was already sold. **Sold** lists the assets with zero quantity. **Realized results** adds up all sales of the portfolio. The address keeps the open tab, so you return to it from a trade.
 
 Amounts have two decimals. **Show exact amounts without rounding** displays every digit the API returned. The choice also applies to the tax report, which has the same option, until you reload the app. Rounding is only for reading. The database, calculations and downloaded files keep the exact values.
 

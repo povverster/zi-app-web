@@ -40,6 +40,8 @@ The other tabs appear when the period has sales or dividends:
   amounts: sold for, bought for with fees, and profit or loss. They are rounded to 0.01 UAH like in the form, so the total can differ a
   little from the tax calculation.
 - **Sales** lists the sold units of each purchase, with both dates and NBU rates. One sale can use several purchases.
+- **Dividends by asset** has one line for each asset in a year, with the amounts before tax in USD and UAH and the tax withheld abroad. The
+  total is the income from dividends in the tax calculation.
 - **Dividends** lists every payment. Tax withheld abroad is shown but does not reduce the tax.
 
 Yellow notes say when the amounts are not final:
@@ -53,7 +55,7 @@ The API calculates everything. The [report guide](../../zi-app-api/docs/reports/
 ## The Excel file
 
 The browser makes the file from the report on the page, in the current language. It has the sheets **Summary**, **Sales by asset**,
-**Sales** and **Dividends**. Cells show two decimals, but each cell holds the full amount that the API sent. The file has no formulas.
+**Sales**, **Dividends by asset** and **Dividends**. Cells show two decimals, but each cell holds the full amount that the API sent. The file has no formulas.
 
 ## For developers
 

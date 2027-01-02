@@ -215,6 +215,33 @@ export const report = {
       },
     },
   ],
+  assetDividends: [
+    {
+      year: 2025,
+      assets: [
+        {
+          symbol: 'ACME',
+          name: 'Invented company',
+          amounts: {
+            beforeTaxUsd: '-2',
+            beforeTaxUah: '-84',
+            withheldUsd: '-0.3',
+          },
+        },
+        {
+          symbol: 'FUND',
+          name: 'Invented fund',
+          amounts: growth.dividends,
+        },
+        {
+          symbol: null,
+          name: null,
+          amounts: { beforeTaxUsd: '4', beforeTaxUah: '167', withheldUsd: '0' },
+        },
+      ],
+      total: { beforeTaxUsd: '12', beforeTaxUah: '498', withheldUsd: '0.7' },
+    },
+  ],
   totalTaxUah: '529.72',
   portfolios: [growth, income],
 }
@@ -250,6 +277,7 @@ export const lossReport = {
     },
   ],
   assetSales: [{ year: 2026, assets: [company], total: company.amounts }],
+  assetDividends: [],
   totalTaxUah: '0.00',
   portfolios: [
     {
@@ -267,6 +295,7 @@ export const emptyReport = {
   dividends: { beforeTaxUsd: '0', beforeTaxUah: '0', withheldUsd: '0' },
   years: [],
   assetSales: [],
+  assetDividends: [],
   totalTaxUah: '0.00',
   portfolios: [],
 }

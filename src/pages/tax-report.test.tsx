@@ -138,13 +138,14 @@ it('generates the last finished year for all portfolios with one click', async (
     'Summary',
     'Sales by asset',
     'Sales: 2',
+    'Dividends by asset',
     'Dividends: 4',
   ])
   await openTab('Sales by asset')
   expect(rows('Sales by asset in 2025')).toEqual([
-    'ACMEInvented company | 3,360.00 | 4,233.50 | -873.50',
-    'FUNDInvented fund | 15,375.00 | 12,322.50 | 3,052.50',
-    'Total | 18,735.00 | 16,556.00 | 2,179.00',
+    'ACME | Invented company | 3,360.00 | 4,233.50 | -873.50',
+    'FUND | Invented fund | 15,375.00 | 12,322.50 | 3,052.50',
+    'Total |  | 18,735.00 | 16,556.00 | 2,179.00',
   ])
   expect(screen.queryByText('Total tax to pay')).toBeNull()
   // A single year is already in the title.
@@ -157,6 +158,13 @@ it('generates the last finished year for all portfolios with one click', async (
     'UAH | 5,125.00 | 4,200.00 | 41.50 | 883.50',
   ])
   expect(rows('Invented income · Sales: 1')).toHaveLength(2)
+  await openTab('Dividends by asset')
+  expect(rows('Dividends by asset in 2025')).toEqual([
+    'ACME | Invented company | -2.00 | -84.00 | -0.30',
+    'FUND | Invented fund | 10.00 | 415.00 | 1.00',
+    'No asset | — | 4.00 | 167.00 | 0.00',
+    'Total |  | 12.00 | 498.00 | 0.70',
+  ])
   await openTab('Dividends: 4')
   expect(rows('Invented growth · Dividends: 2')).toEqual([
     'Jun 2, 2025 | FUND | 10.00 | 41.5000 | 415.00 | 1.50',
@@ -290,7 +298,12 @@ it('keeps the open tab in the next report and names several years', async () => 
       assetSales: [other, report.assetSales[0]],
     }),
     complete(emptyReport),
-    complete({ ...report, assetSales: [], portfolios: [] }),
+    complete({
+      ...report,
+      assetSales: [],
+      assetDividends: [],
+      portfolios: [],
+    }),
   ])
   await generate()
   await openTab('Sales by asset')
@@ -462,6 +475,7 @@ it('downloads the report on the page as an Excel file', async () => {
     'Summary',
     'Sales by asset',
     'Sales',
+    'Dividends by asset',
     'Dividends',
   ])
   expect(sheets['Sales by asset']).toEqual([
@@ -573,6 +587,20 @@ it('downloads the report on the page as an Excel file', async () => {
   // The totals stand in the columns of their amounts.
   // prettier-ignore
   expect(sales[4]).toEqual({ B: 'Total', I: 455, J: 18735, K: 400, L: 16350, M: 5, N: 206, O: 50, P: 2179 })
+  expect(sheets['Dividends by asset']).toEqual([
+    {
+      A: 'Year',
+      B: 'Asset',
+      C: 'Asset name',
+      D: 'Before tax, USD',
+      E: 'Before tax, UAH',
+      F: 'Tax withheld abroad, USD',
+    },
+    { A: 2025, B: 'ACME', C: 'Invented company', D: -2, E: -84, F: -0.3 },
+    { A: 2025, B: 'FUND', C: 'Invented fund', D: 10, E: 415, F: 1 },
+    { A: 2025, B: 'No asset', D: 4, E: 167, F: 0 },
+    { A: 'Total 2025', D: 12, E: 498, F: 0.7 },
+  ])
   expect(sheets['Dividends']).toEqual([
     {
       A: 'Portfolio',
@@ -609,6 +637,7 @@ it('downloads one portfolio in the chosen language', async () => {
     'Підсумок',
     'Продажі за активами',
     'Продажі',
+    'Дивіденди за активами',
     'Дивіденди',
   ])
   expect(sheets['Підсумок']!.slice(0, 6).map((row) => row.A)).toEqual([

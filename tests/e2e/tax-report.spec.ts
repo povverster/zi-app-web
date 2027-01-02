@@ -30,8 +30,23 @@ const longAsset = {
     profitUah: '123456.10',
   },
 }
+const longDividends = {
+  beforeTaxUsd: '12345.67',
+  beforeTaxUah: '512345.305',
+  withheldUsd: '1851.85',
+}
 const long = {
   ...report,
+  assetDividends: [
+    {
+      year: 2025,
+      assets: [
+        { ...longAsset, amounts: longDividends },
+        ...report.assetDividends[0]!.assets,
+      ],
+      total: longDividends,
+    },
+  ],
   assetSales: [
     {
       year: 2025,
@@ -145,17 +160,25 @@ test('the tax report fits every language and screen and stays accessible', async
     await expect(page.getByRole('heading', { name: inYear })).toBeFocused()
     await verify(language + '-all')
     const tab = (
-      key: 'rp.byAsset' | 'rp.saleCount' | 'rp.dividendCount',
+      key:
+        | 'rp.byAsset'
+        | 'rp.saleCount'
+        | 'rp.dividendsByAsset'
+        | 'rp.dividendCount',
       n = 0,
     ) =>
       page
         .getByRole('tab', { name: t[key].replace('{{total}}', String(n)) })
         .click()
     await tab('rp.byAsset')
-    await expect(
-      page.getByRole('table').getByRole('row', { name: /LONGNAME/ }),
-    ).toBeVisible()
+    const longRow = page
+      .getByRole('table')
+      .getByRole('row', { name: /LONGNAME/ })
+    await expect(longRow).toBeVisible()
     await verify(language + '-assets')
+    await tab('rp.dividendsByAsset')
+    await expect(longRow).toContainText(/512.345[.,]3/)
+    await verify(language + '-dividend-assets')
     await tab('rp.dividendCount', 4)
     await verify(language + '-dividends')
     await tab('rp.saleCount', 25)
@@ -198,6 +221,7 @@ test('the tax report fits every language and screen and stays accessible', async
       t['rp.summary'],
       t['rp.byAsset'],
       t['rp.sales'],
+      t['rp.dividendsByAsset'],
       t['rp.dividends'],
     ])
     expect(sheets[t['rp.sales']]).toHaveLength(3)

@@ -42,8 +42,8 @@ function useLook(account: Account) {
       store.accountSaved(saved)
     } catch {
       if (latest.current !== wanted) return
-      const current = store.getSnapshot().account
-      if (current) showLook(current.personalization)
+      // The session may have ended, and the colors stay after that.
+      showLook((store.getSnapshot().account ?? account).personalization)
       setFailed(true)
     }
     setUnsaved(null)
