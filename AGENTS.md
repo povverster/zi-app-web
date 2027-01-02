@@ -214,8 +214,8 @@ Read the [tax report guide](docs/tax-report-ui.md) and the [API contract](../zi-
 - A loss reduces the sales of later years, but only in whole years. A part of a year is an estimate, and the page says so.
 - The API owns all arithmetic. Show its decimal strings, and never add up or round money in the browser.
 
-These pages replaced the saved drafts, tax reports and annual preparation summaries. The API still has their endpoints, but do not
-build on them.
+These pages replaced the saved drafts, tax reports and annual preparation summaries. On 2027-01-02 the API removed
+their endpoints and tables.
 
 Use [synthetic examples](../zi-app-api/docs/domain/synthetic-examples.md) for report checks. Never transcribe personal records into UI fixtures.
 
