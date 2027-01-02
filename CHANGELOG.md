@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Recording or correcting a split needs only its date. The app adds the time, midnight in New York, with the right offset. The splits page and Holdings show a readable date, and the details show the New York time.
+
 - **Import assets from broker files** shows the added, known and deleted assets with symbols and names in columns, like the catalog. So does the list of assets to delete in the catalog.
 
 - The checkbox on the splits page now says **Show old versions of corrected splits**, and such a record is marked **Old version**.

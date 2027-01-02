@@ -180,7 +180,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 
 - Active users can read shared instrument splits; only administrators create or
   correct them (CSRF required). Changes affect all owners, not just one portfolio.
-  Show the original timestamp, source/actor/time and correction history. Render
+  Ask only for the day and convert it with `src/api/split-day.ts`. Show the New York time, source/actor/time and correction history. Render
   source references safely as text; they are not fetched/verified by the API.
 - `GET /api/portfolios/{portfolioId}/holdings?asOf=...` is owner-only, including
   archived portfolios, and exposes positions/open lots/realized FIFO matches.
@@ -298,6 +298,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 recording a split began to ask only for the day, which the app turns into midnight in New York, and split dates became readable. `npm run check` passed with 355 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. One development run failed with `ERR_NETWORK_CHANGED`, because Windows changed a network connection during the test. The repeated run passed. No API change.
 
 On 2027-01-02 the asset import and the lists of assets to delete got columns for symbol and name. `npm run check` passed with 334 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
 
