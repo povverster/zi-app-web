@@ -89,6 +89,10 @@ test('account list and management are translated and accessible', async ({
     )
     await expect(page.getByText(t['acct.disabled'])).toBeVisible()
     await expectUsable(page)
+    // One line for each person on the desktop, two on a phone.
+    const phone = info.project.name === 'mobile-chromium'
+    for (const row of await page.locator('.portfolio-list a').all())
+      expect((await row.boundingBox())!.height).toBeLessThan(phone ? 100 : 50)
     await page.screenshot({
       path: info.outputPath('account-list-' + language.code + '.png'),
       fullPage: true,

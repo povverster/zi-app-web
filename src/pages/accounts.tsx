@@ -22,10 +22,18 @@ import {
 } from '../auth/contracts'
 import { accountErrorKey, authErrorKey } from '../auth/errors'
 import { useAccountWrite } from '../auth/use-account-write'
-import { AccountField, AccountForm } from '../components/account-form'
+import {
+  AccountField,
+  AccountForm,
+  LanguageField,
+} from '../components/account-form'
 import { ApiRead } from '../components/api-read'
 import { TypedConfirmation } from '../components/typed-confirmation'
-import { languages, toApiLanguage, type Language } from '../i18n/languages'
+import {
+  fromApiLanguage,
+  toApiLanguage,
+  type Language,
+} from '../i18n/languages'
 import { Button } from '../components/ui/button'
 
 const accountsPath = '/api/admin/accounts'
@@ -81,27 +89,36 @@ export function AccountsPage() {
             return (
               <>
                 {data.items.length ? (
-                  <ul className="portfolio-list account-list">
-                    {data.items.map((row) => (
-                      <li key={row.id}>
-                        <Link to={'/admin/accounts/' + row.id}>
-                          <span className="account-person">
+                  <div className="line-list account-lines">
+                    {/* A link already says everything, so the names of the columns are only for the eyes. */}
+                    <div className="line-columns" aria-hidden="true">
+                      <span>{t('accounts.name')}</span>
+                      <span>{t('auth.email')}</span>
+                      <span>{t('accounts.role')}</span>
+                      <span>{t('acct.status')}</span>
+                    </div>
+                    <ul className="portfolio-list">
+                      {data.items.map((row) => (
+                        <li key={row.id}>
+                          <Link to={'/admin/accounts/' + row.id}>
                             <strong>{row.displayName}</strong>
                             <span>{row.email}</span>
-                          </span>
-                          <span>{t(roleKey(row.role))}</span>
-                          <span
-                            className={
-                              row.isActive ? undefined : 'account-disabled'
-                            }
-                          >
-                            {t(row.isActive ? 'acct.active' : 'acct.disabled')}
-                          </span>
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                            <span>{t(roleKey(row.role))}</span>
+                            <span
+                              className={
+                                row.isActive ? undefined : 'account-disabled'
+                              }
+                            >
+                              {t(
+                                row.isActive ? 'acct.active' : 'acct.disabled',
+                              )}
+                            </span>
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : (
                   <p>{t(page > 1 ? 'pf.emptyPage' : 'acct.empty')}</p>
                 )}
@@ -175,31 +192,20 @@ function AccountManager({ initial }: { initial: ManagedAccount }) {
   return (
     <>
       <h1>{account.displayName}</h1>
-      <dl className="portfolio-metadata account-metadata">
-        {[
-          [
-            'acct.status',
-            t(account.isActive ? 'acct.active' : 'acct.disabled'),
-          ],
-          ['accounts.role', t(roleKey(account.role))],
-          [
-            'accounts.language',
-            languages.find((l) => l.apiValue === account.preferredLanguage)
-              ?.label,
-          ],
-          [
-            'acct.created',
-            new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-              dateStyle: 'medium',
-            }).format(new Date(account.createdAtUtc)),
-          ],
-        ].map(([label, value]) => (
-          <div key={label}>
-            <dt>{t(label!)}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="account-state">
+        <span
+          className={
+            'health-badge ' + (account.isActive ? 'healthy' : 'unavailable')
+          }
+        >
+          {t(account.isActive ? 'acct.active' : 'acct.disabled')}
+        </span>
+        {t('acct.createdOn', {
+          date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+            dateStyle: 'medium',
+          }).format(new Date(account.createdAtUtc)),
+        })}
+      </p>
       <DetailsForm account={account} onSaved={setAccount} />
       <ResetPasswordForm account={account} onSaved={setAccount} />
       <DangerZone account={account} onSaved={setAccount} />
@@ -212,6 +218,9 @@ function DetailsForm({ account, onSaved }: SectionProps) {
   const [name, setName] = useState(account.displayName)
   const [email, setEmail] = useState(account.email)
   const [role, setRole] = useState(account.role)
+  const [language, setLanguage] = useState(
+    fromApiLanguage(account.preferredLanguage)!,
+  )
   const [confirmed, setConfirmed] = useState(false)
   const [saved, setSaved] = useState('')
   const write = useAccountWrite()
@@ -225,7 +234,12 @@ function DetailsForm({ account, onSaved }: SectionProps) {
     void write.submit(
       'PUT',
       accountsPath + '/' + account.id,
-      { displayName: name.trim(), email: email.trim(), role },
+      {
+        displayName: name.trim(),
+        email: email.trim(),
+        role,
+        preferredLanguage: toApiLanguage(language),
+      },
       (response) => {
         const result = readManagedAccount(response)
         onSaved(result)
@@ -265,19 +279,26 @@ function DetailsForm({ account, onSaved }: SectionProps) {
         value={email}
         onValue={setEmail}
       />
-      <div className="field">
-        <label htmlFor="account-role">{t('accounts.role')}</label>
-        <select
-          id="account-role"
-          value={role}
-          onChange={(event) => {
-            setRole(event.target.value as AccountRole)
-            setConfirmed(false)
-          }}
-        >
-          <option value="User">{t('accounts.user')}</option>
-          <option value="SuperAdmin">{t('accounts.admin')}</option>
-        </select>
+      <div className="form-columns">
+        <div className="field">
+          <label htmlFor="account-role">{t('accounts.role')}</label>
+          <select
+            id="account-role"
+            value={role}
+            onChange={(event) => {
+              setRole(event.target.value as AccountRole)
+              setConfirmed(false)
+            }}
+          >
+            <option value="User">{t('accounts.user')}</option>
+            <option value="SuperAdmin">{t('accounts.admin')}</option>
+          </select>
+        </div>
+        <LanguageField
+          id="account-language"
+          value={language}
+          onValue={setLanguage}
+        />
       </div>
       {roleChanges && (
         <p className="notice">
@@ -651,20 +672,11 @@ export function AccountCreatePage() {
                 <option value="SuperAdmin">{t('accounts.admin')}</option>
               </select>
             </div>
-            <div className="field">
-              <label htmlFor="account-language">{t('accounts.language')}</label>
-              <select
-                id="account-language"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
-              >
-                {languages.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <LanguageField
+              id="account-language"
+              value={language}
+              onValue={setLanguage}
+            />
           </div>
           {role === 'SuperAdmin' && (
             <label className="confirm-admin">

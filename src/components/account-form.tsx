@@ -1,5 +1,6 @@
 import type { ComponentProps, FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isLanguage, languages, type Language } from '../i18n/languages'
 import { Button } from './ui/button'
 
 export function AccountForm({
@@ -87,6 +88,40 @@ export function AccountField({
           {t(help)}
         </p>
       )}
+    </div>
+  )
+}
+
+export function LanguageField({
+  id,
+  value,
+  onValue,
+}: {
+  id: string
+  value: Language
+  onValue: (value: Language) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="field">
+      <label htmlFor={id}>{t('accounts.language')}</label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={id + '-help'}
+        onChange={(event) => {
+          if (isLanguage(event.target.value)) onValue(event.target.value)
+        }}
+      >
+        {languages.map(({ code, label }) => (
+          <option key={code} value={code} lang={code}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <p id={id + '-help'} className="form-help">
+        {t('accounts.languageHelp')}
+      </p>
     </div>
   )
 }

@@ -188,20 +188,28 @@ export function PortfoliosPage() {
                     )}
                   </p>
                 ) : (
-                  <ul className="portfolio-list">
-                    {data.items.map((row) => (
-                      <li key={row.id}>
-                        <Link to={'/portfolios/' + row.id}>
-                          <strong>{row.name}</strong>
-                          <span>{row.baseCurrencyCode}</span>
-                          <span>
-                            {t(row.isArchived ? 'pf.archived' : 'pf.active')}
-                          </span>
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="line-list">
+                    {/* A link already says everything, so the names of the columns are only for the eyes. */}
+                    <div className="line-columns" aria-hidden="true">
+                      <span>{t('pf.name')}</span>
+                      <span>{t('pf.currency')}</span>
+                      <span>{t('acct.status')}</span>
+                    </div>
+                    <ul className="portfolio-list">
+                      {data.items.map((row) => (
+                        <li key={row.id}>
+                          <Link to={'/portfolios/' + row.id}>
+                            <strong>{row.name}</strong>
+                            <span>{row.baseCurrencyCode}</span>
+                            <span>
+                              {t(row.isArchived ? 'pf.archived' : 'pf.active')}
+                            </span>
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {page > pages ? (
                   <Button variant="secondary" onClick={() => show(1)}>

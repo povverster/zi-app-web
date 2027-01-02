@@ -42,6 +42,7 @@ const en = {
   'accounts.user': 'User',
   'accounts.admin': 'Administrator',
   'accounts.language': 'Preferred language',
+  'accounts.languageHelp': 'The app opens in this language after sign-in.',
   'accounts.create': 'Create account',
   'accounts.creating': 'Creating account…',
   'accounts.confirmAdmin':
@@ -114,6 +115,7 @@ const uk: AuthTranslation = {
   'accounts.user': 'Користувач',
   'accounts.admin': 'Адміністратор',
   'accounts.language': 'Бажана мова',
+  'accounts.languageHelp': 'Застосунок відкривається цією мовою після входу.',
   'accounts.create': 'Створити обліковий запис',
   'accounts.creating': 'Створення…',
   'accounts.confirmAdmin':
@@ -186,6 +188,7 @@ const ru: AuthTranslation = {
   'accounts.user': 'Пользователь',
   'accounts.admin': 'Администратор',
   'accounts.language': 'Предпочитаемый язык',
+  'accounts.languageHelp': 'Приложение открывается на этом языке после входа.',
   'accounts.create': 'Создать учётную запись',
   'accounts.creating': 'Создание…',
   'accounts.confirmAdmin':
