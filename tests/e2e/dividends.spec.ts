@@ -4,6 +4,7 @@ import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
 import { calendarPeriods, checkPeriodMenu } from './period-menu'
 import { expectAlternatingRows } from './rows'
+import { expectSteady } from './steady'
 
 const portfolio = {
   id: '00000000-0000-4000-8000-000000000012',
@@ -129,6 +130,7 @@ for (const language of ['en', 'uk', 'ru'] as const)
       await bars.press('ArrowRight')
       await expect(page.locator('.chart figcaption')).toContainText(/310[.,]50/)
       await bars.blur()
+      await expectSteady(page, bars)
       const tab = (key: 'dv.assets' | 'dv.payments') =>
         page.getByRole('tab', { name: t[key].replace(/\{\{.*/, '') }).click()
       await tab('dv.assets')

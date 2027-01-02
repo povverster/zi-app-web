@@ -199,6 +199,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - Use `src/components/period-menu.tsx` where people choose a period. The user chose its options.
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
+- Put a text that changes while the cursor moves into `src/components/steady-text.tsx`, so that nothing around it moves.
 - GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
 - Show quantities and PendingRates blockers while an instrument's financials
   are null. Complete instruments can display their results, but portfolio totals
@@ -300,6 +301,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the day and the amounts above a chart got fixed places (`src/components/steady-text.tsx`) and one line on a computer. `npm run check` passed with 416 unit/component tests. 121 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version became `1.2.1`.
 
 On 2027-01-02 the portfolio page and Overview got the [value, chart and shares](docs/performance-ui.md), Dividends got bars, and people and administrators get notices when prices are old, missing or wrong. They replaced the hidden Performance page. `npm run check` passed with 416 unit/component tests. 119 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API and its migration first. The version became `1.2.0`.
 

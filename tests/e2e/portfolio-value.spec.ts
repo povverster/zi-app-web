@@ -4,6 +4,7 @@ import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
 import { calendarPeriods } from './period-menu'
 import { expectAlternatingRows } from './rows'
+import { expectSteady } from './steady'
 import { invented } from './value-data'
 
 const portfolio = {
@@ -150,7 +151,7 @@ test('the chart shows the amounts of any day', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(base + '$'))
   const amounts = page.locator('.chart figcaption')
   const usd = (value: string) =>
-    Number(value).toLocaleString('en', { minimumFractionDigits: 2 }) + ' USD'
+    Number(value).toLocaleString('en', { minimumFractionDigits: 2 })
   await expect(amounts).toContainText('Dec 30, 2025')
   await expect(amounts).toContainText(usd(points[4]!.valueUsd!))
   const plot = page.getByRole('slider', { name: 'Day in the chart' })
@@ -170,6 +171,40 @@ test('the chart shows the amounts of any day', async ({ page }) => {
   const box = (await plot.boundingBox())!
   await page.mouse.move(box.x + box.width * 0.99, box.y + 20)
   await expect(amounts).toContainText('Dec 30, 2025')
+})
+
+test('the amounts above the chart keep their places', async ({
+  page,
+}, info) => {
+  const desktop = info.project.name.includes('desktop')
+  if (desktop) await page.setViewportSize({ width: 1280, height: 900 })
+  // From a few dollars to six digits, and some days without a value.
+  const points = filled.points.map((point, i) => ({
+    ...point,
+    valueUsd: i % 40 === 7 ? null : (i * i * 3.7).toFixed(2),
+    indexUsd: (i * 910.7).toFixed(2),
+    contributedUsd: (i * 808.8).toFixed(2),
+  }))
+  await open(page, () => ({ ...filled, points }))
+  for (const lang of ['en', 'uk', 'ru'] as const) {
+    for (const period of ['', '?from=2025-01-01&to=2025-12-31']) {
+      await page.goto(base + period)
+      await page.addStyleTag({
+        content: ':root { --font-sans: Arial, sans-serif }',
+      })
+      await page.locator('#language').selectOption(lang)
+      await expectSteady(page, page.getByRole('slider'))
+      const texts = page.locator('.chart figcaption')
+      // On a computer the day and the three amounts take one line.
+      if (desktop)
+        expect((await texts.boundingBox())!.height, lang + period).toBeLessThan(
+          30,
+        )
+      await page.locator('.chart').screenshot({
+        path: info.outputPath(lang + period.slice(1, 5) + '.png'),
+      })
+    }
+  }
 })
 
 test('people see that prices are missing, old or wrong', async ({

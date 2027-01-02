@@ -25,7 +25,7 @@ Administrators see on their **Overview** which prices could not be loaded and wh
 
 ### Where it is
 
-`src/pages/portfolio-value.tsx` has the blocks for both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
+`src/pages/portfolio-value.tsx` has the blocks for both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. A text above a chart that changes with the cursor belongs in `SteadyText`, which keeps the room of the widest one, so nothing moves. `expectSteady` in `tests/e2e/steady.ts` checks that. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
 
 ## Compare with the S&P 500 by hand
 

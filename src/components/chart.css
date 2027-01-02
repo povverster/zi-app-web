@@ -16,6 +16,18 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.steady {
+  display: inline-grid;
+  /* Kerning makes some digits narrower after a comma. */
+  font-kerning: none;
+}
+.steady::after {
+  content: attr(data-sizes);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
 .chart-key {
   display: inline-block;
   width: 22px;
@@ -158,6 +170,7 @@
   }
   .chart figcaption b {
     margin-inline-start: auto;
+    text-align: end;
   }
   .chart-day:nth-last-of-type(even) {
     display: none;

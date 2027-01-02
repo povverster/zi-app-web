@@ -16,6 +16,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- The day and the amounts above a chart keep their places while you move over it. On a computer they always take one line, also for a period: the amounts there have no **USD** any more, and **Starting value and deposits** became **Start + deposits**.
+
 - The lists of accounts and portfolios had rows that were far too high, and the page of a person lost the layout of its first lines. Both came from styles removed with the simpler portfolio page.
 
 - A page now opens at its top. Long pages opened scrolled down to the title, which hid the header.

@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { moneyReader } from './amounts'
 import { ChartPlot } from './chart-plot'
 import { chartPlace, chartScale, chartStops } from './chart-scale'
+import { SteadyText } from './steady-text'
 
-/** One line for each amount. A missing value leaves a gap. The list above shows the amounts of the chosen day. */
+/** One line for each amount. A missing value leaves a gap. The line above shows the amounts of the chosen day. They are in USD,
+ * like the results above it. Without the currency the line fits every language. */
 export function ValueChart({
   label,
   days,
@@ -31,9 +33,17 @@ export function ValueChart({
   const { top } = scale
   const left = (index: number) => chartPlace(index, days.length)
   const long = Date.parse(days[last]!) - Date.parse(days[0]!) > 330 * 864e5
-  const amount = (value: string | null) =>
-    value === null ? '—' : money(value) + ' USD'
+  const amount = (value: string | null) => (value === null ? '—' : money(value))
   const day = date({ dateStyle: 'medium' }, days[at]!)
+  // The digits of this font have one width, so the longest amount is the widest one.
+  const widest = (line: (string | null)[]) =>
+    line.map(amount).reduce((a, b) => (b.length > a.length ? b : a))
+  const months = Array.from({ length: 12 }, (_, i) =>
+    date(
+      { dateStyle: 'medium' },
+      new Date(Date.UTC(2000, i, 28)).toISOString(),
+    ),
+  )
   const path = (line: (string | null)[]) =>
     line
       .map((value, i) => {
@@ -46,12 +56,19 @@ export function ValueChart({
   return (
     <figure className="chart">
       <figcaption>
-        <strong>{day}</strong>
+        <strong>
+          <SteadyText sizes={months}>{day}</SteadyText>
+        </strong>
         <ul>
           {lines.map((line, i) => (
             <li key={line.label}>
               <span className={'chart-key chart-' + i} aria-hidden="true" />
-              {line.label} <b>{amount(line.values[at]!)}</b>
+              {line.label}{' '}
+              <b>
+                <SteadyText sizes={[widest(line.values)]}>
+                  {amount(line.values[at]!)}
+                </SteadyText>
+              </b>
             </li>
           ))}
         </ul>
@@ -60,7 +77,13 @@ export function ValueChart({
         label={label}
         text={[
           day,
-          ...lines.map((line) => line.label + ': ' + amount(line.values[at]!)),
+          ...lines.map(
+            ({ label: name, values: line }) =>
+              name +
+              ': ' +
+              amount(line[at]!) +
+              (line[at] === null ? '' : ' USD'),
+          ),
         ].join('. ')}
         count={days.length}
         at={at}

@@ -1,7 +1,7 @@
 {
   "name": "zi-app-web",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "packageManager": "npm@12.2.3",
   "engines": {
