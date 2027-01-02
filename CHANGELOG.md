@@ -30,6 +30,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Everyone can change their preferred language in **My account**, and administrators can change it for other people. The app opens in it after sign-in. Deploy the matching API first.
 
+- Every list and table has alternating row colors instead of lines between the rows. In the sales, the USD and UAH lines of one sale share a color. The selected day in Performance has a mark at its start, and an open asset in Holdings stays highlighted.
+
 - **Accounts** and **Portfolios** are compact lists with named columns and alternating row colors. The page of a person shows the status and the creation date in one line.
 
 - The ZiApp home link and browser tab now share a dinosaur holding a sprouting coin. The sidebar follows your theme and the tab is green.

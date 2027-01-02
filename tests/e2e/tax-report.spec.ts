@@ -11,6 +11,7 @@ import {
   lossReport,
   report,
 } from '../../src/test/tax-report'
+import { expectAlternatingRows } from './rows'
 
 const portfolio = {
   id: growth.id,
@@ -178,6 +179,7 @@ test('the tax report fits every language and screen and stays accessible', async
     await verify(language + '-assets')
     await tab('rp.dividendsByAsset')
     await expect(longRow).toContainText(/512.345[.,]3/)
+    await expectAlternatingRows(page.locator('.asset-table tbody tr'))
     await verify(language + '-dividend-assets')
     await tab('rp.dividendCount', 4)
     await verify(language + '-dividends')
@@ -191,6 +193,9 @@ test('the tax report fits every language and screen and stays accessible', async
       has: sales,
     })
     await expect(panel.locator('tbody')).toHaveCount(20)
+    // A sale has a line for each currency. Both count as one row.
+    for (const line of ['first-child', 'last-child'])
+      await expectAlternatingRows(panel.locator('tbody tr:' + line))
     await panel.getByRole('button', { name: t['pf.next'] }).click()
     await expect(panel.locator('tbody')).toHaveCount(4)
 

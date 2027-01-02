@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
+import { expectAlternatingRows } from './rows'
 
 const portfolio = {
   id: '00000000-0000-4000-8000-000000000012',
@@ -112,6 +113,7 @@ test('dividends fit every language and screen and stay accessible', async ({
     await tab('dv.assets')
     await verify(language + '-assets')
     await tab('dv.payments')
+    await expectAlternatingRows(page.locator('.dividend-table tbody tr'))
     await verify(language + '-payments')
     if (info.project.name.includes('mobile')) {
       // The amounts move sideways under the date, which stays in view.

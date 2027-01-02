@@ -19,6 +19,9 @@ The API saves `mode`, `theme` and `hue` with the account. See [personal settings
   because it works in only one of the two modes.
 - The sidebar uses the `#brand` drawing in `public/favicon.svg`. Its `.brand-mark` variables in `src/theme/theme.css` follow the accent
   and keep the coin gold and the leaves green. The standalone icon uses green, the default theme, and switches to a simpler drawing below 24 px.
+- Every second row of a list or table has the background `var(--soft)`, and a row under the pointer or an open one `var(--tint)`. A table in
+  `AmountTable` or `.perf-scroll` and a list with the class `trade-list`, `asset-list` or `portfolio-list` get it from `src/styles.css`.
+  Check a new one with `expectAlternatingRows` from `tests/e2e/rows.ts`.
 - Errors, warnings, success messages and chart lines have a meaning, so they keep their colors in every theme.
 - `src/theme/theme.ts` has the list of themes and puts the choice on the page. `src/theme/look-form.tsx` is the form.
 - The script in `index.html` shows the last colors before the first paint. They stay in `localStorage` after sign-out as `ziapp.look` and

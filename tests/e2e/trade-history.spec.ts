@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { languages } from '../../src/i18n/languages'
 import { resources } from '../../src/i18n/resources'
+import { expectAlternatingRows } from './rows'
 
 // Invented trades with values that are longer than usual.
 const id = (n: number) =>
@@ -83,6 +84,7 @@ test('the trade history fits every language and screen and stays accessible', as
       path: info.outputPath(code + '.png'),
       fullPage: true,
     })
+    await expectAlternatingRows(table.locator('tbody tr'))
     const date = table.getByRole('rowheader').nth(4)
     const box = (await date.boundingBox())!
     if (phone) {

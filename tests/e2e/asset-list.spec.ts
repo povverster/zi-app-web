@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { testAdmin, testAccount } from '../../src/test/accounts'
+import { expectAlternatingRows } from './rows'
 
 // Invented assets with short and long symbols and names.
 const assets = [
@@ -36,6 +37,7 @@ async function verifyColumns(page: Page, info: TestInfo, name: string) {
     expect(new Set(all).size).toBe(1)
     return all[0]!
   }
+  await expectAlternatingRows(list.getByRole('listitem'))
   const symbols = await starts('strong')
   const names = await starts('span')
   // A phone has no room for columns, so a name is under its symbol.

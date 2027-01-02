@@ -1024,11 +1024,19 @@ h1 {
   gap: 10px;
   margin-block: 16px;
 }
+/* The rows reach past the text around them, so their own text lines up with it. */
+.trade-list {
+  gap: 0;
+  margin-inline: -12px;
+}
 .trade-list li {
-  border-top: 1px solid var(--line);
-  padding-block: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
   display: grid;
   gap: 4px;
+}
+:is(.trade-list, .asset-list) li:nth-child(even) {
+  background: var(--soft);
 }
 /* One row per asset. Symbols and names have their own columns on wide screens. */
 .asset-list {
@@ -1044,10 +1052,10 @@ h1 {
   overflow-wrap: anywhere;
 }
 .asset-list li {
-  border-top: 1px solid var(--line);
+  border-radius: 8px;
 }
 .asset-list li:hover {
-  background: var(--soft);
+  background: var(--tint);
 }
 .asset-list :is(a, button) {
   min-height: 44px;
@@ -1199,6 +1207,7 @@ h1 {
 }
 .positions > details {
   margin: 0;
+  border: 0;
   padding: 0;
 }
 .positions > details > div {
@@ -1213,12 +1222,21 @@ h1 {
   grid-template-columns: 1rem 6.5rem minmax(0, 1fr) repeat(3, minmax(0, 9.5rem));
   gap: 0.25rem 0.75rem;
   align-items: center;
+  margin-inline: -12px;
+  padding: 0.65rem 12px;
 }
 .positions > details > summary {
-  padding-block: 0.8rem;
+  border-radius: 8px;
   color: var(--ink);
   font-weight: normal;
   list-style: none;
+}
+.positions > details:nth-of-type(even) > summary {
+  background: var(--soft);
+}
+.positions > details[open] > summary,
+.positions > details > summary:hover {
+  background: var(--tint);
 }
 .positions > details > summary::-webkit-details-marker {
   display: none;
@@ -1227,7 +1245,7 @@ h1 {
   rotate: 90deg;
 }
 .position-columns {
-  padding-bottom: 0.6rem;
+  padding-top: 0;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -1269,9 +1287,6 @@ h1 {
 @container (max-width: 36rem) {
   .position-columns {
     display: none;
-  }
-  .position-columns + details {
-    border-top: 0;
   }
   .positions > details > summary {
     grid-template-columns: 1rem minmax(0, 1fr);
@@ -1324,6 +1339,13 @@ h1 {
   border-collapse: collapse;
   font-size: 0.91rem;
 }
+/* Every second row of a table has a background, so a long line is easy to follow. */
+:where(.ledger-money, .perf-scroll) tbody tr {
+  background: var(--surface);
+}
+:where(.ledger-money, .perf-scroll) tbody tr:nth-child(even) {
+  background: var(--soft);
+}
 .ledger-money caption {
   font-weight: 600;
   text-align: start;
@@ -1332,8 +1354,7 @@ h1 {
 .ledger-money th,
 .ledger-money td {
   text-align: right;
-  border-bottom: 1px solid var(--line);
-  padding: 0.6rem 0.3rem;
+  padding: 0.6rem 0.5rem;
   vertical-align: top;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -1368,7 +1389,6 @@ h1 {
 }
 :is(.trade-table, .lot-table) .ledger-money :is(th, td) {
   white-space: nowrap;
-  padding-inline: 0.5rem;
 }
 .trade-table .ledger-money :is(th, td):is(:nth-child(2), :nth-child(3)) {
   text-align: start;
@@ -1380,7 +1400,7 @@ h1 {
   width: auto;
   position: sticky;
   left: 0;
-  background: var(--surface);
+  background: inherit;
 }
 :is(.trade-table, .lot-table) .ledger-money thead th:nth-child(n) {
   background: var(--soft);
@@ -1390,9 +1410,14 @@ h1 {
   overflow-wrap: normal;
   vertical-align: bottom;
 }
-/* The two currencies of a sale belong together. */
+/* The two currencies of a sale belong together and count as one row. */
+.sale-table tbody:nth-of-type(odd) tr {
+  background: var(--surface);
+}
+.sale-table tbody:nth-of-type(even) tr {
+  background: var(--soft);
+}
 .sale-table tbody tr:not(:last-child) td:not([rowspan]) {
-  border-bottom: 0;
   padding-bottom: 0;
 }
 .sale-table:not(.report-table)
