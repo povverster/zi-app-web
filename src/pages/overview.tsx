@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight, ChartNoAxesCombined, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -10,23 +11,18 @@ function AdminOverview() {
   const { t } = useTranslation()
   return (
     <div className="page">
-      <div className="page-intro">
-        <p className="eyebrow">{t('accounts.eyebrow')}</p>
-        <h1>{t('admin.title')}</h1>
-        <p className="intro-copy">{t('admin.subtitle')}</p>
-      </div>
+      <h1>{t('admin.title')}</h1>
+      <p className="intro-copy">{t('admin.subtitle')}</p>
       <PriceProblems />
-      <div className="feature-grid">
+      <div className="card-grid">
         {(
           [
             [Users, 'accounts', '/admin/accounts', 'acct.openAll'],
             [ChartNoAxesCombined, 'catalog', '/instruments', 'hs.splits'],
           ] as const
         ).map(([Icon, key, path, action]) => (
-          <section className="feature-card" key={key}>
-            <div className="feature-heading">
-              <Icon size={22} aria-hidden="true" />
-            </div>
+          <section className="portfolio-panel" key={key}>
+            <Icon size={24} aria-hidden="true" />
             <h2>{t('admin.' + key + 'Title')}</h2>
             <p>{t('admin.' + key + 'Body')}</p>
             <Button asChild>
@@ -65,10 +61,11 @@ function Start() {
 
 function UserOverview() {
   const { t } = useTranslation()
+  const [tab, setTab] = useState('')
   return (
     <section className="page portfolio-page performance">
       <h1>{t('nav.overview')}</h1>
-      <PortfolioValueView empty={<Start />} />
+      <PortfolioValueView tab={tab} onTab={setTab} empty={<Start />} />
     </section>
   )
 }

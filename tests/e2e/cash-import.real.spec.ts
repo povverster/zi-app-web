@@ -42,6 +42,7 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   })
   async function check(...rows: Parameters<typeof cashRows>) {
     await page.goto(base)
+    await page.getByRole('tab', { name: 'Import and settings' }).click()
     await page
       .getByRole('link', { name: 'Import deposits and dividends' })
       .click()
@@ -164,6 +165,7 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   await page.getByRole('link', { name: 'Cash acceptance' }).click()
 
   // A movement entered by hand keeps the imported ones, and a replacement deletes it.
+  await page.getByRole('tab', { name: 'Import and settings' }).click()
   await page
     .getByRole('link', { name: 'See or correct deposits and dividends' })
     .click()

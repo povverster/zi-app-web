@@ -3,6 +3,7 @@ import { balanceResources } from './balance-resources'
 import { cashResources } from './cash-resources'
 import { importResources } from './import-resources'
 import { performanceResources } from './performance-resources'
+import { priceResources } from './price-resources'
 import { valueResources } from './value-resources'
 import { periodResources } from './period-resources'
 import { holdingsResources } from './holdings-resources'
@@ -31,7 +32,6 @@ const en = {
     'Scroll sideways or use the arrow keys to see all columns.',
 
   'common.back': 'Back to overview',
-  'system.eyebrow': 'WORKSPACE CONNECTION',
   'system.title': 'Check what is connected.',
   'system.subtitle':
     'A read-only check of the API and its database connection. It does not load your investments or change any records.',
@@ -84,7 +84,6 @@ const uk: Translation = {
     'Прокрутіть таблицю вбік або скористайтеся клавішами зі стрілками, щоб побачити всі стовпці.',
 
   'common.back': 'Повернутися до огляду',
-  'system.eyebrow': 'З’ЄДНАННЯ РОБОЧОГО ПРОСТОРУ',
   'system.title': 'Перевірте підключення.',
   'system.subtitle':
     'Перевірка API та його з’єднання з базою даних лише для читання. Інвестиції не завантажуються, записи не змінюються.',
@@ -135,7 +134,6 @@ const ru: Translation = {
     'Прокрутите таблицу в сторону или используйте клавиши со стрелками, чтобы увидеть все столбцы.',
 
   'common.back': 'Вернуться к обзору',
-  'system.eyebrow': 'СОЕДИНЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА',
   'system.title': 'Проверьте подключение.',
   'system.subtitle':
     'Проверка API и его соединения с базой данных только для чтения. Инвестиции не загружаются, записи не изменяются.',
@@ -185,6 +183,7 @@ export const resources = {
       ...taxResources.en,
       ...performanceResources.en,
       ...valueResources.en,
+      ...priceResources.en,
       ...importResources.en,
       ...balanceResources.en,
       ...balanceImportResources.en,
@@ -206,6 +205,7 @@ export const resources = {
       ...taxResources.uk,
       ...performanceResources.uk,
       ...valueResources.uk,
+      ...priceResources.uk,
       ...importResources.uk,
       ...balanceResources.uk,
       ...balanceImportResources.uk,
@@ -227,6 +227,7 @@ export const resources = {
       ...taxResources.ru,
       ...performanceResources.ru,
       ...valueResources.ru,
+      ...priceResources.ru,
       ...importResources.ru,
       ...balanceResources.ru,
       ...balanceImportResources.ru,

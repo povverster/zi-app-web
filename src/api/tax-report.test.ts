@@ -2,32 +2,13 @@ import { expect, it } from 'vitest'
 import { complete, emptyReport, report } from '../test/tax-report'
 import { ApiError } from './client'
 import {
-  lastFinishedQuarter,
   onlyYear,
-  quarterPeriod,
   readTaxReport,
   taxReportError,
   taxReportPath,
   yearPeriod,
 } from './tax-report'
 
-it('turns a year and a quarter into their first and last day', () => {
-  expect(yearPeriod(2024)).toEqual({ from: '2024-01-01', to: '2024-12-31' })
-  expect([1, 2, 3, 4].map((quarter) => quarterPeriod(2024, quarter))).toEqual([
-    { from: '2024-01-01', to: '2024-03-31' },
-    { from: '2024-04-01', to: '2024-06-30' },
-    { from: '2024-07-01', to: '2024-09-30' },
-    { from: '2024-10-01', to: '2024-12-31' },
-  ])
-})
-it.each([
-  ['2026-01-01T00:00:00Z', 2025, 4],
-  ['2026-03-31T23:59:59Z', 2025, 4],
-  ['2026-04-01T00:00:00Z', 2026, 1],
-  ['2026-12-31T23:59:59Z', 2026, 3],
-])('finds the last finished quarter on %s', (now, year, quarter) => {
-  expect(lastFinishedQuarter(new Date(now))).toEqual({ year, quarter })
-})
 it('names a year only when the period is exactly one year', () => {
   expect(onlyYear(yearPeriod(2025))).toBe('2025')
   expect(onlyYear({ from: '2024-01-01', to: '2025-12-31' })).toBeNull()
@@ -35,7 +16,7 @@ it('names a year only when the period is exactly one year', () => {
   expect(onlyYear({ from: '2025-01-01', to: '2025-12-30' })).toBeNull()
 })
 it('asks for one portfolio or for all of them', () => {
-  const period = quarterPeriod(2025, 1)
+  const period = { from: '2025-01-01', to: '2025-03-31' }
   expect(taxReportPath(period)).toBe(
     '/api/tax-report?from=2025-01-01&to=2025-03-31',
   )

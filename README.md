@@ -4,7 +4,7 @@
 
 Track trades, see what your portfolios are worth, compare them with the S&P 500 and get a tax report in English, Ukrainian or Russian. The React client uses the [ZiApp API](https://github.com/povverster/zi-app-api) for ownership checks, FIFO calculations and exports.
 
-![ZiApp with the value of an invented portfolio, its shares and the S&P 500](docs/value-demo.png)
+![ZiApp with the value of invented portfolios and the S&P 500](docs/value-demo.png)
 
 _The account, the assets and all amounts are invented._
 
@@ -23,7 +23,7 @@ The ZiApp logo opens the start page. It follows your [color theme](docs/themes-u
 
 On screens up to 760 CSS pixels wide, use **Menu** to open navigation. Escape closes it and returns keyboard focus to the button. When a financial table is wider than its card, swipe within it or focus it and use the arrow keys to see all columns.
 
-Select your name at the top, or **My account**, to change your name, email address, password or [colors](docs/themes-ui.md). Administrators open **Accounts** to create an account, change a person's details or role, reset a password, or disable or delete an account. To disable or delete, type the person's name. Deleting also removes their portfolios and records and cannot be undone.
+Select your name at the top, or **My account**, to change your name, email address, password or [colors](docs/themes-ui.md). Administrators open **Accounts** to create an account, change a person's details or role, reset a password, or disable or delete an account. To disable or delete, type the person's name. Deleting also removes their portfolios and records and cannot be undone. Administrators also open **Freedom24 prices** to see [how the source of the prices answered](docs/performance-ui.md#what-freedom24-answered).
 
 After signing in, open **Portfolios → Create portfolio**, enter a name and save.
 The detail page shows currency, creation date and status. Rename, archive and

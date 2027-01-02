@@ -132,8 +132,6 @@
     oklch(0.92 calc(var(--c) * 0.5) var(--h))
   );
   --on-accent: light-dark(white, oklch(0.22 calc(var(--c) * 0.3) var(--h)));
-  /* The role of a regular user. The one of an administrator has the full accent. */
-  --accent-soft: color-mix(in oklab, var(--accent) 24%, var(--surface));
 }
 
 /* The mark follows the accent. The coin and leaves keep their own colors. */

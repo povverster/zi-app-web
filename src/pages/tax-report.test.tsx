@@ -26,8 +26,7 @@ const portfolio = {
 }
 const one = '/portfolios/' + portfolio.id + '/tax-report'
 type Answer = unknown | (() => Response)
-const now = new Date().getUTCFullYear()
-const years = Array.from({ length: now - 2018 }, (_, i) => now - i)
+const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
 
 /** Answers the report requests in order. The last answer is repeated. */
 function start(
@@ -77,6 +76,9 @@ function start(
   return requests
 }
 const button = (name: string) => screen.findByRole('button', { name })
+const choose = async (...names: string[]) => {
+  for (const name of names) await userEvent.click(await button(name))
+}
 const generate = async () =>
   userEvent.click(await button('Generate tax report'))
 const rows = (name: string) =>
@@ -106,12 +108,30 @@ const options = (name: string) =>
   [...screen.getByLabelText<HTMLSelectElement>(name).options].map(
     ({ value }) => value,
   )
-it('offers only the years with records', async () => {
+it('offers the periods from the first year with records until today', async () => {
   start([])
-  await screen.findByLabelText('Report year')
-  expect(options('Report year')).toEqual(years.map(String))
-  await userEvent.selectOptions(screen.getByLabelText('Period'), 'Quarter')
-  expect(options('Report year')).toEqual(years.map(String))
+  const items = () =>
+    within(document.querySelector<HTMLElement>('.period-list')!)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+  await choose('Period 2025')
+  expect(items()).toEqual([
+    'All time',
+    'Previous month',
+    'Current month',
+    'Month',
+    'Quarter',
+    'Year',
+    'Own dates',
+  ])
+  await choose('Year')
+  expect(items()).toEqual(years.map(String))
+  await choose('Back: Year', 'Quarter')
+  expect(items()).toHaveLength(7 * 4 + 1)
+  expect(items()[0]).toBe('Q1 2026')
+  await choose('Back: Quarter', 'Month')
+  expect(items()).toHaveLength(7 * 12 + 2)
+  expect(items()[0]).toBe('February 2026')
 })
 it('adds the year of the address to the years of the tax settings', async () => {
   start([], { page: '/tax-settings/2015' })
@@ -127,10 +147,10 @@ it('can load the years again', async () => {
       : answer(url, init),
   )
   expect(await screen.findByRole('alert')).toBeVisible()
-  expect(screen.queryByLabelText('Report year')).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Period/ })).toBeNull()
   vi.mocked(fetch).mockImplementation(answer)
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-  expect(await screen.findByLabelText('Report year')).toBeVisible()
+  expect(await button('Period 2025')).toBeVisible()
 })
 it('generates the last finished year for all portfolios with one click', async () => {
   const requests = start([complete(report)])
@@ -140,7 +160,7 @@ it('generates the last finished year for all portfolios with one click', async (
       name: 'Tax report for all portfolios',
     }),
   ).toBeVisible()
-  expect(screen.getByLabelText('Report year')).toHaveValue('2025')
+  expect(await button('Period 2025')).toBeVisible()
   expect(requests).toEqual([])
   await generate()
   const title = await screen.findByRole('heading', {
@@ -276,51 +296,54 @@ it('covers one portfolio, and an exact view shows every decimal', async () => {
   ).toHaveAttribute('href', '/tax-report')
 })
 
-it('takes a quarter or own dates and checks the dates first', async () => {
+it('takes any period of the menu and keeps it in the address', async () => {
   const requests = start([complete(emptyReport)])
-  const period = await screen.findByLabelText('Period')
-  await userEvent.selectOptions(period, 'Quarter')
-  const quarter = screen.getByLabelText('Quarter')
-  expect(quarter).toHaveDisplayValue('4: October – December')
-  expect(screen.getByLabelText('Report year')).toHaveValue('2025')
+  await choose('Period 2025', 'Quarter', 'Q4 2025')
+  // Nothing is calculated before the button is pressed.
+  expect(requests).toEqual([])
   await generate()
   await screen.findByText('There are no sales and no dividends in this period.')
   expect(screen.queryByRole('tab')).toBeNull()
-  await userEvent.selectOptions(quarter, '1')
-  await userEvent.selectOptions(screen.getByLabelText('Report year'), '2026')
+  await choose('Period Q4 2025', 'Previous month')
   await generate()
   await waitFor(() => expect(requests).toHaveLength(2))
-
-  await userEvent.selectOptions(period, 'Own dates')
-  const first = screen.getByLabelText('First day')
-  const last = screen.getByLabelText('Last day')
-  expect(first).toHaveValue('2026-01-01')
-  expect(last).toHaveValue('2026-02-10')
-  for (const [from, to] of [
-    ['2025-03-02', '2025-03-01'],
-    ['1999-12-31', '2025-03-01'],
-    ['2026-01-01', '2027-01-01'],
-    ['', '2025-03-01'],
-  ]) {
-    await userEvent.clear(first)
-    if (from) await userEvent.type(first, from)
-    await userEvent.clear(last)
-    await userEvent.type(last, to!)
-    await generate()
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Enter both days',
-    )
-  }
-  expect(requests).toHaveLength(2)
-  await userEvent.type(first, '2025-03-01')
+  await choose('Period January 2026', 'All time')
   await generate()
   await waitFor(() => expect(requests).toHaveLength(3))
+
+  await choose('Period All time', 'Own dates')
+  const [first, last] = [
+    screen.getByLabelText('First day'),
+    screen.getByLabelText('Last day'),
+  ]
+  await userEvent.clear(first)
+  await userEvent.type(first, '2025-03-02')
+  await userEvent.clear(last)
+  await userEvent.type(last, '2025-03-01')
+  await choose('Apply')
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter both days')
+  await userEvent.clear(first)
+  await userEvent.type(first, '2025-03-01{Enter}')
   expect(screen.queryByRole('alert')).toBeNull()
+  await generate()
+  await waitFor(() => expect(requests).toHaveLength(4))
   expect(requests).toEqual([
     'from=2025-10-01&to=2025-12-31',
-    'from=2026-01-01&to=2026-03-31',
+    'from=2026-01-01&to=2026-01-31',
+    // Whole years, so that losses go over to the next year.
+    'from=2019-01-01&to=2026-12-31',
     'from=2025-03-01&to=2025-03-01',
   ])
+})
+it('explains dates of the address that the report does not support', async () => {
+  start([() => Response.json({ code: 'InvalidInput' }, { status: 400 })], {
+    page: '/tax-report?from=2040-01-01&to=2040-12-31',
+  })
+  await choose('Period 2040', 'Period 2040')
+  await generate()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'from the year 2000 to the end of this year',
+  )
 })
 
 it('says when the tax is an estimate', async () => {

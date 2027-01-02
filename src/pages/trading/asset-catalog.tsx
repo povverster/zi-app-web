@@ -43,7 +43,7 @@ function AddInstrument({
         )
       }}
     >
-      <fieldset disabled={write.busy}>
+      <fieldset disabled={write.busy} className="form-fields">
         <legend>{t('tr.addInstrument')}</legend>
         <AssetFields />
         <div className="portfolio-actions">

@@ -72,6 +72,7 @@ test('the value, the profit and the shares agree with the trades, the split and 
   await expect(metrics).toHaveText(result)
   await expect(page.getByText('Feb 3, 2025 – Feb 6, 2025')).toBeVisible()
   const row = (name: string) => page.getByRole('row', { name })
+  await page.getByRole('tab', { name: 'What you own' }).click()
   // First in, first out: 14 units at 50, then 4 at 49.50 with the fee of 2.
   await expect(row('ZPERF')).toHaveText(
     /89\.0%\s*999\.00\s*\+99\.00\s*\+11\.00%$/,
@@ -80,6 +81,7 @@ test('the value, the profit and the shares agree with the trades, the split and 
   await expect(
     page.getByText(/Last known prices: ZPERF, S&P 500 – Feb 6, 2025/),
   ).toBeVisible()
+  await page.getByRole('tab', { name: 'Value' }).click()
   const plot = page.getByRole('slider')
   await plot.press('ArrowLeft')
   await expect(plot).toHaveAttribute(

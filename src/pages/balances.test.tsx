@@ -84,7 +84,8 @@ function start(
       if (url.endsWith('/me')) return Response.json(testAccount)
       if (url.endsWith('/csrf')) return Response.json({ token: 'fresh' })
       if (url === '/api' + base) return Response.json(data)
-      if (url === '/api' + base + '/value') return Response.json(noValue)
+      if (url.startsWith('/api' + base + '/value'))
+        return Response.json(noValue)
       if (!url.startsWith(path)) return new Response(null, { status: 404 })
       if (!init?.method)
         return Response.json(typeof read === 'function' ? read(url) : read)
@@ -404,6 +405,20 @@ describe('balance records', () => {
     await save()
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(screen.getByLabelText('S&P 500 level')).toHaveValue('5500')
+  })
+  it('filters the records by the same period as the result', async () => {
+    start(two, undefined, records)
+    await openTab('Records: 2')
+    for (const name of ['Period All time', 'Month', 'February 2025'])
+      await userEvent.click(screen.getByRole('button', { name }))
+    await openTab('Records: 1')
+    const list = screen.getByRole('region', { name: 'Records: 1' })
+    expect(within(list).getByText('Feb 1, 2025')).toBeVisible()
+    expect(within(list).queryByText('Jan 1, 2025')).toBeNull()
+    await openTab('Your result')
+    expect(
+      screen.getByRole('button', { name: 'Period February 2025' }),
+    ).toBeVisible()
   })
   it('only shows the records of an archived portfolio', async () => {
     start(two, undefined, {

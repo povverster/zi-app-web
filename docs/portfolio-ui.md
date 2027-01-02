@@ -9,18 +9,21 @@ browser history preserve the view.
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `/portfolios`               | Browse portfolios, include archived records, move between pages                                        |
 | `/portfolios/new`           | Create a USD portfolio and open its saved details                                                      |
-| `/portfolios/:id`           | The value and the shares, links to the other pages, broker imports, rename, archive or restore         |
+| `/portfolios/:id`           | The value, the shares, the imports and the settings in tabs, and buttons to the other pages            |
 | `/portfolios/:id/balances`  | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
 | `/portfolios/:id/cash`      | See or correct [deposits and dividends](performance-ui.md#enter-cash)                                  |
 | `/portfolios/:id/dividends` | See [dividends](#dividends) in USD and UAH by year, asset and payment                                  |
 
-The portfolio page has five parts, from top to bottom:
+The buttons next to the name open **Holdings**, **Trade history**, **Tax report** and **Dividends**. Below them are three tabs:
 
-1. **Value** and **What you own** are the [chart and the shares](performance-ui.md#value-and-shares).
-2. **Holdings**, **Trade history**, **Tax report** and **Dividends**.
-3. **Update from Freedom24** has both imports and a link to the cash statement.
-4. **Record your balance** is for people who want to [compare by hand](performance-ui.md#compare-with-the-sp-500-by-hand). Its result is above the form while the portfolio has no chart.
-5. The buttons to rename or archive the portfolio.
+1. **Value** has the [result and the chart](performance-ui.md#value-and-shares).
+2. **What you own** has the share, the value and the profit of every asset.
+3. **Import and settings** has:
+   - **Update from Freedom24** with both imports and a link to the cash statement.
+   - **Record your balance** for people who want to [compare by hand](performance-ui.md#compare-with-the-sp-500-by-hand). Its result is above the form while the portfolio has no chart.
+   - The buttons to rename or archive the portfolio.
+
+A new portfolio has no values yet, so it shows the third part without tabs. An archived portfolio has no imports, and its third tab is **Settings**.
 
 ## Dividends
 
@@ -34,7 +37,7 @@ Open **Portfolios → a portfolio → Dividends**. The page shows the dividends 
 
 Before tax is the received amount plus the withheld tax. Each payment is multiplied by the NBU rate of its day, and the hryvnia totals add the exact results, so they can differ by a kopiyka from the sum of the rounded rows.
 
-The page only shows dividends. To correct one, select **See or correct deposits and dividends** on the portfolio page. It calculates no tax and is not a tax report.
+The page only shows dividends. To correct one, select **See or correct deposits and dividends** in the tab **Import and settings** of the portfolio. It calculates no tax and is not a tax report.
 
 The page is in `src/pages/dividends.tsx`. The API calculates every total. See the [dividend contract](../../zi-app-api/docs/portfolios/dividends.md).
 

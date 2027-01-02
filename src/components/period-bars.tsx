@@ -4,6 +4,7 @@ import { periodKind, type Period } from '../api/periods'
 import { moneyReader } from './amounts'
 import { ChartPlot } from './chart-plot'
 import { chartPlace, chartScale } from './chart-scale'
+import { SteadyText } from './steady-text'
 import { usePeriodName } from './use-period-name'
 
 /** One bar for each month, quarter or year. The text above shows the amount of the chosen one. */
@@ -40,14 +41,20 @@ export function PeriodBars({
   const narrow = oneYear || periodKind(bars[0]!) === 'year'
   const step = Math.ceil(count / (narrow ? 12 : 5))
   const chosen = name(bars[at]!)
-  const value = money(bars[at]!.usd) + ' USD'
+  const values = bars.map((bar) => money(bar.usd) + ' USD')
+  const value = values[at]!
   return (
     <figure className="chart">
       <figcaption>
-        <strong>{chosen}</strong>
+        <strong>
+          <SteadyText sizes={bars.map(name)}>{chosen}</SteadyText>
+        </strong>
         <ul>
           <li>
-            {amount} <b>{value}</b>
+            {amount}{' '}
+            <b>
+              <SteadyText sizes={values}>{value}</SteadyText>
+            </b>
           </li>
         </ul>
       </figcaption>

@@ -9,7 +9,7 @@ The newest trades come first. Each one takes one line: date and time as the brok
 - Select a column heading to sort by it. Select it again to turn the order around.
 - **Asset**, **Type** and **Period** filter the list. **Clear filters** removes them.
 - **Period** offers the last 7 days, today, yesterday, the previous and the current month, every month, quarter and year with trades, and **Own dates**. It uses the date that the broker recorded.
-- **Trades per page** shows 20, 50 or 100.
+- **Rows per page** under the list shows 20, 50 or 100.
 - Select a date to open the trade. Your filters are still set when you come back. They start again when you leave the trade history.
 
 Sorting and filters cover all pages. On a phone, the columns move sideways and the date stays in view. The page is in `src/pages/trading/history.tsx` and `src/api/trade-history.ts`. See the [API parameters](../../zi-app-api/docs/trading/manual-trade-entry.md#trade-history).
@@ -36,7 +36,7 @@ If NBU is unavailable, the rates added so far stay. Select the button again late
 ## Import trades from Freedom24
 
 1. In Freedom24, export **Trades** in English as Excel, for the whole period since the account was opened.
-2. Open **Portfolios → a portfolio**. Under **Update from Freedom24**, select **Import trades**. The trade history page has the same import.
+2. Open **Portfolios → a portfolio → Import and settings**. A new portfolio shows this part at once. Under **Update from Freedom24**, select **Import trades**. The trade history page has the same import.
 3. Choose the file and select **Check file**. Nothing is saved yet. The page lists new trades, changed trades with their old and new values, and trades you corrected yourself.
 4. Select **Import trades**. New trades are added and changed ones updated. Your corrections and all other trades stay.
 

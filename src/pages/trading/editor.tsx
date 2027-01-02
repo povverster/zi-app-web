@@ -121,7 +121,7 @@ export function TradeEditor({
           )
         }}
       >
-        <fieldset disabled={write.busy}>
+        <fieldset disabled={write.busy} className="form-fields">
           <legend>{t('tr.execution')}</legend>
           <label className="field">
             <span>{t('tr.side')}</span>
@@ -134,20 +134,22 @@ export function TradeEditor({
               <option value="Sell">{t('tr.Sell')}</option>
             </select>
           </label>
-          <div className="moment-fields">
-            <MomentFields
-              value={executedAt}
-              onChange={setExecutedAt}
-              dayProps={{
-                min: '1996-09-02',
-                'aria-describedby': 'broker-help',
-              }}
-              timeProps={validation('time')}
-            />
+          <div className="field-group">
+            <div className="moment-fields">
+              <MomentFields
+                value={executedAt}
+                onChange={setExecutedAt}
+                dayProps={{
+                  min: '1996-09-02',
+                  'aria-describedby': 'broker-help',
+                }}
+                timeProps={validation('time')}
+              />
+            </div>
+            <p id="broker-help" className="form-help">
+              {t('tr.brokerHelp')}
+            </p>
           </div>
-          <p id="broker-help" className="form-help">
-            {t('tr.brokerHelp')}
-          </p>
           <Field
             label="tr.quantity"
             name="quantity"

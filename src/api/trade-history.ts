@@ -1,4 +1,5 @@
 import { list } from './ledger-values'
+import { firstPage, pagingQuery } from './paging'
 import { readPeriod, type Period } from './periods'
 import { readTrade, validAmount, type Trade } from './trading'
 import { isPortfolioId } from './portfolios'
@@ -14,11 +15,9 @@ export const tradeSorts = [
   'Rate',
 ] as const
 export type TradeSort = (typeof tradeSorts)[number]
-export const pageSizes = [20, 50, 100]
 // The newest trades come first. Empty filters are not sent.
 export const firstView = {
-  page: 1,
-  pageSize: 20,
+  ...firstPage,
   sort: 'Date' as TradeSort,
   descending: true,
   instrumentId: '',
@@ -28,9 +27,9 @@ export const firstView = {
   includeSuperseded: false,
 }
 export type TradeView = typeof firstView
-export const tradeQuery = (view: TradeView) =>
+export const tradeQuery = ({ page, size, ...view }: TradeView) =>
   new URLSearchParams(
-    Object.entries(view)
+    Object.entries({ ...pagingQuery({ page, size }), ...view })
       .filter(([, value]) => value !== '')
       .map(([key, value]) => [key, String(value)]),
   ).toString()

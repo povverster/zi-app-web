@@ -34,12 +34,8 @@ export function ConnectionPage() {
           : 'system.ok'
   return (
     <div className="page">
-      <div className="page-intro">
-        <p className="eyebrow">{t('system.eyebrow')}</p>
+      <div className="portfolio-toolbar">
         <h1>{t('system.title')}</h1>
-        <p className="intro-copy">{t('system.subtitle')}</p>
-      </div>
-      <div className="connection-controls">
         <Button onClick={() => void check()} disabled={checking}>
           <RefreshCw
             size={17}
@@ -55,7 +51,8 @@ export function ConnectionPage() {
           )}
         </Button>
       </div>
-      <div className="health-grid">
+      <p className="intro-copy">{t('system.subtitle')}</p>
+      <div className="card-grid">
         {(
           [
             [Activity, 'api'],
@@ -65,7 +62,7 @@ export function ConnectionPage() {
           const status = checking ? 'checking' : (result?.[key] ?? 'unchecked')
           return (
             <section
-              className="health-card"
+              className="portfolio-panel"
               key={key}
               aria-labelledby={key + '-title'}
             >

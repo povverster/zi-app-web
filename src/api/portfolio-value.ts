@@ -2,6 +2,7 @@ import { ApiError } from './client'
 import { amount, day, id, list, optional, record, text } from './ledger-values'
 import { readPeriod } from './periods'
 import { portfolioError } from './portfolios'
+import { assetName, readPriceError } from './price-answers'
 
 const known = (v: unknown) => (v === null ? null : amount(v))
 const share = (v: unknown) => {
@@ -76,20 +77,13 @@ export const valueError = (error: unknown) =>
     ? 'vl.failed'
     : portfolioError(error)
 
-const reasons = ['Unavailable', 'UnknownSymbol', 'InvalidResponse'] as const
-
 /** For administrators: assets whose prices could not be loaded. */
 export const readPriceProblems = (v: unknown) =>
   list(v, (item) => {
     const r = record(item)
-    const reason = reasons.find((known) => known === r.reason)
-    if (!reason) throw new Error('Unknown price problem')
     return {
-      // The names of the price source: DEMO.US and SP500.IDX.
-      symbol: text(r.symbol)
-        .replace(/\.US$/, '')
-        .replace(/^SP500\.IDX$/, 'S&P 500'),
-      reason,
+      symbol: assetName(text(r.symbol)),
+      reason: readPriceError(r.reason),
       pricesThrough: r.pricesThrough === null ? null : day(r.pricesThrough),
     }
   })

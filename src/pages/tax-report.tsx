@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { getApiJson } from '../api/client'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import {
-  lastFinishedQuarter,
-  quarterPeriod,
   readTaxReport,
   readTaxYears,
   taxReportError,
@@ -16,14 +14,15 @@ import {
   type TaxReport,
   type TaxReportResult,
 } from '../api/tax-report'
-import type { Period } from '../api/periods'
+import { periodsWith, today, type Period } from '../api/periods'
 import { useAmounts } from '../components/amounts'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { ExactAmounts } from '../components/exact-amounts'
-import { ReportYear } from '../components/report-year'
+import { PeriodMenu } from '../components/period-menu'
 import { Tabs } from '../components/tabs'
 import { Button } from '../components/ui/button'
-import { Field, Message } from './trading/controls'
+import { Message } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { saveFile, taxReportFile, taxReportFileName } from './tax-report-file'
 import {
@@ -42,125 +41,45 @@ import {
   reportTitle,
 } from './tax-report-text'
 import { useBalanceFormat } from './use-balance-format'
+import { usePeriodChoice } from './use-period-choice'
 import './performance.css'
-
-const kinds = {
-  year: 'rp.fullYear',
-  quarter: 'rp.quarter',
-  dates: 'rp.dates',
-}
-type Kind = keyof typeof kinds
 
 function PeriodForm({
   years,
   busy,
   onGenerate,
 }: {
+  /** Newest first. The current and the previous year are always there. */
   years: number[]
   busy: boolean
   onGenerate: (period: Period) => void
 }) {
-  const { t, i18n } = useTranslation()
-  const now = new Date()
-  const today = now.toISOString().slice(0, 10)
-  const [kind, setKind] = useState<Kind>('year')
+  const { t } = useTranslation()
+  const [current, first] = [years[0]!, years.at(-1)!]
   // A tax return is for the last finished year.
-  const [year, setYear] = useState(now.getUTCFullYear() - 1)
-  const [quarter, setQuarter] = useState(() => lastFinishedQuarter(now))
-  const [dates, setDates] = useState<Period>({
-    from: today.slice(0, 4) + '-01-01',
-    to: today,
-  })
-  const [error, setError] = useState('')
-  const month = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    month: 'long',
-    timeZone: 'UTC',
-  })
-  const limits = { min: '2000-01-01', max: today.slice(0, 4) + '-12-31' }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    const period =
-      kind === 'year'
-        ? yearPeriod(year)
-        : kind === 'quarter'
-          ? quarterPeriod(quarter.year, quarter.quarter)
-          : dates
-    const valid =
-      period.from >= limits.min &&
-      period.from <= period.to &&
-      period.to <= limits.max
-    setError(valid ? '' : 'rp.dateError')
-    if (valid) onGenerate(period)
-  }
+  const { period, onPeriod } = usePeriodChoice(yearPeriod(current - 1))
+  const now = today()
+  const months = years
+    .flatMap((year) =>
+      Array.from(
+        { length: 12 },
+        (_, i) => year + '-' + String(i + 1).padStart(2, '0') + '-01',
+      ),
+    )
+    .filter((month) => month <= now)
+  // Losses go over to the next year only in whole years.
+  const all = { from: yearPeriod(first).from, to: yearPeriod(current).to }
   return (
-    <form noValidate onSubmit={submit}>
-      <div className="perf-dates">
-        <label className="field">
-          <span>{t('rp.period')}</span>
-          <select
-            value={kind}
-            onChange={({ target }) => {
-              setKind(target.value as Kind)
-              setError('')
-            }}
-          >
-            {Object.entries(kinds).map(([value, label]) => (
-              <option key={value} value={value}>
-                {t(label)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {kind === 'year' && (
-          <ReportYear year={year} years={years} onChange={setYear} />
-        )}
-        {kind === 'quarter' && (
-          <>
-            <ReportYear
-              year={quarter.year}
-              years={years}
-              onChange={(year) => setQuarter({ ...quarter, year })}
-            />
-            <label className="field">
-              <span>{t('rp.quarter')}</span>
-              <select
-                value={quarter.quarter}
-                onChange={({ target }) =>
-                  setQuarter({ ...quarter, quarter: Number(target.value) })
-                }
-              >
-                {[1, 2, 3, 4].map((value) => (
-                  <option key={value} value={value}>
-                    {value}: {month.format(Date.UTC(2000, value * 3 - 3))} –{' '}
-                    {month.format(Date.UTC(2000, value * 3 - 1))}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </>
-        )}
-        {kind === 'dates' &&
-          (['from', 'to'] as const).map((side) => (
-            <Field
-              key={side}
-              label={'rp.' + side}
-              type="date"
-              required
-              {...limits}
-              value={dates[side]}
-              aria-invalid={Boolean(error)}
-              onChange={({ target }) =>
-                setDates({ ...dates, [side]: target.value })
-              }
-            />
-          ))}
-        <Button type="submit" disabled={busy}>
-          {t(busy ? 'rp.generating' : 'rp.generate')}
-        </Button>
-      </div>
-      <Message>{error}</Message>
-    </form>
+    <div className="page-filter">
+      <PeriodMenu
+        value={period}
+        periods={periodsWith(months)}
+        onChange={onPeriod}
+      />
+      <Button disabled={busy} onClick={() => onGenerate(period ?? all)}>
+        {t(busy ? 'rp.generating' : 'rp.generate')}
+      </Button>
+    </div>
   )
 }
 
@@ -456,7 +375,7 @@ export function TaxReportPage() {
   return (
     <section className={pageClass}>
       <h1>{t('rp.all')}</h1>
-      <p>{t('rp.intro')}</p>
+      <p className="intro-copy">{t('rp.intro')}</p>
       <Workspace portfolio={null} />
     </section>
   )
@@ -470,15 +389,12 @@ export function PortfolioTaxReportPage() {
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => (
             <>
-              <Link
-                className="portfolio-back"
-                to={'/portfolios/' + portfolio.id}
-              >
+              <BackLink to={'/portfolios/' + portfolio.id}>
                 {portfolio.name}
-              </Link>
+              </BackLink>
               <h1>{t('rp.title')}</h1>
-              <p>{t('rp.intro')}</p>
-              <p>
+              <p className="intro-copy">{t('rp.intro')}</p>
+              <p className="intro-copy">
                 {t('rp.oneHelp')} <Link to="/tax-report">{t('rp.all')}</Link>
               </p>
               <Workspace portfolio={portfolio} />

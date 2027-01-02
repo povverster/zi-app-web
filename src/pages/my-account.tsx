@@ -136,6 +136,7 @@ function PasswordForm() {
       title="acct.password"
       action="acct.password"
       help="acct.passwordHelp"
+      fields="form-fields three-fields"
       busy={write.busy}
       error={write.error}
       saved={saved}
@@ -179,11 +180,9 @@ export function MyAccountPage() {
   const { account } = useAuth()
   if (!account) return null
   return (
-    <div className="page account-page">
-      <div className="page-intro">
-        <h1>{t('acct.title')}</h1>
-        <p className="intro-copy">{t('acct.subtitle')}</p>
-      </div>
+    <div className="page portfolio-page">
+      <h1>{t('acct.title')}</h1>
+      <p className="intro-copy">{t('acct.subtitle')}</p>
       <DetailsForm account={account} />
       <LookForm account={account} />
       <PasswordForm />

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { pageSize } from '../api/portfolios'
+import { firstPage, rowsOf } from '../api/paging'
 import type {
   TaxAssetYear,
   TaxDividend,
@@ -12,9 +12,9 @@ import type {
 } from '../api/tax-report'
 import { useAmounts } from '../components/amounts'
 import { AmountTable } from '../components/ledger-money'
-import { Pager } from './trading/controls'
 import { countText, dividendKind, isZero } from './tax-report-text'
 import { useBalanceFormat } from './use-balance-format'
+import { Pager } from '../components/pager'
 
 const currencies = ['Usd', 'Uah'] as const
 
@@ -253,14 +253,13 @@ function Paged<T>({
   rows: T[]
   children: (rows: T[], start: number) => ReactNode
 }) {
-  const [page, setPage] = useState(1)
-  const start = (page - 1) * pageSize
+  const [paging, setPaging] = useState(firstPage)
   if (!rows.length) return null
   return (
     <section>
       {named && <h3>{title}</h3>}
-      {children(rows.slice(start, start + pageSize), start)}
-      <Pager page={page} totalCount={rows.length} onPage={setPage} />
+      {children(rowsOf(rows, paging), (paging.page - 1) * paging.size)}
+      <Pager {...paging} totalCount={rows.length} onPaging={setPaging} />
     </section>
   )
 }

@@ -9,6 +9,7 @@ export function ApiRead<T>({
   path,
   parse,
   refresh = 0,
+  fallback,
   children,
   errorKey = portfolioError,
   loadingKey = 'tr.loading',
@@ -19,6 +20,8 @@ export function ApiRead<T>({
   parse: (raw: unknown, signal: AbortSignal) => T | Promise<T>
   /** Another number loads the same path again. The old content stays until then. */
   refresh?: number
+  /** Stays usable below the error when loading fails. */
+  fallback?: ReactNode
   children: (data: T) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -41,18 +44,21 @@ export function ApiRead<T>({
   if (!result) return loadingKey ? <p role="status">{t(loadingKey)}</p> : null
   if ('error' in result)
     return (
-      <div>
-        <p role="alert">{t(result.error)}</p>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setResult(null)
-            setAttempt((n) => n + 1)
-          }}
-        >
-          {t('auth.retry')}
-        </Button>
-      </div>
+      <>
+        <div>
+          <p role="alert">{t(result.error)}</p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setResult(null)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            {t('auth.retry')}
+          </Button>
+        </div>
+        {fallback}
+      </>
     )
   return children(result.data)
 }

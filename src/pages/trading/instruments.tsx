@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/button'
 import { instrumentPage, type Instrument } from '../../api/trading'
-import { Field, Pager, TradeRead } from './controls'
+import { Field, TradeRead } from './controls'
+import { firstPage, pagingQuery } from '../../api/paging'
+import { Pager } from '../../components/pager'
 
 export function InstrumentPicker({
   selected,
@@ -15,10 +17,10 @@ export function InstrumentPicker({
   const [editing, setEditing] = useState(!selected)
   const [text, setText] = useState('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [paging, setPaging] = useState(firstPage)
   const path =
     '/api/instruments?' +
-    new URLSearchParams({ search, page: String(page), pageSize: '20' })
+    new URLSearchParams({ search, ...pagingQuery(paging) })
   function select(row: Instrument) {
     onSelect(row)
     setEditing(false)
@@ -45,7 +47,7 @@ export function InstrumentPicker({
             onSubmit={(e) => {
               e.preventDefault()
               setSearch(text.trim())
-              setPage(1)
+              setPaging({ ...paging, page: 1 })
             }}
           >
             <Field
@@ -76,9 +78,9 @@ export function InstrumentPicker({
                   <p>{t('tr.noInstruments')}</p>
                 )}
                 <Pager
-                  page={page}
+                  {...paging}
                   totalCount={result.totalCount}
-                  onPage={setPage}
+                  onPaging={setPaging}
                 />
               </>
             )}

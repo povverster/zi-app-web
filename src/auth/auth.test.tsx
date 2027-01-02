@@ -121,6 +121,7 @@ describe('authentication screens', () => {
         t['acct.title'],
         t['nav.system'],
         t['accounts.nav'],
+        t['pa.title'],
       ])
     },
   )
@@ -136,6 +137,7 @@ describe('authentication screens', () => {
     const nav = within(screen.getByRole('navigation'))
     expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible()
     expect(nav.queryByRole('link', { name: 'Connection' })).toBeNull()
+    expect(nav.queryByRole('link', { name: 'Freedom24 prices' })).toBeNull()
   })
   it('gives a visitor no menu, and a link to sign in only on other pages', async () => {
     vi.stubGlobal(

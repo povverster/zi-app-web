@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { periodKind, recentPeriods, validPeriod } from './periods'
+import { periodKind, periodsWith, recentPeriods, validPeriod } from './periods'
 
 describe('periods', () => {
   it.each([
@@ -14,6 +14,17 @@ describe('periods', () => {
   ])('%s to %s is %s', (from, to, kind) =>
     expect(periodKind({ from, to })).toBe(kind),
   )
+  it('finds the months, quarters and years of some days', () => {
+    expect(periodsWith([])).toEqual([])
+    expect(periodsWith(['2024-02-29', '2025-12-31', '2024-02-01'])).toEqual([
+      { from: '2025-12-01', to: '2025-12-31' },
+      { from: '2024-02-01', to: '2024-02-29' },
+      { from: '2025-10-01', to: '2025-12-31' },
+      { from: '2024-01-01', to: '2024-03-31' },
+      { from: '2025-01-01', to: '2025-12-31' },
+      { from: '2024-01-01', to: '2024-12-31' },
+    ])
+  })
   it('counts the last days and months from today', () => {
     expect(recentPeriods('2027-01-02')).toEqual({
       week: { from: '2026-12-27', to: '2027-01-02' },

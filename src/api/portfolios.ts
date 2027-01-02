@@ -1,4 +1,5 @@
 import { ApiError } from './client'
+import { isPage } from './paging'
 
 export type Portfolio = {
   id: string
@@ -9,12 +10,9 @@ export type Portfolio = {
 }
 export type PortfolioPage = {
   items: Portfolio[]
-  page: number
-  pageSize: number
   totalCount: number
 }
 export const portfoliosPath = '/api/portfolios'
-export const pageSize = 20
 // The API accepts GUIDs. Their contents have no ordering or ownership meaning here.
 const guid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i
 export const isPortfolioId = (id: string) => guid.test(id)
@@ -36,25 +34,9 @@ export function readPortfolio(value: unknown): Portfolio {
   return row as Portfolio
 }
 export function readPortfolioPage(value: unknown): PortfolioPage {
-  const result = value as Partial<PortfolioPage> | null
-  if (
-    !result ||
-    !Array.isArray(result.items) ||
-    typeof result.page !== 'number' ||
-    !Number.isSafeInteger(result.page) ||
-    result.page < 1 ||
-    result.pageSize !== pageSize ||
-    typeof result.totalCount !== 'number' ||
-    !Number.isSafeInteger(result.totalCount) ||
-    result.totalCount < 0
-  )
-    throw new Error('Invalid portfolio page')
-  return {
-    items: result.items.map(readPortfolio),
-    page: result.page,
-    pageSize,
-    totalCount: result.totalCount,
-  }
+  if (!isPage(value)) throw new Error('Invalid portfolio page')
+  const page = value as PortfolioPage
+  return { items: page.items.map(readPortfolio), totalCount: page.totalCount }
 }
 export function portfolioError(error: unknown, writing = false) {
   if (error instanceof ApiError) {

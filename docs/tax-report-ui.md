@@ -11,7 +11,7 @@ whenever you need it, and download the Excel file if you want to keep it.
 
 1. Open **Tax settings**, select the year and enter the three percentages: investment income, military levy and dividends. A new year
    starts with empty fields. An explicit zero is valid.
-2. Open a tax report and choose the period: a full year, a quarter or your own dates. It starts with last year. The years go back to the first one with a trade, a dividend or saved tax rates.
+2. Open a tax report and choose the **Period**: a year, a quarter, a month, the last days or your own dates. It starts with last year, and **All time** covers all years. The years go back to the first one with a trade, a dividend or saved tax rates.
 3. Press **Generate tax report**.
 4. Press **Download Excel file** to keep the report.
 
@@ -60,7 +60,7 @@ The browser makes the file from the report on the page, in the current language.
 ## For developers
 
 - `src/api/tax-report.ts` reads the response and keeps amounts as strings. A wrong response shows an error, never a partial report.
-- `src/pages/tax-report.tsx` has both pages and the period. `tax-report-tables.tsx` has the tables, `tax-report-text.ts` the notes
+- `src/pages/tax-report.tsx` has both pages, and `src/components/period-menu.tsx` the period. `tax-report-tables.tsx` has the tables, `tax-report-text.ts` the notes
   that the page and the file share, and `tax-report-file.ts` the sheets.
 - `src/lib/xlsx.ts` writes an Excel file without a package. Text is always written as text, so a name cannot become a formula.
 - Never add up or round money in the browser. Add the figure to the API instead.

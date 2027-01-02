@@ -16,3 +16,17 @@ export async function expectAlternatingRows(rows: Locator) {
   expect(even).not.toBe(odd)
   expect(colors).toEqual(colors.map((_, i) => (i % 2 ? even : odd)))
 }
+
+/** A row that looks like the block around it is hard to see, so lists without a table heading color every row. */
+export async function expectRowsStandOut(rows: Locator) {
+  expect(await rows.count()).toBeGreaterThan(0)
+  expect(
+    await rows.evaluateAll((items) =>
+      items.map(
+        (row) =>
+          getComputedStyle(row).backgroundColor ===
+          getComputedStyle(row.closest('.portfolio-panel')!).backgroundColor,
+      ),
+    ),
+  ).not.toContain(true)
+}

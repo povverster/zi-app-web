@@ -362,6 +362,27 @@ describe('imported movements in the cash statement', () => {
       }
     ).movements
 
+  it('filters the imported movements without saving the form around them', async () => {
+    const writes = await open()
+    const click = (name: string) =>
+      userEvent.click(screen.getByRole('button', { name }))
+    await click('Period All time')
+    await click('Own dates')
+    const [first, last] = [
+      screen.getByLabelText('First day'),
+      screen.getByLabelText('Last day'),
+    ]
+    await userEvent.clear(first)
+    await userEvent.type(first, '2001-01-01')
+    await userEvent.clear(last)
+    await userEvent.type(last, '2001-12-31{Enter}')
+    expect(screen.getByText('There is nothing in this period.')).toBeVisible()
+    expect(screen.queryByText(/Cancelled dividend/)).toBeNull()
+    await click('Period 2001')
+    await click('All time')
+    expect(screen.getByText(/Cancelled dividend/)).toBeVisible()
+    expect(writes.filter(({ body }) => body)).toEqual([])
+  })
   it('keeps broker data unchanged when something else is edited', async () => {
     const writes = await open()
     expect(screen.getByText('DEMO · Cancelled dividend · -4 USD')).toBeVisible()

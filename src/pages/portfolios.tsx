@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { ApiRead as PortfolioRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { writeApiJson } from '../api/client'
 import {
   isPortfolioId,
-  pageSize,
   portfolioError,
   portfoliosPath,
   readPortfolio,
@@ -16,15 +15,18 @@ import {
 } from '../api/portfolios'
 import { BalanceCard } from './balance-card'
 import { PortfolioValueView } from './portfolio-value'
+import { BackLink } from '../components/back-link'
+import {
+  pagingParams,
+  pagingQuery,
+  readPaging,
+  type Paging,
+} from '../api/paging'
+import { Pager } from '../components/pager'
 
 function AllPortfolios() {
   const { t } = useTranslation()
-  return (
-    <Link className="portfolio-back" to="/portfolios">
-      <ArrowLeft size={16} aria-hidden="true" />
-      {t('pf.back')}
-    </Link>
-  )
+  return <BackLink to="/portfolios">{t('pf.back')}</BackLink>
 }
 
 function usePortfolioWrite() {
@@ -88,21 +90,23 @@ function NameForm({
         onSave(name.trim())
       }}
     >
-      <div className="field">
-        <label htmlFor="portfolio-name">{t('pf.name')}</label>
-        <input
-          id="portfolio-name"
-          required
-          maxLength={200}
-          value={name}
-          disabled={busy}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? 'name-error' : undefined}
-          onChange={(event) => {
-            setName(event.target.value)
-            setInvalid(false)
-          }}
-        />
+      <div className="form-fields">
+        <div className="field">
+          <label htmlFor="portfolio-name">{t('pf.name')}</label>
+          <input
+            id="portfolio-name"
+            required
+            maxLength={200}
+            value={name}
+            disabled={busy}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? 'name-error' : undefined}
+            onChange={(event) => {
+              setName(event.target.value)
+              setInvalid(false)
+            }}
+          />
+        </div>
       </div>
       {invalid && (
         <p id="name-error" role="alert">
@@ -126,26 +130,18 @@ function NameForm({
 export function PortfoliosPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const raw = Number(params.get('page'))
-  const page =
-    Number.isSafeInteger(raw) &&
-    raw >= 1 &&
-    (raw - 1) * pageSize <= 2_147_483_647
-      ? raw
-      : 1
+  const paging = readPaging(params)
   const archived = params.get('includeArchived') === 'true'
-  function show(next: number, include = archived) {
-    const query = new URLSearchParams()
-    if (next > 1) query.set('page', String(next))
-    if (include) query.set('includeArchived', 'true')
-    setParams(query)
-  }
+  const show = (next: Paging, include = archived) =>
+    setParams({
+      ...pagingParams(next),
+      ...(include && { includeArchived: 'true' }),
+    })
   const path =
     portfoliosPath +
     '?' +
     new URLSearchParams({
-      page: String(page),
-      pageSize: String(pageSize),
+      ...pagingQuery(paging),
       includeArchived: String(archived),
     })
   return (
@@ -164,7 +160,9 @@ export function PortfoliosPage() {
           <input
             type="checkbox"
             checked={archived}
-            onChange={(event) => show(1, event.target.checked)}
+            onChange={(event) =>
+              show({ ...paging, page: 1 }, event.target.checked)
+            }
           />
           {t('pf.include')}
         </label>
@@ -174,72 +172,45 @@ export function PortfoliosPage() {
           path={path}
           parse={readPortfolioPage}
         >
-          {(data) => {
-            const pages = Math.max(1, Math.ceil(data.totalCount / pageSize))
-            return (
-              <>
-                {!data.items.length ? (
-                  <p className="portfolio-empty">
-                    {t(
-                      page > 1
-                        ? 'pf.emptyPage'
-                        : archived
-                          ? 'pf.none'
-                          : 'pf.empty',
-                    )}
-                  </p>
-                ) : (
-                  <div className="line-list">
-                    {/* A link already says everything, so the names of the columns are only for the eyes. */}
-                    <div className="line-columns" aria-hidden="true">
-                      <span>{t('pf.name')}</span>
-                      <span>{t('pf.currency')}</span>
-                      <span>{t('acct.status')}</span>
-                    </div>
-                    <ul className="portfolio-list">
-                      {data.items.map((row) => (
-                        <li key={row.id}>
-                          <Link to={'/portfolios/' + row.id}>
-                            <strong>{row.name}</strong>
-                            <span>{row.baseCurrencyCode}</span>
-                            <span>
-                              {t(row.isArchived ? 'pf.archived' : 'pf.active')}
-                            </span>
-                            <ArrowRight size={16} aria-hidden="true" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+          {(data) => (
+            <>
+              {!data.items.length ? (
+                <p className="portfolio-empty">
+                  {t(
+                    paging.page > 1
+                      ? 'pf.emptyPage'
+                      : archived
+                        ? 'pf.none'
+                        : 'pf.empty',
+                  )}
+                </p>
+              ) : (
+                <div className="line-list">
+                  {/* A link already says everything, so the names of the columns are only for the eyes. */}
+                  <div className="line-columns" aria-hidden="true">
+                    <span>{t('pf.name')}</span>
+                    <span>{t('pf.currency')}</span>
+                    <span>{t('acct.status')}</span>
                   </div>
-                )}
-                {page > pages ? (
-                  <Button variant="secondary" onClick={() => show(1)}>
-                    {t('pf.first')}
-                  </Button>
-                ) : (
-                  pages > 1 && (
-                    <div className="portfolio-actions portfolio-pagination">
-                      <Button
-                        variant="secondary"
-                        disabled={page === 1}
-                        onClick={() => show(page - 1)}
-                      >
-                        {t('pf.previous')}
-                      </Button>
-                      <span>{t('pf.page', { page, total: pages })}</span>
-                      <Button
-                        variant="secondary"
-                        disabled={page >= pages}
-                        onClick={() => show(page + 1)}
-                      >
-                        {t('pf.next')}
-                      </Button>
-                    </div>
-                  )
-                )}
-              </>
-            )
-          }}
+                  <ul className="portfolio-list">
+                    {data.items.map((row) => (
+                      <li key={row.id}>
+                        <Link to={'/portfolios/' + row.id}>
+                          <strong>{row.name}</strong>
+                          <span>{row.baseCurrencyCode}</span>
+                          <span>
+                            {t(row.isArchived ? 'pf.archived' : 'pf.active')}
+                          </span>
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <Pager {...paging} totalCount={data.totalCount} onPaging={show} />
+            </>
+          )}
         </PortfolioRead>
       </div>
     </section>
@@ -295,49 +266,43 @@ export function PortfolioDetailPage() {
 }
 
 const links = [
-  ['/holdings', 'hs.holdings', 'pf.holdingsHelp'],
-  ['/trades', 'nav.trades', 'pf.tradesHelp'],
-  ['/tax-report', 'rp.title', 'pf.reportsHelp'],
-  ['/dividends', 'dv.title', 'pf.dividendsHelp'],
+  ['/holdings', 'hs.holdings'],
+  ['/trades', 'nav.trades'],
+  ['/tax-report', 'rp.title'],
+  ['/dividends', 'dv.title'],
 ] as const
 
-function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {
+function PortfolioLinks({ base }: { base: string }) {
   const { t } = useTranslation()
-  const base = '/portfolios/' + portfolio.id
-  const [chart, setChart] = useState(false)
   return (
-    <>
-      <PortfolioValueView portfolio={portfolio} onShown={setChart} />
-      <ul className="portfolio-panel portfolio-links">
-        {links.map(([page, label, help]) => (
-          <li key={page}>
-            <div>
-              <Link to={base + page}>{t(label)}</Link>
-              <p>{t(help)}</p>
-            </div>
-            <ArrowRight size={18} aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
-      {!portfolio.isArchived && (
-        <section className="portfolio-panel" aria-labelledby="broker-files">
-          <h2 id="broker-files">{t('pf.update')}</h2>
-          <p>{t('pf.updateHelp')}</p>
-          <div className="portfolio-actions">
-            <Button variant="secondary" asChild>
-              <Link to={base + '/trades/import'}>{t('pf.importTrades')}</Link>
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link to={base + '/cash/import'}>{t('pf.importCash')}</Link>
-            </Button>
-          </div>
-          <p className="perf-note">
-            <Link to={base + '/cash'}>{t('pf.cash')}</Link>
-          </p>
-        </section>
-      )}
-      <BalanceCard portfolio={portfolio} result={!chart} />
-    </>
+    <nav className="portfolio-links" aria-label={t('pf.pages')}>
+      {links.map(([page, label]) => (
+        <Button key={page} variant="secondary" asChild>
+          <Link to={base + page}>{t(label)}</Link>
+        </Button>
+      ))}
+    </nav>
+  )
+}
+
+function BrokerFiles({ base }: { base: string }) {
+  const { t } = useTranslation()
+  return (
+    <section className="portfolio-panel" aria-labelledby="broker-files">
+      <h2 id="broker-files">{t('pf.update')}</h2>
+      <p>{t('pf.updateHelp')}</p>
+      <div className="portfolio-actions">
+        <Button variant="secondary" asChild>
+          <Link to={base + '/trades/import'}>{t('pf.importTrades')}</Link>
+        </Button>
+        <Button variant="secondary" asChild>
+          <Link to={base + '/cash/import'}>{t('pf.importCash')}</Link>
+        </Button>
+        <span className="perf-note">
+          <Link to={base + '/cash'}>{t('pf.cash')}</Link>
+        </span>
+      </div>
+    </section>
   )
 }
 
@@ -346,8 +311,10 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
   const [portfolio, setPortfolio] = useState(initial)
   const [mode, setMode] = useState<'view' | 'rename' | 'confirm'>('view')
   const [saved, setSaved] = useState(false)
+  const [tab, setTab] = useState('')
   const write = usePortfolioWrite()
   const path = portfoliosPath + '/' + portfolio.id
+  const base = '/portfolios/' + portfolio.id
   const action = portfolio.isArchived ? 'pf.restore' : 'pf.archive'
   function edit(next: typeof mode) {
     setMode(next)
@@ -363,21 +330,35 @@ function PortfolioEditor({ initial }: { initial: Portfolio }) {
     return <h1 role="alert">{t(write.error)}</h1>
   return (
     <>
-      <h1>{portfolio.name}</h1>
+      <div className="portfolio-toolbar">
+        <h1>{portfolio.name}</h1>
+        {mode === 'view' && <PortfolioLinks base={base} />}
+      </div>
       {portfolio.isArchived && <p>{t('pf.archived')}</p>}
       {saved && <p role="status">{t('pf.saved')}</p>}
       {mode === 'view' ? (
-        <>
-          <PortfolioHome portfolio={portfolio} />
-          <div className="portfolio-actions portfolio-settings">
-            <Button variant="secondary" onClick={() => edit('rename')}>
-              {t('pf.rename')}
-            </Button>
-            <Button variant="secondary" onClick={() => edit('confirm')}>
-              {t(action)}
-            </Button>
-          </div>
-        </>
+        <PortfolioValueView
+          portfolio={portfolio}
+          tab={tab}
+          onTab={setTab}
+          manage={{
+            label: t(portfolio.isArchived ? 'pf.settings' : 'pf.manage'),
+            content: (chart) => (
+              <>
+                {!portfolio.isArchived && <BrokerFiles base={base} />}
+                <BalanceCard portfolio={portfolio} result={!chart} />
+                <div className="portfolio-actions portfolio-settings">
+                  <Button variant="secondary" onClick={() => edit('rename')}>
+                    {t('pf.rename')}
+                  </Button>
+                  <Button variant="secondary" onClick={() => edit('confirm')}>
+                    {t(action)}
+                  </Button>
+                </div>
+              </>
+            ),
+          }}
+        />
       ) : (
         <div className="portfolio-panel">
           {mode === 'rename' && (

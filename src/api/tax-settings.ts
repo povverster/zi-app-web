@@ -1,18 +1,13 @@
 import { ApiError } from './client'
 import { id, invalid, record, text } from './ledger-values'
 import { pageOf, tradingError } from './trading'
-import { pageSize } from './portfolios'
+import { firstPage, pagingQuery } from './paging'
 
-export function settingsPath(year: number, page: number) {
-  return (
-    '/api/tax-settings/' +
-    year +
-    '/history?page=' +
-    page +
-    '&pageSize=' +
-    pageSize
-  )
-}
+export const settingsPath = (year: number, paging = firstPage) =>
+  '/api/tax-settings/' +
+  year +
+  '/history?' +
+  new URLSearchParams(pagingQuery(paging)).toString()
 
 export const rateFields = [
   'investmentIncomePercent',

@@ -14,6 +14,7 @@ import {
 } from '../api/cash-import'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { CashMovements } from '../components/cash-movements'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
@@ -318,22 +319,24 @@ export function CashImport({ portfolio }: { portfolio: Portfolio }) {
           )
         }}
       >
-        {(['cash', 'trades'] as const).map((name) => (
-          <Field
-            key={name}
-            label={name === 'cash' ? 'ci.file' : 'ti.file'}
-            type="file"
-            accept=".xlsx"
-            aria-describedby="import-file-help"
-            disabled={check.busy}
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              setFiles((current) => ({ ...current, [name]: file }))
-              setPreview(null)
-              check.setError('')
-            }}
-          />
-        ))}
+        <div className="form-fields">
+          {(['cash', 'trades'] as const).map((name) => (
+            <Field
+              key={name}
+              label={name === 'cash' ? 'ci.file' : 'ti.file'}
+              type="file"
+              accept=".xlsx"
+              aria-describedby="import-file-help"
+              disabled={check.busy}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                setFiles((current) => ({ ...current, [name]: file }))
+                setPreview(null)
+                check.setError('')
+              }}
+            />
+          ))}
+        </div>
         <p id="import-file-help" className="form-help">
           {t('ci.fileHelp')}
         </p>
@@ -364,12 +367,9 @@ export function CashImportPage() {
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => (
             <>
-              <Link
-                className="portfolio-back"
-                to={'/portfolios/' + portfolio.id}
-              >
+              <BackLink to={'/portfolios/' + portfolio.id}>
                 {portfolio.name}
-              </Link>
+              </BackLink>
               <h1>{t('ci.title')}</h1>
               {portfolio.isArchived ? (
                 <p>{t('tr.archived')}</p>

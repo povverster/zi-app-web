@@ -119,8 +119,15 @@ test('the comparison fits every language and screen and stays accessible', async
       .getByRole('tab', { name: t['bl.records'].replace(/\{\{.*/, '') })
       .click()
     await verify(language + '-records')
-    await page.getByRole('button', { name: t['pf.next'] }).click()
     const list = page.locator('.perf-scroll')
+    // The records are from the same quarter as the result.
+    await expect(list.getByRole('button')).toHaveCount(3)
+    await page
+      .getByRole('button', { name: new RegExp('^' + t['rp.period'] + ' ') })
+      .click()
+    await page.getByRole('button', { name: t['pd.all'], exact: true }).click()
+    await expect(list.getByRole('button')).toHaveCount(20)
+    await page.getByRole('button', { name: t['pf.next'] }).click()
     await expect(list.getByRole('button')).toHaveCount(4)
     await list.getByRole('button').last().click()
     await expect(page.getByLabel(t['bl.balanceUsd'])).toBeFocused()

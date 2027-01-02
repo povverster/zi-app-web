@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { isPortfolioId, readPortfolio } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { CashEditor } from './performance-cash'
 import './performance.css'
 
@@ -18,10 +18,7 @@ export function CashPage() {
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => (
             <>
-              <Link className="portfolio-back" to={'/portfolios/' + id}>
-                <ArrowLeft size={17} />
-                {portfolio.name}
-              </Link>
+              <BackLink to={'/portfolios/' + id}>{portfolio.name}</BackLink>
               <h1>{t('perf.statement')}</h1>
               {portfolio.isArchived && <p>{t('pf.archived')}</p>}
               {saved > 0 && (

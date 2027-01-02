@@ -13,7 +13,7 @@ const en = {
   'vl.portfolios': 'Your portfolios',
   'vl.index': 'Same money in the S&P 500',
   'vl.contributed': 'Money you put in',
-  'vl.startAndContributed': 'Starting value and deposits',
+  'vl.startAndContributed': 'Start + deposits',
   'vl.day': 'Day in the chart',
   'vl.source':
     'Closing prices from Freedom24. The S&P 500 is the index without dividends.',
@@ -54,6 +54,7 @@ const en = {
   'vl.problems': 'Prices could not be updated',
   'vl.problemsHelp':
     'Until this works again, people see old values or gaps in their charts, with a notice. ZiApp keeps trying by itself.',
+  'vl.answers': 'Show all answers of Freedom24',
   'vl.Unavailable': 'Freedom24 did not answer: {{list}}.',
   'vl.InvalidResponse':
     'ZiApp could not read the answer of Freedom24: {{list}}. If this stays for a day, the service has probably changed.',
@@ -77,7 +78,7 @@ const uk: Texts = {
   'vl.portfolios': 'Ваші портфелі',
   'vl.index': 'Ті самі гроші в S&P 500',
   'vl.contributed': 'Внесені гроші',
-  'vl.startAndContributed': 'Початкова вартість і поповнення',
+  'vl.startAndContributed': 'Початок + поповнення',
   'vl.day': 'День на графіку',
   'vl.source': 'Ціни закриття з Freedom24. S&P 500 — індекс без дивідендів.',
   'vl.none': 'У цьому періоді немає торгових днів.',
@@ -117,6 +118,7 @@ const uk: Texts = {
   'vl.problems': 'Не вдалося оновити ціни',
   'vl.problemsHelp':
     'Поки це не запрацює, люди бачать старі значення або пропуски на графіках із поясненням. ZiApp пробує далі самостійно.',
+  'vl.answers': 'Показати всі відповіді Freedom24',
   'vl.Unavailable': 'Freedom24 не відповів: {{list}}.',
   'vl.InvalidResponse':
     'ZiApp не зміг прочитати відповідь Freedom24: {{list}}. Якщо так триває добу, сервіс, імовірно, змінився.',
@@ -139,7 +141,7 @@ const ru: Texts = {
   'vl.portfolios': 'Ваши портфели',
   'vl.index': 'Те же деньги в S&P 500',
   'vl.contributed': 'Внесённые деньги',
-  'vl.startAndContributed': 'Начальная стоимость и пополнения',
+  'vl.startAndContributed': 'Начало + пополнения',
   'vl.day': 'День на графике',
   'vl.source': 'Цены закрытия из Freedom24. S&P 500 — индекс без дивидендов.',
   'vl.none': 'В этом периоде нет торговых дней.',
@@ -179,6 +181,7 @@ const ru: Texts = {
   'vl.problems': 'Не удалось обновить цены',
   'vl.problemsHelp':
     'Пока это не заработает, люди видят старые значения или пробелы на графиках с пояснением. ZiApp продолжает пробовать сам.',
+  'vl.answers': 'Показать все ответы Freedom24',
   'vl.Unavailable': 'Freedom24 не ответил: {{list}}.',
   'vl.InvalidResponse':
     'ZiApp не смог прочитать ответ Freedom24: {{list}}. Если так продолжается сутки, сервис, вероятно, изменился.',

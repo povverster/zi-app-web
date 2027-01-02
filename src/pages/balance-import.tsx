@@ -10,6 +10,7 @@ import { readBalanceWorkbook, type WorkbookRow } from '../api/balance-workbook'
 import { ApiError, writeApiJson } from '../api/client'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { Button } from '../components/ui/button'
 import { Field, Message } from './trading/controls'
 import { useBalanceFormat } from './use-balance-format'
@@ -106,13 +107,15 @@ function Import({
     <>
       <p className="intro-copy">{t('bi.intro')}</p>
       <div className="portfolio-panel trade-form">
-        <Field
-          label="bi.file"
-          type="file"
-          accept=".xlsx"
-          disabled={!!progress}
-          onChange={(event) => void choose(event.target.files?.[0])}
-        />
+        <div className="form-fields">
+          <Field
+            label="bi.file"
+            type="file"
+            accept=".xlsx"
+            disabled={!!progress}
+            onChange={(event) => void choose(event.target.files?.[0])}
+          />
+        </div>
         <Message>{error}</Message>
         {badRow > 0 && <p role="alert">{t('bi.badRow', { row: badRow })}</p>}
         {error && added > 0 && <p>{t('bi.stopped', { total: added })}</p>}
@@ -179,12 +182,9 @@ export function BalanceImportPage() {
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => (
             <>
-              <Link
-                className="portfolio-back"
-                to={'/portfolios/' + portfolio.id}
-              >
+              <BackLink to={'/portfolios/' + portfolio.id}>
                 {portfolio.name}
-              </Link>
+              </BackLink>
               <h1>{t('bi.title')}</h1>
               <ApiRead
                 path={'/api/portfolios/' + portfolio.id + '/balances'}

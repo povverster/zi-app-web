@@ -31,8 +31,8 @@ const en = {
     'Administrators do not have portfolios. Sign in with a regular user account to open this page.',
   'auth.rateLimited': 'Too many attempts. Wait before trying again.',
   'auth.signedIn': 'Signed in as',
+  'auth.yourRole': 'Your role:',
   'accounts.nav': 'Accounts',
-  'accounts.eyebrow': 'ADMINISTRATION',
   'accounts.title': 'Give someone access.',
   'accounts.subtitle':
     'Create an active account. Users have their own private portfolios; administrators only manage the app.',
@@ -103,8 +103,8 @@ const uk: AuthTranslation = {
     'Адміністратори не мають портфелів. Щоб відкрити цю сторінку, увійдіть зі звичайним обліковим записом користувача.',
   'auth.rateLimited': 'Забагато спроб. Зачекайте перед наступною спробою.',
   'auth.signedIn': 'Ви увійшли як',
+  'auth.yourRole': 'Ваша роль:',
   'accounts.nav': 'Облікові записи',
-  'accounts.eyebrow': 'АДМІНІСТРУВАННЯ',
   'accounts.title': 'Надайте доступ.',
   'accounts.subtitle':
     'Створіть активний обліковий запис. Користувачі мають власні приватні портфелі, а адміністратори лише керують застосунком.',
@@ -175,8 +175,8 @@ const ru: AuthTranslation = {
   'auth.rateLimited':
     'Слишком много попыток. Подождите перед следующей попыткой.',
   'auth.signedIn': 'Вы вошли как',
+  'auth.yourRole': 'Ваша роль:',
   'accounts.nav': 'Учётные записи',
-  'accounts.eyebrow': 'АДМИНИСТРИРОВАНИЕ',
   'accounts.title': 'Предоставьте доступ.',
   'accounts.subtitle':
     'Создайте активную учётную запись. У пользователей есть собственные личные портфели, а администраторы только управляют приложением.',

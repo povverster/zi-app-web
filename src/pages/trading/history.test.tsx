@@ -119,12 +119,8 @@ async function period(now: string, ...names: string[]) {
   for (const name of names)
     await userEvent.click(screen.getByRole('button', { name }))
 }
-const scroll = vi.fn()
-Element.prototype.scrollIntoView = scroll
-
 afterEach(() => {
   vi.useRealTimers()
-  scroll.mockReset()
   vi.unstubAllGlobals()
 })
 
@@ -180,11 +176,7 @@ describe('trade history', () => {
       await screen.findByRole('button', { name: 'Next page' }),
     )
     await sent(queries, 'page=2&pageSize=20&sort=Date&descending=true' + plain)
-    expect(scroll).toHaveBeenCalledTimes(1)
-    await userEvent.selectOptions(
-      screen.getByLabelText('Trades per page'),
-      '50',
-    )
+    await userEvent.selectOptions(screen.getByLabelText('Rows per page'), '50')
     await sent(queries, 'page=1&pageSize=50&sort=Date&descending=true' + plain)
     // 45 trades fit on one page now.
     await waitFor(() =>

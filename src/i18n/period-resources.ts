@@ -12,6 +12,7 @@ const en = {
   'pd.quarterOf': 'Q{{quarter}} {{year}}',
   'pd.back': 'Back: {{title}}',
   'pd.apply': 'Apply',
+  'pd.none': 'There is nothing in this period.',
   'pd.error': 'Enter both days. The first day cannot be after the last one.',
 }
 type Texts = Record<keyof typeof en, string>
@@ -29,6 +30,7 @@ const uk: Texts = {
   'pd.quarterOf': '{{quarter}} квартал {{year}}',
   'pd.back': 'Назад: {{title}}',
   'pd.apply': 'Застосувати',
+  'pd.none': 'За цей період нічого немає.',
   'pd.error':
     'Вкажіть обидва дні. Перший день не може бути пізніше за останній.',
 }
@@ -46,6 +48,7 @@ const ru: Texts = {
   'pd.quarterOf': '{{quarter}} квартал {{year}}',
   'pd.back': 'Назад: {{title}}',
   'pd.apply': 'Применить',
+  'pd.none': 'За этот период ничего нет.',
   'pd.error': 'Укажите оба дня. Первый день не может быть позже последнего.',
 }
 export const periodResources = { en, uk, ru }

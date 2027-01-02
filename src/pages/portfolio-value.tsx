@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { gapClass, unknownDays } from '../api/coverage'
 import {
@@ -11,6 +12,7 @@ import type { Portfolio } from '../api/portfolios'
 import { ApiRead } from '../components/api-read'
 import { PeriodMenu } from '../components/period-menu'
 import { ShareTable, type ShareRow } from '../components/share-table'
+import { Tabs, type Tab } from '../components/tabs'
 import { ValueChart } from '../components/value-chart'
 import { useBalanceFormat } from './use-balance-format'
 import { useNames } from './use-names'
@@ -135,8 +137,8 @@ function Value({
       : []),
   ]
   return (
-    <section className="portfolio-panel" aria-labelledby="value-title">
-      <h2 id="value-title">{t(portfolio ? 'vl.title' : 'vl.all')}</h2>
+    <div className="portfolio-panel">
+      {!portfolio && <h2>{t('vl.all')}</h2>}
       {data.periods.length > 0 && (
         <div className="balance-period">
           <PeriodMenu
@@ -195,7 +197,7 @@ function Value({
       <PriceNotices data={data} />
       <CashNotices data={data} importLink={importLink} />
       {points.length > 0 && <p className="perf-note">{t('vl.source')}</p>}
-    </section>
+    </div>
   )
 }
 
@@ -221,8 +223,7 @@ function Owned({ data }: { data: PortfolioValue }) {
     ],
   })
   return (
-    <section className="portfolio-panel" aria-labelledby="owned-title">
-      <h2 id="owned-title">{t('vl.owned')}</h2>
+    <div className="portfolio-panel">
       {date && <p>{t('vl.close', { date: day(date) })}</p>}
       <ShareTable
         label={t('vl.owned')}
@@ -256,16 +257,16 @@ function Owned({ data }: { data: PortfolioValue }) {
           </tfoot>
         }
       />
+      <PriceNotices data={data} />
       <p className="perf-note">{t('vl.ownedHelp')}</p>
-    </section>
+    </div>
   )
 }
 
 function Portfolios({ data }: { data: PortfolioValue }) {
   const { t, day, usd } = useBalanceFormat()
   return (
-    <section className="portfolio-panel" aria-labelledby="portfolios-title">
-      <h2 id="portfolios-title">{t('nav.portfolios')}</h2>
+    <div className="portfolio-panel">
       {data.now.date && <p>{t('vl.close', { date: day(data.now.date) })}</p>}
       <ShareTable
         label={t('nav.portfolios')}
@@ -281,50 +282,90 @@ function Portfolios({ data }: { data: PortfolioValue }) {
           cells: [item.valueUsd === null ? '—' : usd(item.valueUsd)],
         }))}
       />
-    </section>
+      <PriceNotices data={data} />
+    </div>
   )
+}
+
+/** The last tab of a portfolio. The chart decides what it has to offer. */
+export type ManageTab = {
+  label: string
+  content: (chart: boolean) => ReactNode
 }
 
 function Loaded({
   data,
   portfolio,
-  onShown,
+  manage,
+  tab,
+  onTab,
   onRefresh,
   ...choice
 }: PeriodChoice & {
   data: PortfolioValue
   portfolio?: Portfolio
-  onShown?: (chart: boolean) => void
+  manage?: ManageTab
+  tab: string
+  onTab: (id: string) => void
   onRefresh: () => void
 }) {
-  const chart = data.periods.length > 0
-  useEffect(() => onShown?.(chart), [onShown, chart])
+  const { t } = useTranslation()
   useEffect(() => {
     if (!data.updating) return
     const timer = setTimeout(onRefresh, 5000)
     return () => clearTimeout(timer)
   }, [data, onRefresh])
   const { assets, portfolios } = data.now
-  return (
-    <>
-      {(chart || assets.length > 0 || data.updating) && (
-        <Value {...choice} data={data} portfolio={portfolio} />
-      )}
-      {portfolios.length > 1 && <Portfolios data={data} />}
-      {assets.length > 0 && <Owned data={data} />}
-    </>
+  const chart = data.periods.length > 0
+  const tabs: Tab[] = []
+  if (chart || assets.length > 0 || data.updating)
+    tabs.push({
+      id: 'value',
+      label: t('vl.title'),
+      content: <Value {...choice} data={data} portfolio={portfolio} />,
+    })
+  if (portfolios.length > 1)
+    tabs.push({
+      id: 'portfolios',
+      label: t('nav.portfolios'),
+      content: <Portfolios data={data} />,
+    })
+  if (assets.length > 0)
+    tabs.push({
+      id: 'owned',
+      label: t('vl.owned'),
+      content: <Owned data={data} />,
+    })
+  if (manage)
+    tabs.push({
+      id: 'manage',
+      label: manage.label,
+      content: manage.content(chart),
+    })
+  return tabs.length > 1 ? (
+    <Tabs
+      label={portfolio?.name ?? t('nav.overview')}
+      tabs={tabs}
+      open={tab}
+      onOpen={onTab}
+    />
+  ) : (
+    tabs[0]?.content
   )
 }
 
 /** The chart and the shares of one portfolio, or of all portfolios together. */
 export function PortfolioValueView({
   portfolio,
-  onShown,
+  manage,
   empty,
+  tab,
+  onTab,
 }: {
   portfolio?: Portfolio
-  /** Tells whether there is a chart. */
-  onShown?: (chart: boolean) => void
+  manage?: ManageTab
+  tab: string
+  onTab: (id: string) => void
   /** Instead of everything when nothing was ever bought or paid in. */
   empty?: ReactNode
 }) {
@@ -339,6 +380,7 @@ export function PortfolioValueView({
       errorKey={valueError}
       loadingKey="vl.loading"
       refresh={refresh}
+      fallback={manage?.content(false)}
     >
       {(data) =>
         empty &&
@@ -352,7 +394,9 @@ export function PortfolioValueView({
             portfolio={portfolio}
             period={period}
             onPeriod={onPeriod}
-            onShown={onShown}
+            manage={manage}
+            tab={tab}
+            onTab={onTab}
             onRefresh={onRefresh}
           />
         )

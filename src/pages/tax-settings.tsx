@@ -18,8 +18,10 @@ import {
   type Settings,
 } from '../api/tax-settings'
 import { readTaxYears, taxYearsPath } from '../api/tax-report'
-import { Field, Pager } from './trading/controls'
+import { Field } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
+import { firstPage } from '../api/paging'
+import { Pager } from '../components/pager'
 
 function SettingsForm({
   year,
@@ -61,30 +63,32 @@ function SettingsForm({
   return (
     <form className="portfolio-panel trade-form" onSubmit={submit} noValidate>
       <p id="rate-help">{t('tx.rateHelp')}</p>
-      {rateFields.map((f) => (
-        <Field
-          key={f}
-          name={f}
-          label={'tx.' + f}
-          required
-          inputMode="decimal"
-          maxLength={21}
-          value={displayDecimal(values[f], i18n.resolvedLanguage)}
-          disabled={write.busy}
-          aria-invalid={(attempted && !validPercent(values[f])) || undefined}
-          aria-describedby={
-            attempted && !validPercent(values[f])
-              ? 'rate-error rate-help'
-              : 'rate-help'
-          }
-          onChange={(e) =>
-            setValues({
-              ...values,
-              [f]: inputDecimal(e.target.value, i18n.resolvedLanguage),
-            })
-          }
-        />
-      ))}
+      <div className="form-fields three-fields">
+        {rateFields.map((f) => (
+          <Field
+            key={f}
+            name={f}
+            label={'tx.' + f}
+            required
+            inputMode="decimal"
+            maxLength={21}
+            value={displayDecimal(values[f], i18n.resolvedLanguage)}
+            disabled={write.busy}
+            aria-invalid={(attempted && !validPercent(values[f])) || undefined}
+            aria-describedby={
+              attempted && !validPercent(values[f])
+                ? 'rate-error rate-help'
+                : 'rate-help'
+            }
+            onChange={(e) =>
+              setValues({
+                ...values,
+                [f]: inputDecimal(e.target.value, i18n.resolvedLanguage),
+              })
+            }
+          />
+        ))}
+      </div>
       <p>{t('tx.dividends')}</p>
       <Button type="submit" disabled={write.busy}>
         {t('tx.saveSettings')}
@@ -107,9 +111,9 @@ function SettingsHistory({
   year: number
 }) {
   const { t, i18n } = useTranslation(),
-    [page, setPage] = useState(1)
+    [paging, setPaging] = useState(firstPage)
   function rows(data: Page<Settings>) {
-    if (data.page !== page || data.items.some((s) => s.taxYear !== year))
+    if (data.page !== paging.page || data.items.some((s) => s.taxYear !== year))
       return <p role="alert">{t('tx.unavailable')}</p>
     return (
       <>
@@ -147,14 +151,14 @@ function SettingsHistory({
             </tbody>
           </AmountTable>
         )}
-        <Pager page={data.page} totalCount={data.totalCount} onPage={setPage} />
+        <Pager {...paging} totalCount={data.totalCount} onPaging={setPaging} />
       </>
     )
   }
-  const path = settingsPath(year, page)
+  const path = settingsPath(year, paging)
   return (
     <section className="portfolio-panel lot-table">
-      {page === 1 ? (
+      {paging === firstPage ? (
         rows(first)
       ) : (
         <ApiRead
@@ -186,7 +190,7 @@ function SettingsYear({ year }: { year: number }) {
       )}
       <ApiRead
         key={year + saved}
-        path={settingsPath(year, 1)}
+        path={settingsPath(year)}
         parse={settingsPage}
         errorKey={taxError}
       >
@@ -232,7 +236,8 @@ export function TaxSettingsPage() {
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
       <h1>{t('rp.settings')}</h1>
-      <div className="portfolio-panel ledger-filter">
+      <p className="intro-copy">{t('tx.accountRates')}</p>
+      <div className="page-filter">
         <ApiRead path={taxYearsPath} parse={readTaxYears} errorKey={taxError}>
           {(years) => (
             <ReportYear
@@ -242,7 +247,6 @@ export function TaxSettingsPage() {
             />
           )}
         </ApiRead>
-        <p>{t('tx.accountRates')}</p>
       </div>
       {Number.isInteger(year) && year >= 2000 && year <= now ? (
         <SettingsYear key={year} year={year} />

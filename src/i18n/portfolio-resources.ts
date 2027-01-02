@@ -1,7 +1,5 @@
 const en = {
   'pf.open': 'Open portfolios',
-  'pf.intro':
-    'Manage your portfolios and their names. Archive a portfolio when you stop adding trades to it.',
   'pf.create': 'Create portfolio',
   'pf.name': 'Portfolio name',
   'pf.currency': 'Base currency',
@@ -15,6 +13,7 @@ const en = {
   'pf.page': 'Page {{page}} of {{total}}',
   'pf.previous': 'Previous page',
   'pf.next': 'Next page',
+  'pf.size': 'Rows per page',
   'pf.first': 'First page',
   'pf.back': 'All portfolios',
   'pf.rename': 'Rename portfolio',
@@ -37,10 +36,9 @@ const en = {
   'pf.duplicate':
     'You already have a portfolio with this name. Archived portfolios also reserve their names.',
   'pf.invalid': 'Enter a portfolio name of up to 200 characters.',
-  'pf.holdingsHelp': 'What you own now',
-  'pf.tradesHelp': 'All purchases and sales',
-  'pf.reportsHelp': 'Sales, dividends and the tax on them',
-  'pf.dividendsHelp': 'What you received and the withheld tax',
+  'pf.pages': 'Pages of this portfolio',
+  'pf.manage': 'Import and settings',
+  'pf.settings': 'Settings',
   'pf.update': 'Update from Freedom24',
   'pf.updateHelp':
     'Upload the Excel files that you export from Freedom24. Import trades first.',
@@ -50,8 +48,6 @@ const en = {
 }
 const uk: Record<keyof typeof en, string> = {
   'pf.open': 'Відкрити портфелі',
-  'pf.intro':
-    'Керуйте своїми портфелями та їхніми назвами. Архівуйте портфель, коли перестанете додавати до нього операції.',
   'pf.create': 'Створити портфель',
   'pf.name': 'Назва портфеля',
   'pf.currency': 'Базова валюта',
@@ -65,6 +61,7 @@ const uk: Record<keyof typeof en, string> = {
   'pf.page': 'Сторінка {{page}} з {{total}}',
   'pf.previous': 'Попередня сторінка',
   'pf.next': 'Наступна сторінка',
+  'pf.size': 'Рядків на сторінці',
   'pf.first': 'Перша сторінка',
   'pf.back': 'Усі портфелі',
   'pf.rename': 'Перейменувати портфель',
@@ -87,10 +84,9 @@ const uk: Record<keyof typeof en, string> = {
   'pf.duplicate':
     'У вас уже є портфель із такою назвою. Назви архівних портфелів також зайняті.',
   'pf.invalid': 'Введіть назву портфеля завдовжки до 200 символів.',
-  'pf.holdingsHelp': 'Що у вас є зараз',
-  'pf.tradesHelp': 'Усі купівлі та продажі',
-  'pf.reportsHelp': 'Продажі, дивіденди й податки з них',
-  'pf.dividendsHelp': 'Скільки ви отримали й скільки податку утримано',
+  'pf.pages': 'Сторінки цього портфеля',
+  'pf.manage': 'Імпорт і налаштування',
+  'pf.settings': 'Налаштування',
   'pf.update': 'Оновити з Freedom24',
   'pf.updateHelp':
     'Завантажте файли Excel, експортовані з Freedom24. Спочатку імпортуйте угоди.',
@@ -100,8 +96,6 @@ const uk: Record<keyof typeof en, string> = {
 }
 const ru: Record<keyof typeof en, string> = {
   'pf.open': 'Открыть портфели',
-  'pf.intro':
-    'Управляйте своими портфелями и их названиями. Архивируйте портфель, когда перестанете добавлять в него операции.',
   'pf.create': 'Создать портфель',
   'pf.name': 'Название портфеля',
   'pf.currency': 'Базовая валюта',
@@ -115,6 +109,7 @@ const ru: Record<keyof typeof en, string> = {
   'pf.page': 'Страница {{page}} из {{total}}',
   'pf.previous': 'Предыдущая страница',
   'pf.next': 'Следующая страница',
+  'pf.size': 'Строк на странице',
   'pf.first': 'Первая страница',
   'pf.back': 'Все портфели',
   'pf.rename': 'Переименовать портфель',
@@ -137,10 +132,9 @@ const ru: Record<keyof typeof en, string> = {
   'pf.duplicate':
     'У вас уже есть портфель с таким названием. Имена архивных портфелей тоже заняты.',
   'pf.invalid': 'Введите название портфеля длиной до 200 символов.',
-  'pf.holdingsHelp': 'Что у вас есть сейчас',
-  'pf.tradesHelp': 'Все покупки и продажи',
-  'pf.reportsHelp': 'Продажи, дивиденды и налоги с них',
-  'pf.dividendsHelp': 'Сколько вы получили и сколько налога удержано',
+  'pf.pages': 'Страницы этого портфеля',
+  'pf.manage': 'Импорт и настройки',
+  'pf.settings': 'Настройки',
   'pf.update': 'Обновить из Freedom24',
   'pf.updateHelp':
     'Загрузите файлы Excel, экспортированные из Freedom24. Сначала импортируйте сделки.',

@@ -10,6 +10,7 @@ import {
 import {
   Activity,
   ChartNoAxesCombined,
+  CloudDownload,
   FileText,
   LayoutDashboard,
   Menu,
@@ -75,6 +76,11 @@ const CashImportPage = lazy(() =>
 )
 const BalancesPage = lazy(() =>
   import('../pages/balances').then((m) => ({ default: m.BalancesPage })),
+)
+const PriceAnswersPage = lazy(() =>
+  import('../pages/price-answers').then((m) => ({
+    default: m.PriceAnswersPage,
+  })),
 )
 const DividendsPage = lazy(() =>
   import('../pages/dividends').then((m) => ({ default: m.DividendsPage })),
@@ -183,53 +189,59 @@ function Layout() {
           ? 'auth.signIn'
           : pathname === '/admin/accounts'
             ? 'accounts.nav'
-            : pathname === '/account'
-              ? 'acct.title'
-              : pathname === '/admin/accounts/new'
-                ? 'accounts.create'
-                : /^\/admin\/accounts\/[^/]+\/?$/.test(pathname)
-                  ? 'acct.manage'
-                  : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
-                    ? 'nav.portfolios'
-                    : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
-                      ? /\/import\/?$/.test(pathname)
-                        ? 'ti.title'
-                        : 'nav.trades'
-                      : /^\/portfolios\/[^/]+\/cash\/?$/.test(pathname)
-                        ? 'perf.statement'
-                        : /^\/portfolios\/[^/]+\/balances(?:\/import)?\/?$/.test(
-                              pathname,
-                            )
-                          ? 'bl.title'
-                          : /^\/portfolios\/[^/]+\/cash\/import\/?$/.test(
+            : pathname === '/admin/prices'
+              ? 'pa.title'
+              : pathname === '/account'
+                ? 'acct.title'
+                : pathname === '/admin/accounts/new'
+                  ? 'accounts.create'
+                  : /^\/admin\/accounts\/[^/]+\/?$/.test(pathname)
+                    ? 'acct.manage'
+                    : /^\/portfolios(?:\/[^/]+)?\/?$/.test(pathname)
+                      ? 'nav.portfolios'
+                      : /^\/portfolios\/[^/]+\/trades(?:\/|$)/.test(pathname)
+                        ? /\/import\/?$/.test(pathname)
+                          ? 'ti.title'
+                          : 'nav.trades'
+                        : /^\/portfolios\/[^/]+\/cash\/?$/.test(pathname)
+                          ? 'perf.statement'
+                          : /^\/portfolios\/[^/]+\/balances(?:\/import)?\/?$/.test(
                                 pathname,
                               )
-                            ? 'ci.title'
-                            : /^\/portfolios\/[^/]+\/dividends\/?$/.test(
+                            ? 'bl.title'
+                            : /^\/portfolios\/[^/]+\/cash\/import\/?$/.test(
                                   pathname,
                                 )
-                              ? 'dv.title'
-                              : /^\/portfolios\/[^/]+\/holdings\/?$/.test(
+                              ? 'ci.title'
+                              : /^\/portfolios\/[^/]+\/dividends\/?$/.test(
                                     pathname,
                                   )
-                                ? 'hs.holdings'
-                                : /^\/instruments(?:\/|$)/.test(pathname)
-                                  ? /^\/instruments\/import\/?$/.test(pathname)
-                                    ? 'ai.title'
-                                    : /^\/instruments\/[^/]+\/edit\/?$/.test(
-                                          pathname,
-                                        )
-                                      ? 'tr.editAsset'
-                                      : 'hs.splits'
-                                  : /^\/portfolios\/[^/]+\/tax-report\/?$/.test(
+                                ? 'dv.title'
+                                : /^\/portfolios\/[^/]+\/holdings\/?$/.test(
+                                      pathname,
+                                    )
+                                  ? 'hs.holdings'
+                                  : /^\/instruments(?:\/|$)/.test(pathname)
+                                    ? /^\/instruments\/import\/?$/.test(
                                         pathname,
                                       )
-                                    ? 'rp.title'
-                                    : /^\/tax-report\/?$/.test(pathname)
-                                      ? 'rp.all'
-                                      : /^\/tax-settings(?:\/|$)/.test(pathname)
-                                        ? 'rp.settings'
-                                        : 'notFound.title'
+                                      ? 'ai.title'
+                                      : /^\/instruments\/[^/]+\/edit\/?$/.test(
+                                            pathname,
+                                          )
+                                        ? 'tr.editAsset'
+                                        : 'hs.splits'
+                                    : /^\/portfolios\/[^/]+\/tax-report\/?$/.test(
+                                          pathname,
+                                        )
+                                      ? 'rp.title'
+                                      : /^\/tax-report\/?$/.test(pathname)
+                                        ? 'rp.all'
+                                        : /^\/tax-settings(?:\/|$)/.test(
+                                              pathname,
+                                            )
+                                          ? 'rp.settings'
+                                          : 'notFound.title'
   // Without an account the page keeps the colors it has, also after sign-out.
   useLayoutEffect(() => {
     if (account) showLook(account.personalization)
@@ -301,6 +313,10 @@ function Layout() {
                     <Users size={19} aria-hidden="true" />
                     {t('accounts.nav')}
                   </NavLink>
+                  <NavLink to="/admin/prices" className="nav-item">
+                    <CloudDownload size={19} aria-hidden="true" />
+                    {t('pa.title')}
+                  </NavLink>
                 </>
               )}
               <AppVersion />
@@ -355,8 +371,9 @@ function Layout() {
                 {account.displayName}
               </Link>
             </span>
-            <span className={isUser ? 'role-badge' : 'role-badge admin'}>
-              {t(isUser ? 'accounts.user' : 'accounts.admin')}
+            <span>
+              {t('auth.yourRole')}{' '}
+              <strong>{t(isUser ? 'accounts.user' : 'accounts.admin')}</strong>
             </span>
           </div>
         )}
@@ -430,6 +447,7 @@ export function App() {
             <Route path="admin/accounts" element={<AccountsPage />} />
             <Route path="admin/accounts/new" element={<AccountCreatePage />} />
             <Route path="admin/accounts/:id" element={<AccountDetailPage />} />
+            <Route path="admin/prices" element={<PriceAnswersPage />} />
           </Route>
           <Route path="connection" element={<ConnectionPage />} />
           <Route path="*" element={<NotFoundPage />} />
