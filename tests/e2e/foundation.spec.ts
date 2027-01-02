@@ -46,6 +46,29 @@ test('language choice persists; all locales fit and pass automated accessibility
   }
 })
 
+test('the menu ends with the app version, below the last link', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const version = page.getByText(/^Version \d+\.\d+(?:\.\d+|-dev)$/)
+  const mobile = testInfo.project.name.startsWith('mobile')
+  if (mobile) {
+    await expect(version).toBeHidden()
+    await page.getByRole('button', { name: 'Menu' }).click()
+  }
+  const width = page.viewportSize()!.width
+  for (const height of [1000, 430]) {
+    await page.setViewportSize({ width, height })
+    await version.scrollIntoViewIfNeeded()
+    await expect(version).toBeInViewport()
+    const last = (await page.locator('.nav-item').last().boundingBox())!
+    const text = (await version.boundingBox())!
+    expect(text.y).toBeGreaterThanOrEqual(last.y + last.height)
+    // On a computer it stays at the bottom of the window.
+    if (!mobile && height === 1000) expect(text.y).toBeGreaterThan(900)
+  }
+})
+
 test('deep links reload; explicit checks use the real Vite proxy to the isolated stub', async ({
   page,
 }, testInfo) => {

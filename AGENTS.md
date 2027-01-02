@@ -190,6 +190,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
 - The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
+- The menu shows the [app version](docs/ci-cd.md#app-version). Its last number comes from CI, so never raise it by hand.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
@@ -297,6 +298,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the menu got the [app version](docs/ci-cd.md#app-version), and the splits page got a clearer checkbox for old versions. `npm run check` passed with 334 unit/component tests. 101 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. The image check passed with the right build number and failed with a wrong one. No API change.
 
 On 2027-01-02 every list and table got [alternating row colors](docs/themes-ui.md). `npm run check` passed with 322 unit/component tests. 99 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
 

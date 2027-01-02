@@ -386,6 +386,33 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+/* The menu fills the sidebar, and the version stays at the bottom of the window on long pages. */
+@media (min-width: 761px) {
+  .workspace-menu,
+  .workspace-menu nav,
+  .app-version {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-version {
+    justify-content: flex-end;
+    padding-top: 24px;
+  }
+  .app-version p {
+    position: sticky;
+    bottom: 20px;
+    padding: 0 14px;
+  }
+  .app-version time {
+    display: block;
+  }
+}
+.app-version {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
 .workspace {
   flex: 1;
   min-width: 0;
@@ -935,6 +962,13 @@ h1 {
   }
   .nav-caption {
     display: none;
+  }
+  .app-version {
+    grid-column: 1 / -1;
+    padding: 6px 12px 0;
+  }
+  .app-version time {
+    margin-left: 12px;
   }
   .topbar {
     padding: 10px 20px;

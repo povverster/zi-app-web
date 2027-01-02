@@ -28,6 +28,7 @@ import {
   useNavigate,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { AppVersion } from '../components/app-version'
 import { LanguagePicker } from '../components/language-picker'
 import { AmountsProvider } from '../components/exact-amounts'
 import { PerformancePage } from '../pages/performance'
@@ -295,6 +296,7 @@ function Layout() {
                   </NavLink>
                 </>
               )}
+              <AppVersion />
             </WorkspaceMenu>
           )}
         </aside>

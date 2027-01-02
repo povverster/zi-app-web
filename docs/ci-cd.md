@@ -38,6 +38,16 @@ To verify HTTPS, a real login, backup restore and API replacement in the package
 3. **After staging is enabled** — [Request staging](../.github/workflows/request-staging.yml) asks `zi-app-deploy` to deploy and prints the exact run link for [Deploy staging](https://github.com/povverster/zi-app-deploy/actions/workflows/staging.yml) in its log. It checks that run every 10 seconds. A `404` in the log means GitHub did not show the run yet, and the job keeps trying. The deployment workflow independently checks the latest reviewed, passing builds of the API, web and deployment repositories. It can refuse the deployment if another build is unfinished. Open the newest run before retrying.
 4. **Once the deployment passes** — open the staging URL and try the change with fictional data. There is no production release in this workflow.
 
+## App version
+
+The menu shows a version such as `1.0.89` and the day of the release. Nobody has to change it for a release:
+
+- `1.0` are the first two numbers of `version` in [package.json](../package.json). Raise them by hand for a big step, for example with `npm version 1.1.0 --no-git-tag-version`.
+- `89` is the number of the Web CI run that built the image. It grows with every run, so some numbers are skipped.
+- The day is the day of the merge in UTC.
+
+[The image build script](../scripts/build-ci-image.sh) passes the number and the day to the build as `APP_BUILD` and `APP_DATE`. The smoke check stops a release that does not contain its version. A local build has neither and shows `1.0-dev`. A change of the API alone does not change the version.
+
 ## Verify image publication
 
 The PR and merged builds both run [the image build script](../scripts/build-ci-image.sh). It creates a Linux amd64 archive with the runnable image and build provenance, then loads and tests it. Only the merged build uploads its tested archive. Skopeo copies every manifest, including provenance, before assigning the tag. CI reads the tag back and compares its digest with the tested archive. A mismatch stops the release.

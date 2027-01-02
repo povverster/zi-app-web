@@ -105,14 +105,14 @@ export function AssetCatalog({
   return (
     <>
       {(!!deleted || write.message) && (
-        <div key={version} ref={focus} tabIndex={-1}>
+        <div key={'result' + version} ref={focus} tabIndex={-1}>
           {write.message || (
             <p role="status">{t('ac.deleted', { total: deleted })}</p>
           )}
         </div>
       )}
       <ApiRead
-        key={version}
+        key={'list' + version}
         path="/api/instruments/usage"
         parse={readAssetUsage}
         errorKey={tradingError}

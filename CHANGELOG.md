@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The checkbox on the splits page now says **Show old versions of corrected splits**, and such a record is marked **Old version**.
+
 - Everyone can change their preferred language in **My account**, and administrators can change it for other people. The app opens in it after sign-in. Deploy the matching API first.
 
 - Every list and table has alternating row colors instead of lines between the rows. In the sales, the USD and UAH lines of one sale share a color. The selected day in Performance has a mark at its start, and an open asset in Holdings stays highlighted.
@@ -81,6 +83,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- The menu shows the app version and the day of its release. The last number grows with every merge. [How it works](docs/ci-cd.md#app-version).
 
 - Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account, and the browser keeps it for the sign-in page. The default is green, light or dark like the device. Deploy the matching API first.
 
