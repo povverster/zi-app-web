@@ -55,6 +55,8 @@ UI tests, the web Dockerfile and Caddy configuration.
   map them explicitly. Use translation keys and locale-aware display formatting.
 - Treat API UUIDs as opaque strings. The backend generates entity UUIDv7 IDs;
   the UI must not infer ownership or trade execution order from them.
+- Data from an outside source needs its own guide with all details, see the rule in the [API guide](../zi-app-api/AGENTS.md). The browser never
+  calls such a service itself.
 - Display authoritative financial results from the API. Avoid JavaScript floating
   point recalculation of tax values; preserve decimal input precision and define
   the serialization contract with the API before submitting financial forms.
@@ -125,8 +127,10 @@ Instrument and manual trade APIs are available as of 2026-09-20. Read the
 admin-only instrument creation, owner-scoped trade list/create/get, paginated
 correction audit, and replacement corrections with a required reason.
 Quantity/price/fee values are exact invariant decimal JSON strings, not numbers.
-Execution timestamps require an explicit offset; retain original inputs and use
-locale formatting only for display. New trades have pending rates and are not
+Execution timestamps require an explicit offset. The form asks for a date, a time and
+a time zone with `src/pages/moment-fields.tsx`, which adds the offset; never ask people to type one.
+An untouched time keeps its original text in a correction. Show times with `recorded` of
+`useBalanceFormat`. New trades have pending rates and are not
 tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
 lists exclude superseded originals; corrections keep the original FIFO ordering
 key. Archived portfolios reject both creation and correction until restored.
@@ -147,7 +151,7 @@ the comment at the top of `src/pages/balance-import.tsx`. Read the
 They see their dividends in USD and UAH at `/portfolios/:id/dividends`, with totals by year and by asset. It opens with the current year. Read the
 [dividend contract](../zi-app-api/docs/portfolios/dividends.md). It is not a tax report.
 
-Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only. Both lists use the `.asset-list` columns.
+Administrators see `AssetCatalog` at `/instruments`, where they can also delete unused assets. Users get the search only. Both lists use the `.asset-list` columns. Show other lists of assets with `AssetRows`.
 Administrators import catalog assets from broker files at `/instruments/import`. Read the
 [asset import contract](../zi-app-api/docs/imports/asset-import.md). `writeApiJson` sends a `FormData`
 body as an upload. `ApiError.subject` names the file or symbol an import error is about. Show it as text only.
@@ -180,7 +184,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 
 - Active users can read shared instrument splits; only administrators create or
   correct them (CSRF required). Changes affect all owners, not just one portfolio.
-  Show the original timestamp, source/actor/time and correction history. Render
+  Ask only for the day and convert it with `src/api/split-day.ts`. Show the New York time, source/actor/time and correction history. Render
   source references safely as text; they are not fetched/verified by the API.
 - `GET /api/portfolios/{portfolioId}/holdings?asOf=...` is owner-only, including
   archived portfolios, and exposes positions/open lots/realized FIFO matches.
@@ -190,7 +194,9 @@ Split and holdings APIs are available as of 2026-10-02. Read the
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
 - The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
+- **Raise the [app version](docs/ci-cd.md#app-version) in every task that changes the app**, once for everything merged together. You decide which number: the first for a very big change, the second for something new, the third for a fix. Say which version it became and why. The API has its own version and the same rule.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
+- Use `src/components/period-menu.tsx` where people choose a period. The user chose its options.
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
 - GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
@@ -219,8 +225,8 @@ their endpoints and tables.
 
 Use [synthetic examples](../zi-app-api/docs/domain/synthetic-examples.md) for report checks. Never transcribe personal records into UI fixtures.
 
-The [portfolio performance screen](docs/performance-ui.md) uses the owner-scoped
-cash and valuation APIs. Retain the synthetic price warning until a live source is approved.
+The [value, chart and shares](docs/performance-ui.md) use `/api/portfolios/{id}/value`. Never fill a missing price in the browser:
+the API returns null, and the chart shows a gap. People must always see a notice when prices are old or missing.
 
 ## Development progress
 
@@ -229,7 +235,7 @@ cash and valuation APIs. Retain the synthetic price warning until a live source 
 Private `GET/POST /api/tax-settings/{year}` and `/{year}/history` save and read immutable revisions. Percentages are decimal strings in
 [0, 100] with up to four places. Each year keeps its own rates. Never use the rates of another year and never fill in a default.
 
-**Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
+The cash statement is in `src/pages/cash.tsx` and `performance-cash.tsx`. Keep exact decimal strings, revision conflicts, both confirmed days and the original time zones of movements.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 administrator correction history are available through portfolio detail and the catalog.
@@ -262,7 +268,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Manual trades, instrument catalog, correction history and rate resolution.
 - [x] Current/historical holdings, FIFO matches, shared split history and administrator corrections.
 - [x] Year-specific tax settings, and a tax report for one or all portfolios and any dates with an Excel file.
-- [x] Portfolio performance and synthetic S&P 500 comparison.
+- [x] Portfolio value, profit, shares and comparison with the S&P 500.
 - [x] Responsive navigation, accessible amount tables, validation focus and account-to-report acceptance.
 - [x] Web Dockerfile and local same-origin HTTPS rehearsal. Public staging and production verification remain open.
 
@@ -283,10 +289,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 5. [x] Holdings and splits: show positions and realized results, add the permitted
    split-management workflow, and verify results against the backend FIFO cases.
 6. [x] Tax settings for each year and the [tax report](docs/tax-report-ui.md), which replaced the saved annual reports.
-7. [x] Portfolio statistics and synthetic S&P 500 comparison.
-   - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
-   - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
-   - [x] Localized cash editor, charts and tables. The real browser example returns 11.1% versus 7.1%. Live market data remains pending source selection and rights.
+7. [x] [Portfolio value, profit, shares and comparison with the S&P 500](docs/performance-ui.md), with closing prices from Freedom24.
 8. [ ] Release preparation.
    - [x] [Accessibility, responsive layouts and full account-to-report browser checks](docs/release-checks.md). Keep the isolated real suite alongside stub coverage. Automated checks still need manual screen reader and device review.
    - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
@@ -297,6 +300,28 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the portfolio page and Overview got the [value, chart and shares](docs/performance-ui.md), Dividends got bars, and people and administrators get notices when prices are old, missing or wrong. They replaced the hidden Performance page. `npm run check` passed with 416 unit/component tests. 119 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API and its migration first. The version became `1.2.0`.
+
+On 2027-01-02 Dividends got the period menu of the trade history instead of a year list. `npm run check` passed with 412 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
+
+On 2027-01-02 the year lists of the tax report and the tax settings began to start with the first year that has records, menu items got one line in every language, the role became a badge, and the numbers on the overview cards were removed. `npm run check` passed with 409 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
+
+On 2027-01-02 **Your result** and the trade history got one period menu (`src/components/period-menu.tsx`) with months, quarters, years and own dates. `npm run check` passed with 406 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
+
+On 2027-01-02 asset names in Holdings got enough room to stay on one line from a window of 1280 pixels. `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change.
+
+On 2027-01-02 the import of deposits and dividends began to show through which day the files are complete, and short gaps became a quiet line on the portfolio page and in the tax report (`src/api/coverage.ts`). `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The API needs `knownThroughUtc` in the cash import preview.
+
+On 2027-01-02 the cash statement got the same date, time and time zone fields as the trade form, from `src/pages/moment-fields.tsx`. `npm run check` passed with 375 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.1.0`, because this round is not merged yet.
+
+On 2027-01-02 the trade form began to ask for a date, a time and a time zone, the app version became `1.1.0`, set by hand, and administrators got both versions on the Connection page. `npm run check` passed with 370 unit/component tests. 107 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The image check passed with the right day and failed with a wrong one. The API needs `GET /api/admin/version`.
+
+On 2027-01-02 recording a split began to ask only for the day, which the app turns into midnight in New York, and split dates became readable. `npm run check` passed with 355 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. One development run failed with `ERR_NETWORK_CHANGED`, because Windows changed a network connection during the test. The repeated run passed. No API change.
+
+On 2027-01-02 the asset import and the lists of assets to delete got columns for symbol and name. `npm run check` passed with 334 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
+
+On 2027-01-02 the menu got the [app version](docs/ci-cd.md#app-version), and the splits page got a clearer checkbox for old versions. `npm run check` passed with 334 unit/component tests. 101 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. The image check passed with the right build number and failed with a wrong one. No API change.
 
 On 2027-01-02 every list and table got [alternating row colors](docs/themes-ui.md). `npm run check` passed with 322 unit/component tests. 99 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
 

@@ -160,7 +160,7 @@ describe('authentication screens', () => {
     '/portfolios/new',
     '/portfolios/' + testAccount.id,
     '/portfolios/' + testAccount.id + '/trades',
-    '/portfolios/' + testAccount.id + '/performance',
+    '/portfolios/' + testAccount.id + '/cash',
     '/portfolios/' + testAccount.id + '/holdings',
     '/portfolios/' + testAccount.id + '/dividends',
     '/portfolios/' + testAccount.id + '/tax-report',
@@ -235,7 +235,7 @@ describe('authentication screens', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(
-      await screen.findByRole('heading', { name: 'Your account is connected' }),
+      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
     ).toBeVisible()
     expect(
       screen.queryByRole('heading', { name: 'Access restricted' }),

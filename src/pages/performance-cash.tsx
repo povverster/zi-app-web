@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError, writeApiJson } from '../api/client'
 import { portfolioError } from '../api/portfolios'
+import { hasMoment } from '../api/zone-time'
 import {
   kinds,
   readCash,
@@ -18,6 +19,7 @@ import {
 import { Button } from '../components/ui/button'
 import { ApiRead } from '../components/api-read'
 import { CashMovements } from '../components/cash-movements'
+import { MomentFields } from './moment-fields'
 import { Field, TradeRead } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
 
@@ -33,29 +35,10 @@ function TimeField({
   optional?: boolean
 }) {
   const { t } = useTranslation()
-  const [date = '', time = ''] = value.split('T')
   return (
     <fieldset className="perf-time">
       <legend>{t('perf.' + label)}</legend>
-      <Field
-        label="perf.date"
-        type="date"
-        required={!optional || !!time}
-        value={date}
-        onChange={(e) =>
-          change(e.target.value || time ? e.target.value + 'T' + time : '')
-        }
-      />
-      <Field
-        label="perf.time"
-        required={!optional || !!date}
-        value={time}
-        placeholder="16:00:00-05:00"
-        maxLength={21}
-        onChange={(e) =>
-          change(e.target.value || date ? date + 'T' + e.target.value : '')
-        }
-      />
+      <MomentFields value={value} onChange={change} optional={optional} />
     </fieldset>
   )
 }
@@ -112,7 +95,7 @@ function CashForm({
       !validAmount(openingUsd, true) ||
       !brokerInstant.test(openingAt) ||
       [flowsConfirmedThrough, dividendsConfirmedThrough].some(
-        (v) => v && !brokerInstant.test(v),
+        (v) => hasMoment(v) && !brokerInstant.test(v),
       ) ||
       movements.some(
         (m) =>
@@ -134,8 +117,12 @@ function CashForm({
           path,
           {
             ...form,
-            flowsConfirmedThrough: flowsConfirmedThrough || null,
-            dividendsConfirmedThrough: dividendsConfirmedThrough || null,
+            flowsConfirmedThrough: hasMoment(flowsConfirmedThrough)
+              ? flowsConfirmedThrough
+              : null,
+            dividendsConfirmedThrough: hasMoment(dividendsConfirmedThrough)
+              ? dividendsConfirmedThrough
+              : null,
           },
           { signal: controller.signal },
         ),
@@ -256,10 +243,9 @@ function CashForm({
                 {money('amount', m.amountUsd, (amountUsd) =>
                   patch(i, { amountUsd }),
                 )}
-                <TimeField
-                  label="effective"
+                <MomentFields
                   value={m.effectiveAt}
-                  change={(effectiveAt) => patch(i, { effectiveAt })}
+                  onChange={(effectiveAt) => patch(i, { effectiveAt })}
                 />
               </div>
               <div className="portfolio-actions">
@@ -321,7 +307,7 @@ function CashForm({
           )}
           <h3>{t('perf.coverage')}</h3>
           <p className="perf-note">{t('perf.coverageHelp')}</p>
-          <div className="perf-inputs">
+          <div className="perf-inputs perf-coverage">
             {(
               ['flowsConfirmedThrough', 'dividendsConfirmedThrough'] as const
             ).map((key) => (

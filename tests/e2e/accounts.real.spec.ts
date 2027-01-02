@@ -92,6 +92,15 @@ test('a user changes their own name, email and password; other devices are signe
   await otherContext.close()
 })
 
+test('an administrator sees the version of the running API', async ({
+  page,
+}) => {
+  await signIn(page)
+  await followNavigation(page, 'Connection')
+  const versions = page.getByRole('region', { name: 'Versions' })
+  await expect(versions.getByText(/^\d+\.\d+\.\d+$/)).toHaveCount(2)
+})
+
 test('the app opens in the saved language after sign-in, whoever changed it', async ({
   page,
   browser,

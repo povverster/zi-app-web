@@ -17,6 +17,7 @@ import {
   type Rates,
   type Settings,
 } from '../api/tax-settings'
+import { readTaxYears, taxYearsPath } from '../api/tax-report'
 import { Field, Pager } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 
@@ -232,10 +233,15 @@ export function TaxSettingsPage() {
     <section className="page portfolio-page trade-workspace ledger-page">
       <h1>{t('rp.settings')}</h1>
       <div className="portfolio-panel ledger-filter">
-        <ReportYear
-          year={year}
-          onChange={(y) => navigate('/tax-settings/' + y)}
-        />
+        <ApiRead path={taxYearsPath} parse={readTaxYears} errorKey={taxError}>
+          {(years) => (
+            <ReportYear
+              year={year}
+              years={years}
+              onChange={(y) => navigate('/tax-settings/' + y)}
+            />
+          )}
+        </ApiRead>
         <p>{t('tx.accountRates')}</p>
       </div>
       {Number.isInteger(year) && year >= 2000 && year <= now ? (

@@ -13,6 +13,9 @@ const settings = {
 }
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/auth/me', (r) => r.fulfill({ json: testAccount }))
+  await page.route('**/api/tax-report/years', (r) =>
+    r.fulfill({ json: [2026, 2025, 2024] }),
+  )
   await page.route('**/api/tax-settings/2025/history?*', (r) =>
     r.fulfill({
       json: { items: [settings], page: 1, pageSize: 20, totalCount: 1 },

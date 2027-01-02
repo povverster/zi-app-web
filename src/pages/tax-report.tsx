@@ -7,14 +7,16 @@ import {
   lastFinishedQuarter,
   quarterPeriod,
   readTaxReport,
+  readTaxYears,
   taxReportError,
   taxReportPath,
+  taxYearsPath,
   yearPeriod,
   type MissingReportRates,
-  type Period,
   type TaxReport,
   type TaxReportResult,
 } from '../api/tax-report'
+import type { Period } from '../api/periods'
 import { useAmounts } from '../components/amounts'
 import { ApiRead } from '../components/api-read'
 import { ExactAmounts } from '../components/exact-amounts'
@@ -34,6 +36,7 @@ import {
 import {
   countText,
   dividendNotes,
+  dividendNotesClass,
   lossNote,
   periodNotes,
   reportTitle,
@@ -49,9 +52,11 @@ const kinds = {
 type Kind = keyof typeof kinds
 
 function PeriodForm({
+  years,
   busy,
   onGenerate,
 }: {
+  years: number[]
   busy: boolean
   onGenerate: (period: Period) => void
 }) {
@@ -107,11 +112,14 @@ function PeriodForm({
             ))}
           </select>
         </label>
-        {kind === 'year' && <ReportYear year={year} onChange={setYear} />}
+        {kind === 'year' && (
+          <ReportYear year={year} years={years} onChange={setYear} />
+        )}
         {kind === 'quarter' && (
           <>
             <ReportYear
               year={quarter.year}
+              years={years}
               onChange={(year) => setQuarter({ ...quarter, year })}
             />
             <label className="field">
@@ -344,7 +352,7 @@ function Report({
       {portfolios.map((item) => {
         const notes = dividendNotes(report, item, texts)
         return notes.length > 0 ? (
-          <p key={item.id} className="perf-warning">
+          <p key={item.id} className={dividendNotesClass(report, item)}>
             {several && item.name + ': '}
             {notes.join(' ')}{' '}
             {!item.isArchived && (
@@ -404,7 +412,19 @@ function Workspace({ portfolio }: { portfolio: Portfolio | null }) {
   const result = shown?.result
   return (
     <>
-      <PeriodForm busy={busy} onGenerate={(period) => void generate(period)} />
+      <ApiRead
+        path={taxYearsPath}
+        parse={readTaxYears}
+        errorKey={taxReportError}
+      >
+        {(years) => (
+          <PeriodForm
+            years={years}
+            busy={busy}
+            onGenerate={(period) => void generate(period)}
+          />
+        )}
+      </ApiRead>
       <Message>{error}</Message>
       {shown && result!.missingRates.length > 0 && (
         <NoNbuRates

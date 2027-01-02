@@ -80,7 +80,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     0,
   )
   const input = {
-    effectiveAt: '2025-01-02T14:00:00+02:00',
+    effectiveAt: '2025-01-02T00:00:00-05:00',
     numerator: '2',
     denominator: '1',
     sourceReference: 'Synthetic issuer notice',
@@ -105,7 +105,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await expect(page.getByLabel('Select ' + symbol)).toBeDisabled()
   await page.getByRole('link', { name: new RegExp(symbol) }).click()
   await page.getByRole('link', { name: 'Record a split' }).click()
-  await page.getByLabel('Original effective timestamp').fill(input.effectiveAt)
+  await page.getByLabel('Split date').fill('2025-01-02')
   await page.getByLabel('New units').fill('2')
   await page.getByLabel('For this many old units').fill('1')
   await page.getByLabel('Source reference').fill(input.sourceReference)
@@ -116,6 +116,7 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
     page.getByRole('heading', { name: 'Split details' }),
   ).toBeVisible()
   await expect(page.getByText('2 : 1', { exact: true })).toBeVisible()
+  await expect(page.getByText('Jan 2, 2025 00:00')).toBeVisible()
   const original = page.url()
   await switchTo(page, email)
   await page.goto(base + '/holdings')
@@ -143,12 +144,12 @@ test('FIFO holdings reconcile with split revisions across accounts, archives and
   await expect(page.getByText('3 : 1', { exact: true })).toBeVisible()
   await expect(page.getByText('Revised issuer notice')).toBeVisible()
   await page.getByRole('link', { name: 'Previous split revision' }).click()
-  await expect(page.getByText('Superseded', { exact: true })).toBeVisible()
+  await expect(page.getByText('Old version', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Correct split' })).toHaveCount(0)
   await page
     .getByRole('link', { name: 'All splits for this instrument' })
     .click()
-  await page.getByLabel('Include superseded split revisions').check()
+  await page.getByLabel('Show old versions of corrected splits').check()
   await expect(page.locator('.trade-list li')).toHaveCount(2)
   await switchTo(page, email)
   await page.goto(base + '/holdings')

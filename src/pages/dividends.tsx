@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   readDividends,
@@ -13,11 +13,17 @@ import {
   readPortfolio,
   type Portfolio,
 } from '../api/portfolios'
+import { today } from '../api/periods'
+import { yearPeriod } from '../api/tax-report'
 import { ApiRead } from '../components/api-read'
+import { PeriodBars } from '../components/period-bars'
+import { PeriodMenu } from '../components/period-menu'
 import { Tabs } from '../components/tabs'
+import { usePeriodName } from '../components/use-period-name'
 import { Pager } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { useBalanceFormat } from './use-balance-format'
+import { usePeriodChoice, type PeriodChoice } from './use-period-choice'
 import './performance.css'
 
 function Amounts({
@@ -128,20 +134,22 @@ function Payments({ payments }: { payments: DividendPayment[] }) {
 
 function Overview({
   data,
-  year,
+  period,
+  onPeriod,
+  chosen,
   portfolio,
   tab,
   onTab,
-}: {
+}: PeriodChoice & {
   data: Dividends
-  year: string
+  chosen: boolean
   portfolio: Portfolio
   tab: string
   onTab: (tab: string) => void
 }) {
   const { t, usd } = useBalanceFormat()
-  const [, setParams] = useSearchParams()
-  if (!data.years.length)
+  const name = usePeriodName()
+  if (!data.periods.length)
     return (
       <p>
         {t('dv.none')}{' '}
@@ -152,10 +160,9 @@ function Overview({
         )}
       </p>
     )
-  // The current year, or the year in an old link, can be without dividends.
-  // The API lists only years that have some, the newest first.
-  if (!data.payments.length)
-    return <Navigate to={'?year=' + data.years[0]!.year} replace />
+  // The current year can be without dividends. The first period is the newest year that has some.
+  if (!chosen && !data.payments.length)
+    return <Navigate to={'?' + new URLSearchParams(data.periods[0])} replace />
   const { total } = data
   const metrics = [
     ['dv.beforeTax', usd(total.beforeTaxUsd) + ' USD'],
@@ -167,7 +174,7 @@ function Overview({
     ['dv.received', usd(total.receivedUsd) + ' USD'],
   ] as const
   const tabs = [
-    ...(year
+    ...(data.years.length < 2
       ? []
       : [
           {
@@ -205,61 +212,78 @@ function Overview({
     {
       id: 'payments',
       label: t('dv.payments', { total: data.payments.length }),
-      content: <Payments key={year} payments={data.payments} />,
+      content: (
+        <Payments
+          key={period && period.from + period.to}
+          payments={data.payments}
+        />
+      ),
     },
   ]
   return (
     <>
-      <div className="field dividend-year">
-        <label htmlFor="dividend-year">{t('dv.year')}</label>
-        <select
-          id="dividend-year"
-          value={year}
-          onChange={({ target }) => setParams({ year: target.value || 'all' })}
-        >
-          <option value="">{t('dv.allYears')}</option>
-          {data.years.map((row) => (
-            <option key={row.year}>{row.year}</option>
-          ))}
-        </select>
+      <div className="dividend-period">
+        <PeriodMenu
+          recent
+          value={period}
+          periods={data.periods}
+          onChange={onPeriod}
+        />
       </div>
       <section className="portfolio-panel">
-        <h2>{year ? t('dv.inYear', { year }) : t('dv.all')}</h2>
-        <dl className="perf-metrics dividend-metrics">
-          {metrics.map(([label, value]) => (
-            <div key={label}>
-              <dt>{t(label)}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="perf-note">
-          {t('dv.note')}{' '}
-          <a href="https://bank.gov.ua/ua/open-data">{t('tr.attribution')}</a>
-        </p>
-        <p className="perf-note">{t('dv.reports')}</p>
+        <h2>
+          {period ? t('dv.inPeriod', { period: name(period) }) : t('dv.all')}
+        </h2>
+        {data.payments.length ? (
+          <>
+            <dl className="perf-metrics dividend-metrics">
+              {metrics.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{t(label)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {data.bars.length > 1 && (
+              <PeriodBars
+                key={data.bars[0]!.from + data.bars.at(-1)!.to}
+                label={t('dv.bars')}
+                amount={t('dv.received')}
+                bars={data.bars}
+              />
+            )}
+            <p className="perf-note">
+              {t('dv.note')}{' '}
+              <a href="https://bank.gov.ua/ua/open-data">
+                {t('tr.attribution')}
+              </a>
+            </p>
+            <p className="perf-note">{t('dv.reports')}</p>
+          </>
+        ) : (
+          <p>{t('dv.noneInPeriod')}</p>
+        )}
         <Known data={data} portfolio={portfolio} />
       </section>
-      <p className="perf-note dividend-scroll">{t('dv.scroll')}</p>
-      <section className="portfolio-panel">
-        <Tabs label={t('dv.title')} tabs={tabs} open={tab} onOpen={onTab} />
-      </section>
+      {data.payments.length > 0 && (
+        <>
+          <p className="perf-note dividend-scroll">{t('dv.scroll')}</p>
+          <section className="portfolio-panel">
+            <Tabs label={t('dv.title')} tabs={tabs} open={tab} onOpen={onTab} />
+          </section>
+        </>
+      )}
     </>
   )
 }
 
 function Workspace({ portfolio }: { portfolio: Portfolio }) {
-  const [params] = useSearchParams()
+  const { query, ...choice } = usePeriodChoice(
+    yearPeriod(Number(today().slice(0, 4))),
+  )
   const [refresh, setRefresh] = useState(0)
-  // Another year opens on the same tab.
+  // Another period opens on the same tab.
   const [tab, setTab] = useState('')
-  const asked = params.get('year') ?? ''
-  const year =
-    asked === 'all'
-      ? ''
-      : /^[1-9]\d{3}$/.test(asked)
-        ? asked
-        : String(new Date().getUTCFullYear())
   return (
     <>
       <MissingRates
@@ -268,21 +292,15 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
         portfolioId={portfolio.id}
         onChange={() => setRefresh((count) => count + 1)}
       />
-      {/* Without the year in the key, the select keeps the focus while the year loads. */}
       <ApiRead
-        key={refresh}
-        path={
-          '/api/portfolios/' +
-          portfolio.id +
-          '/dividends' +
-          (year && '?year=' + year)
-        }
+        path={'/api/portfolios/' + portfolio.id + '/dividends' + query}
         parse={readDividends}
+        refresh={refresh}
       >
         {(data) => (
           <Overview
+            {...choice}
             data={data}
-            year={year}
             portfolio={portfolio}
             tab={tab}
             onTab={setTab}

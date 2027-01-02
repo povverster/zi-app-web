@@ -3,18 +3,21 @@ import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/button'
 import {
-  brokerInstant,
   inputDecimal,
   displayDecimal,
   validAmount,
+  brokerInstant,
   readTrade,
   type Instrument,
   type Trade,
   type TradeInput,
 } from '../../api/trading'
+import { MomentFields } from '../moment-fields'
 import { InstrumentPicker } from './instruments'
 import { Field, Message } from './controls'
 import { useTradePost } from './use-trade-post'
+
+const momentFields = ['day', 'time', 'zone']
 
 export function TradeEditor({
   base,
@@ -34,6 +37,9 @@ export function TradeEditor({
   const side = useRef<HTMLSelectElement>(null)
   const picker = useRef<HTMLFieldSetElement>(null)
   const [invalid, setInvalid] = useState('')
+  const [executedAt, setExecutedAt] = useState(
+    original?.executedAtOriginal ?? original?.executedAtUtc ?? '',
+  )
   function validation(name: string) {
     return {
       'aria-invalid': invalid === name || undefined,
@@ -55,7 +61,12 @@ export function TradeEditor({
       <form
         className="trade-form"
         onInput={(e) => {
-          if (invalid && (e.target as HTMLInputElement).name === invalid) {
+          const { name } = e.target as HTMLInputElement
+          if (
+            invalid &&
+            (name === invalid ||
+              (invalid === 'time' && momentFields.includes(name)))
+          ) {
             setInvalid('')
             write.setError('')
           }
@@ -75,18 +86,19 @@ export function TradeEditor({
             picker.current?.querySelector<HTMLInputElement>('input')?.focus()
             return
           }
+          if (
+            !brokerInstant.test(executedAt) ||
+            Date.parse(executedAt) > Date.now()
+          )
+            return reject('time', 'tr.timeError')
           const input: TradeInput = {
             instrumentId: selected.id,
             side: value('side') === 'Sell' ? 'Sell' : 'Buy',
-            executedAt: value('executedAt'),
+            executedAt,
             quantity: inputDecimal(value('quantity'), i18n.resolvedLanguage),
             unitPriceUsd: inputDecimal(value('price'), i18n.resolvedLanguage),
             feeUsd: inputDecimal(value('fee'), i18n.resolvedLanguage),
             brokerTransactionId: value('broker').trim() || null,
-          }
-          if (!brokerInstant.test(input.executedAt)) {
-            reject('executedAt', 'tr.timestampError')
-            return
           }
           if (!validAmount(input.quantity))
             return reject('quantity', 'tr.amountError')
@@ -122,24 +134,19 @@ export function TradeEditor({
               <option value="Sell">{t('tr.Sell')}</option>
             </select>
           </label>
-          <Field
-            label="tr.brokerTime"
-            name="executedAt"
-            placeholder="2025-12-31T23:45:00-05:00"
-            defaultValue={original?.executedAtOriginal ?? ''}
-            required
-            maxLength={32}
-            {...validation('executedAt')}
-            aria-describedby={
-              invalid === 'executedAt'
-                ? 'trade-error broker-help'
-                : 'broker-help'
-            }
-          />
-          <p id="broker-help">
+          <div className="moment-fields">
+            <MomentFields
+              value={executedAt}
+              onChange={setExecutedAt}
+              dayProps={{
+                min: '1996-09-02',
+                'aria-describedby': 'broker-help',
+              }}
+              timeProps={validation('time')}
+            />
+          </div>
+          <p id="broker-help" className="form-help">
             {t('tr.brokerHelp')}
-            {original?.executedAtOriginal === null &&
-              ' ' + t('tr.legacyTime') + ' ' + original.executedAtUtc}
           </p>
           <Field
             label="tr.quantity"

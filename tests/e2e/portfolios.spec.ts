@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
         depositsKnownFrom: null,
         depositsKnownThrough: null,
         records: [],
+        periods: [],
         summary: null,
       },
     }),

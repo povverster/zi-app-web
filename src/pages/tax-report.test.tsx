@@ -26,6 +26,8 @@ const portfolio = {
 }
 const one = '/portfolios/' + portfolio.id + '/tax-report'
 type Answer = unknown | (() => Response)
+const now = new Date().getUTCFullYear()
+const years = Array.from({ length: now - 2018 }, (_, i) => now - i)
 
 /** Answers the report requests in order. The last answer is repeated. */
 function start(
@@ -54,6 +56,7 @@ function start(
           nextAfter: null,
           missingDates,
         })
+      if (url === '/api/tax-report/years') return Response.json(years)
       if (url.startsWith('/api/tax-report?')) {
         requests.push(url.slice('/api/tax-report?'.length))
         const answer = answers[Math.min(count++, answers.length - 1)]
@@ -99,6 +102,36 @@ beforeEach(() => {
   return () => vi.useRealTimers()
 })
 
+const options = (name: string) =>
+  [...screen.getByLabelText<HTMLSelectElement>(name).options].map(
+    ({ value }) => value,
+  )
+it('offers only the years with records', async () => {
+  start([])
+  await screen.findByLabelText('Report year')
+  expect(options('Report year')).toEqual(years.map(String))
+  await userEvent.selectOptions(screen.getByLabelText('Period'), 'Quarter')
+  expect(options('Report year')).toEqual(years.map(String))
+})
+it('adds the year of the address to the years of the tax settings', async () => {
+  start([], { page: '/tax-settings/2015' })
+  expect(await screen.findByLabelText('Report year')).toHaveValue('2015')
+  expect(options('Report year')).toEqual([...years.map(String), '2015'])
+})
+it('can load the years again', async () => {
+  start([])
+  const answer = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation(async (url, init) =>
+    url === '/api/tax-report/years'
+      ? new Response(null, { status: 500 })
+      : answer(url, init),
+  )
+  expect(await screen.findByRole('alert')).toBeVisible()
+  expect(screen.queryByLabelText('Report year')).toBeNull()
+  vi.mocked(fetch).mockImplementation(answer)
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByLabelText('Report year')).toBeVisible()
+})
 it('generates the last finished year for all portfolios with one click', async () => {
   const requests = start([complete(report)])
   expect(
@@ -181,6 +214,29 @@ it('generates the last finished year for all portfolios with one click', async (
       'Import deposits and dividends from Freedom24',
   ])
   expect(screen.queryByText(/reduces the profit from sales/)).toBeNull()
+})
+
+it.each([
+  // An export on December 31 does not cover that day yet.
+  ['2025-12-30', 'perf-note'],
+  ['2025-11-30', 'perf-note'],
+  ['2025-11-29', 'perf-warning'],
+])('shows dividends known through %s as a %s', async (through, name) => {
+  start([
+    complete({
+      ...report,
+      portfolios: report.portfolios.map((item, index) => ({
+        ...item,
+        dividendsFrom: null,
+        dividendsThrough: index ? through : '2025-12-31',
+      })),
+    }),
+  ])
+  await generate()
+  expect(await screen.findByText(/Dividends are known through/)).toHaveClass(
+    name,
+    { exact: true },
+  )
 })
 
 it('covers one portfolio, and an exact view shows every decimal', async () => {

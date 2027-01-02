@@ -214,7 +214,8 @@ describe('asset import', () => {
       await screen.findByRole('region', { name: 'Danger zone' }),
     )
     expect(zone.getByText(/Deleted data cannot be restored/)).toBeVisible()
-    expect(zone.getByText('EXTRA · Extra Fund')).toBeVisible()
+    expect(zone.getByText('EXTRA')).toBeVisible()
+    expect(zone.getByText('Extra Fund')).toBeVisible()
     expect(
       zone.getByText('Recorded splits that will be deleted: 2'),
     ).toBeVisible()

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
+import { calendarPeriods, checkPeriodMenu } from './period-menu'
 
 const portfolio = {
   id: '00000000-0000-4000-8000-000000000011',
@@ -24,7 +25,10 @@ const filled = {
   depositsKnownFrom: '2023-02-01',
   depositsKnownThrough: '2024-11-20',
   records,
+  periods: calendarPeriods([2024, 2023]),
   summary: {
+    from: '2023-01-01',
+    to: '2024-12-01',
     startUsd: '123456.78',
     depositsUsd: '21850',
     contributedUsd: '145306.78',
@@ -42,6 +46,7 @@ const empty = {
   depositsKnownFrom: null,
   depositsKnownThrough: null,
   records: [],
+  periods: [],
   summary: null,
 }
 test('the comparison fits every language and screen and stays accessible', async ({
@@ -56,7 +61,7 @@ test('the comparison fits every language and screen and stays accessible', async
     r.fulfill({ json: { token: 'test-csrf' } }),
   )
   await page.route('**/api' + base, (r) => r.fulfill({ json: portfolio }))
-  await page.route('**/api' + base + '/balances', (r) => {
+  await page.route('**/api' + base + '/balances{,?*}', (r) => {
     if (r.request().method() === 'POST') data = filled
     return r.fulfill({ json: data })
   })
@@ -99,8 +104,10 @@ test('the comparison fits every language and screen and stays accessible', async
     ).toBeVisible()
     await page.getByLabel(t['bl.level']).fill('615')
     await verify(language + '-portfolio')
+    await checkPeriodMenu(page, language, verify)
 
     await page.getByRole('link', { name: t['bl.all'] }).click()
+    await expect(page).toHaveURL(/\/balances\?from=2024-10-01&to=2024-12-31$/)
     await expect(
       page.getByRole('heading', { name: t['bl.title'], exact: true }),
     ).toBeVisible()

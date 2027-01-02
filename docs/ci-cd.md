@@ -38,6 +38,24 @@ To verify HTTPS, a real login, backup restore and API replacement in the package
 3. **After staging is enabled** — [Request staging](../.github/workflows/request-staging.yml) asks `zi-app-deploy` to deploy and prints the exact run link for [Deploy staging](https://github.com/povverster/zi-app-deploy/actions/workflows/staging.yml) in its log. It checks that run every 10 seconds. A `404` in the log means GitHub did not show the run yet, and the job keeps trying. The deployment workflow independently checks the latest reviewed, passing builds of the API, web and deployment repositories. It can refuse the deployment if another build is unfinished. Open the newest run before retrying.
 4. **Once the deployment passes** — open the staging URL and try the change with fictional data. There is no production release in this workflow.
 
+## App version
+
+The menu shows a version such as `1.2.3` and the day of the release. The version is the `version` field of [package.json](../package.json), and nowhere else. The day is the day of the merge in UTC.
+
+Raise the version once for everything that is merged together, by its biggest change:
+
+| Change                                                                 | Number     | Example         | Command                                  |
+| ---------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------------- |
+| Very big: the app works in a new way, or people have to learn it again | The first  | `1.2.3 → 2.0.0` | `npm version major --no-git-tag-version` |
+| New: a page, a feature, or a clearly better way to do something        | The second | `1.2.3 → 1.3.0` | `npm version minor --no-git-tag-version` |
+| Small: a fix, a text, a style, or a change nobody sees in the app      | The third  | `1.2.3 → 1.2.4` | `npm version patch --no-git-tag-version` |
+
+The command also updates `package-lock.json`. Before raising it, compare with `git show origin/main:package.json`: a branch that already has a higher version needs another raise only when a bigger change joins it. Changes of documents or tests alone and the PRs of Dependabot keep the version. The API has [its own version](../../zi-app-api/docs/ci-cd.md#version), so the two numbers can differ. When people notice a change that is only in the API, raise the version here too.
+
+Administrators see both versions on the **Connection** page (`src/pages/app-versions.tsx`). After a deployment, check there that both parts arrived.
+
+[The image build script](../scripts/build-ci-image.sh) passes the day to the build as `APP_DATE`. The smoke check stops a release that does not contain its version and day. A local build shows the version without a day.
+
 ## Verify image publication
 
 The PR and merged builds both run [the image build script](../scripts/build-ci-image.sh). It creates a Linux amd64 archive with the runnable image and build provenance, then loads and tests it. Only the merged build uploads its tested archive. Skopeo copies every manifest, including provenance, before assigning the tag. CI reads the tag back and compares its digest with the tested archive. A mismatch stops the release.

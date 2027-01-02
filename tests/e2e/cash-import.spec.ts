@@ -32,6 +32,7 @@ const balance = {
 const ready = {
   version: 'ABC',
   lastOperationAtUtc: '2025-12-24T14:30:00Z',
+  knownThroughUtc: '2025-12-31T23:59:59Z' as string | null,
   missingAssets: [],
   unsupportedTickers: [],
   unsupportedOperations: [],
@@ -182,8 +183,7 @@ test('the cash import fits every language and screen and stays accessible', asyn
     )
     await verify(language + '-saved')
 
-    await page.goto(base + '/performance')
-    await page.getByRole('button', { name: t['perf.statement'] }).click()
+    await page.goto(base + '/cash')
     await page.getByText(t['perf.imported'].replace('{{total}}', '4')).click()
     await expect(
       page.getByRole('button', { name: t['perf.removeImported'] }),

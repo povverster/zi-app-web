@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
@@ -59,7 +59,14 @@ const history = {
   page: 1,
   pageSize: 20,
   totalCount: 45,
-  years: [2025, 2024],
+  periods: [
+    { from: '2025-01-01', to: '2025-12-31' },
+    { from: '2025-04-01', to: '2025-06-30' },
+    { from: '2025-06-01', to: '2025-06-30' },
+    { from: '2024-01-01', to: '2024-12-31' },
+    { from: '2024-10-01', to: '2024-12-31' },
+    { from: '2024-12-01', to: '2024-12-31' },
+  ],
   assets: [
     { id: id(31), symbol: 'FUND' },
     { id: id(32), symbol: 'STCK' },
@@ -107,10 +114,16 @@ const rows = () =>
 const sent = (queries: string[], query: string) =>
   waitFor(() => expect(queries.at(-1)).toBe(query))
 const plain = '&includeSuperseded=false'
+async function period(now: string, ...names: string[]) {
+  await userEvent.click(screen.getByRole('button', { name: 'Period ' + now }))
+  for (const name of names)
+    await userEvent.click(screen.getByRole('button', { name }))
+}
 const scroll = vi.fn()
 Element.prototype.scrollIntoView = scroll
 
 afterEach(() => {
+  vi.useRealTimers()
   scroll.mockReset()
   vi.unstubAllGlobals()
 })
@@ -162,7 +175,7 @@ describe('trade history', () => {
   })
 
   it('filters, changes the page size and starts at the first page again', async () => {
-    const queries = start((query) => (query.get('year') ? none : history))
+    const queries = start((query) => (query.get('from') ? none : history))
     await userEvent.click(
       await screen.findByRole('button', { name: 'Next page' }),
     )
@@ -182,11 +195,16 @@ describe('trade history', () => {
     await sent(queries, view + '&instrumentId=' + id(31) + plain)
     await userEvent.selectOptions(screen.getByLabelText('Type'), 'Sell')
     await sent(queries, view + '&instrumentId=' + id(31) + '&side=Sell' + plain)
-    await userEvent.selectOptions(screen.getByLabelText('Year'), '2024')
+    const year = '&from=2024-01-01&to=2024-12-31'
+    await period('All time', 'Year', '2024')
+    await sent(
+      queries,
+      view + '&instrumentId=' + id(31) + '&side=Sell' + year + plain,
+    )
     expect(
       await screen.findByText('No trades match these filters.'),
     ).toBeVisible()
-    expect(screen.getByLabelText('Year')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Period 2024' })).toHaveFocus()
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
     await sent(queries, view + plain)
     expect(await screen.findByText('Trades: 45')).toBeVisible()
@@ -195,6 +213,102 @@ describe('trade history', () => {
       screen.getByLabelText('Include replaced and deleted trades'),
     )
     await sent(queries, view + '&includeSuperseded=true')
+  })
+
+  it('offers the last days, calendar periods and own dates', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-07-03T12:00') })
+    const queries = start()
+    const chosen = async (name: string, from: string, to: string) => {
+      await waitFor(() =>
+        expect(queries.at(-1)).toContain('&from=' + from + '&to=' + to),
+      )
+      expect(
+        screen.getByRole('button', { name: 'Period ' + name }),
+      ).toHaveFocus()
+      expect(screen.queryByRole('group', { name: 'Period' })).toBeNull()
+    }
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Period All time' }),
+    )
+    const options = () =>
+      within(screen.getByRole('group', { name: 'Period' }))
+        .getAllByRole('button')
+        .map((item) => item.textContent)
+    expect(options()).toEqual([
+      'All time',
+      'Last 7 days',
+      'Today',
+      'Yesterday',
+      'Previous month',
+      'Current month',
+      'Month',
+      'Quarter',
+      'Year',
+      'Own dates',
+    ])
+    await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }))
+    await chosen('Last 7 days', '2025-06-27', '2025-07-03')
+    await period('Last 7 days', 'Yesterday')
+    await chosen('Yesterday', '2025-07-02', '2025-07-02')
+    await period('Yesterday', 'Previous month')
+    await chosen('June 2025', '2025-06-01', '2025-06-30')
+    await period('June 2025', 'Quarter', 'Q4 2024')
+    await chosen('Q4 2024', '2024-10-01', '2024-12-31')
+
+    // Going back keeps the place in the list.
+    await period('Q4 2024', 'Month')
+    expect(options()).toEqual(['Month', 'June 2025', 'December 2024'])
+    await userEvent.click(screen.getByRole('button', { name: 'Back: Month' }))
+    expect(screen.getByRole('button', { name: 'Month' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Quarter' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Own dates' }))
+    const first = screen.getByLabelText('First day')
+    expect(first).toHaveValue('2024-10-01')
+    await userEvent.clear(first)
+    await userEvent.type(first, '2025-01-05')
+    await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/^Enter both days\./)
+    const last = screen.getByLabelText('Last day')
+    await userEvent.clear(last)
+    await userEvent.type(last, '2025-02-03')
+    await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    await waitFor(() =>
+      expect(queries.at(-1)).toContain('&from=2025-01-05&to=2025-02-03'),
+    )
+    expect(
+      screen.getByRole('button', { name: /^Period Jan 5\W+Feb 3, 2025$/ }),
+    ).toHaveFocus()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Period Jan 5/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'All time' }))
+    await sent(queries, 'page=1&pageSize=20&sort=Date&descending=true' + plain)
+  })
+
+  it('closes the periods without a choice', async () => {
+    const queries = start()
+    const toggle = await screen.findByRole('button', {
+      name: 'Period All time',
+    })
+    const closed = () =>
+      expect(screen.queryByRole('group', { name: 'Period' })).toBeNull()
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.keyboard('{Escape}')
+    closed()
+    expect(toggle).toHaveFocus()
+    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('heading', { level: 1 }))
+    closed()
+    await userEvent.click(toggle)
+    await userEvent.tab({ shift: true })
+    await userEvent.tab({ shift: true })
+    expect(screen.getByLabelText('Type')).toHaveFocus()
+    closed()
+    expect(queries).toHaveLength(1)
   })
 
   it('keeps the filters after a trade was opened', async () => {
@@ -210,7 +324,7 @@ describe('trade history', () => {
   })
 
   it('says when there are no trades at all', async () => {
-    start(() => ({ ...none, years: [], assets: [] }))
+    start(() => ({ ...none, periods: [], assets: [] }))
     expect(await screen.findByText('There are no trades yet.')).toBeVisible()
     expect(screen.queryByRole('table')).toBeNull()
   })
@@ -228,7 +342,8 @@ describe('trade history', () => {
     for (const change of [
       { items: null },
       { totalCount: -1 },
-      { years: ['2025'] },
+      { periods: null },
+      { periods: [{ from: '2025' }] },
       { assets: [{ id: 'x', symbol: 'FUND' }] },
       { items: [{ ...buy, symbol: null }] },
       { items: [{ ...buy, amountUsd: 1 }] },

@@ -16,12 +16,13 @@ A missing or unverified exchange rate leaves the instrument quantity visible and
 
 ## Recording a shared split
 
-Choose the instrument, then select **Record a split**. For a two-for-one split enter **2 new units for 1 old unit**. For a one-for-three reverse split enter **1 for 3**. Enter the source notice's effective timestamp with its offset and a source reference. Administrators review the instrument, ratio and effective time before confirming. The change applies to every affected portfolio, including archived portfolios and those owned by other users.
+Choose the instrument, then select **Record a split**. For a two-for-one split enter **2 new units for 1 old unit**. For a one-for-three reverse split enter **1 for 3**. Choose the first day the asset trades at the new price and enter a source reference. The app adds the time: midnight in New York, because US splits take effect before the market opens, with the offset of summer or winter time. Administrators review the instrument, ratio and time before confirming. The change applies to every affected portfolio, including archived portfolios and those owned by other users.
 
-To correct a current split, open it, choose **Correct split**, enter a reason, and review the replacement. **Include superseded split revisions** shows both records. The replacement links back to its predecessor. Legacy records show which provenance fields were unrecorded. Source references display as text. The API checks for duplicate effective times and rejects changes that would invalidate later sales.
+To correct a current split, open it, choose **Correct split**, enter a reason, and review the replacement. A correction also starts at midnight in New York. **Show old versions of corrected splits** shows both records. The replacement links back to its predecessor. Legacy records show which provenance fields were unrecorded. Source references display as text. The API checks for duplicate effective times and rejects changes that would invalidate later sales.
 
 ## Implementation and checks
 
+- `src/api/split-day.ts` turns a day into a New York timestamp and back, with the time zones of `src/api/zone-time.ts`. A record from after the market closed shows the next day.
 - `src/components/amounts.ts` rounds the API's decimal strings for display without converting them to JavaScript numbers.
 - `src/pages/holdings.tsx` reads `/api/portfolios/{id}/holdings`. `src/pages/holdings-tables.tsx` has the tables of lots and sales. `src/pages/splits.tsx` reads the shared catalog and uses the existing CSRF-protected split endpoints. `src/api/holdings.ts` validates the response, including precision and null financials. The [API contract](../../zi-app-api/docs/holdings/splits-and-holdings.md) documents the calculations and visibility rules.
 - The page needs an API that sends `trades` and `splits` with each position. The response also contains trade, rate and split IDs and the calculation version, which the page does not display.

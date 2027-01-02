@@ -88,27 +88,32 @@ type CashRow = {
   currency?: string
 }
 // The cash flow file uses the same days and times as the trades above.
-export const cashRows = (...rows: CashRow[]) =>
-  workbook([
-    cash,
-    ...rows.map(
-      ({
-        number,
-        direction,
-        amount,
-        day = 0,
-        comment = '',
-        currency = 'USD',
-      }) => [
-        String(number),
-        String(45839 + day + 12 / 24),
-        direction,
-        comment,
-        String(amount),
-        currency,
-      ],
-    ),
-  ])
+export const cashRows = (...rows: CashRow[]) => exportedAt(null, ...rows)
+/** The broker writes into the file when it was created, such as 2026-01-01T10:00:00Z. */
+export const exportedAt = (created: string | null, ...rows: CashRow[]) =>
+  workbook(
+    [
+      cash,
+      ...rows.map(
+        ({
+          number,
+          direction,
+          amount,
+          day = 0,
+          comment = '',
+          currency = 'USD',
+        }) => [
+          String(number),
+          String(45839 + day + 12 / 24),
+          direction,
+          comment,
+          String(amount),
+          currency,
+        ],
+      ),
+    ],
+    created,
+  )
 export const cashWorkbook = (...comments: string[]) =>
   workbook([
     cash,
@@ -122,7 +127,7 @@ export const cashWorkbook = (...comments: string[]) =>
     ]),
   ])
 
-export function workbook(rows: string[][]) {
+export function workbook(rows: string[][], created: string | null = null) {
   const escape = (text: string) =>
     text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const cells = rows.map(
@@ -136,13 +141,43 @@ export function workbook(rows: string[][]) {
         .join('') +
       '</row>',
   )
-  return zip(
-    'xl/worksheets/sheet1.xml',
-    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${cells.join('')}</sheetData></worksheet>`,
-  )
+  return zip([
+    [
+      'xl/worksheets/sheet1.xml',
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${cells.join('')}</sheetData></worksheet>`,
+    ],
+    ...(created
+      ? [
+          [
+            'docProps/core.xml',
+            `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dcterms="http://purl.org/dc/terms/"><dcterms:created>${created}</dcterms:created></cp:coreProperties>`,
+          ] as const,
+        ]
+      : []),
+  ])
 }
-// One uncompressed entry is enough for the API's reader and needs no ZIP package.
-function zip(name: string, content: string) {
+// Uncompressed entries are enough for the API's reader and need no ZIP package.
+function zip(entries: (readonly [name: string, content: string])[]) {
+  const files: Buffer[] = []
+  const directory: Buffer[] = []
+  const size = (parts: Buffer[]) =>
+    parts.reduce((total, part) => total + part.length, 0)
+  for (const [name, content] of entries) {
+    const offset = Buffer.alloc(14)
+    offset.writeUInt32LE(size(files), 10)
+    const { local, entry } = stored(name, content, offset)
+    files.push(local)
+    directory.push(entry)
+  }
+  const end = Buffer.alloc(22)
+  end.write('PK\u0005\u0006', 0, 'latin1')
+  end.writeUInt16LE(entries.length, 8)
+  end.writeUInt16LE(entries.length, 10)
+  end.writeUInt32LE(size(directory), 12)
+  end.writeUInt32LE(size(files), 16)
+  return Buffer.concat([...files, ...directory, end])
+}
+function stored(name: string, content: string, offset: Buffer) {
   const file = Buffer.from(name)
   const data = Buffer.from(content)
   const shared = Buffer.alloc(26)
@@ -157,17 +192,11 @@ function zip(name: string, content: string) {
     file,
     data,
   ])
-  const directory = Buffer.concat([
+  const entry = Buffer.concat([
     Buffer.from('PK\u0001\u0002\u0014\u0000'),
     shared,
-    Buffer.alloc(14),
+    offset,
     file,
   ])
-  const end = Buffer.alloc(22)
-  end.write('PK\u0005\u0006', 0, 'latin1')
-  end.writeUInt16LE(1, 8)
-  end.writeUInt16LE(1, 10)
-  end.writeUInt32LE(directory.length, 12)
-  end.writeUInt32LE(local.length, 16)
-  return Buffer.concat([local, directory, end])
+  return { local, entry }
 }

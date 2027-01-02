@@ -54,11 +54,24 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
     await page.goto('/')
     await page.locator('#language').selectOption(code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      t['home.title'],
+      t['nav.overview'],
     )
     for (const width of [761, 980, 320]) {
       await page.setViewportSize({ width, height: 640 })
       await checkLayout(page)
+      if (width > 760) {
+        // Every menu item takes one line, also in the wider Arial of other computers.
+        const style = await page.addStyleTag({
+          content: ':root { --font-sans: Arial, sans-serif }',
+        })
+        const heights = await page
+          .locator('.nav-item')
+          .evaluateAll((items) =>
+            items.map((item) => item.getBoundingClientRect().height),
+          )
+        expect(Math.max(...heights)).toBeLessThan(50)
+        await style.evaluate((item) => (item as HTMLElement).remove())
+      }
       if (code === 'uk' && width === 761)
         await page.screenshot({ path: info.outputPath('tablet.png') })
     }
@@ -111,6 +124,9 @@ test('long decimal results scroll within the named table region and keep keyboar
   const loss = '-9007199254740993.000000000001'
   const uah = '-1234567890123456.000000000001'
   const year = report.years[0]!
+  await page.route('**/api/tax-report/years', (r) =>
+    r.fulfill({ json: [2026, 2025] }),
+  )
   await page.route('**/api/tax-report?*', (r) =>
     r.fulfill({
       json: complete({

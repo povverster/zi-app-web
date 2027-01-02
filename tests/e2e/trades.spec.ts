@@ -163,7 +163,9 @@ test('rate resolution is explicit, uses CSRF and shows exact-date provenance aft
     name: 'Resolve rate for broker date',
   })
   await expect(resolve).toBeVisible()
-  await expect(page.getByText(original, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Dec 31, 2025 23:50 (New York)', { exact: true }),
+  ).toBeVisible()
   expect(writes).toBe(0)
   await resolve.click()
   await expect(page.getByRole('alert')).toContainText('exact date')
@@ -177,7 +179,7 @@ test('rate resolution is explicit, uses CSRF and shows exact-date provenance aft
   await expect(resolve).toHaveCount(0)
   expect(writes).toBe(2)
 })
-test('historical records show stored UTC and unverified rate; a correction requires the broker record', async ({
+test('historical records show stored UTC and unverified rate; a correction starts with the stored time', async ({
   page,
 }) => {
   await page.route('**/api' + base + '/' + id, (r) =>
@@ -204,18 +206,44 @@ test('historical records show stored UTC and unverified rate; a correction requi
     }),
   )
   await page.goto(base + '/' + id)
-  await expect(page.getByText('Stored execution time (UTC)')).toBeVisible()
+  await expect(page.getByText('Stored date and time')).toBeVisible()
+  await expect(page.getByText('Jan 1, 2026 04:50 (UTC)')).toBeVisible()
   await expect(page.getByText('Linked rate · unverified')).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Resolve rate for broker date' }),
   ).toHaveCount(0)
   await page.getByRole('link', { name: 'Correct trade' }).click()
-  await expect(
-    page.getByLabel('Broker timestamp', { exact: true }),
-  ).toHaveValue('')
-  await expect(page.getByText(/Stored UTC time for reference/)).toContainText(
-    trade.executedAtUtc,
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(
+    '2026-01-01',
   )
+  await expect(page.getByLabel('Time', { exact: true })).toHaveValue('04:50')
+  await expect(page.getByLabel('Time zone')).toHaveValue('UTC')
+})
+test('a correction keeps the recorded time unless it is changed', async ({
+  page,
+}) => {
+  const sent: string[] = []
+  await page.route('**/api' + base + '/' + id, (r) =>
+    r.fulfill({ json: trade }),
+  )
+  await page.route('**/api/instruments/' + instrument, (r) =>
+    r.fulfill({ json: security }),
+  )
+  await page.route('**/api' + base + '/' + id + '/corrections', (r) => {
+    sent.push(r.request().postDataJSON().replacement.executedAt)
+    return r.fulfill({ status: 409, json: {} })
+  })
+  await page.goto(base + '/' + id + '/correct')
+  await page.getByLabel('Unit price (USD)').fill('26')
+  await page.getByLabel('Reason for correction').fill('Invented reason')
+  const save = page.getByRole('button', { name: 'Save correction' })
+  await save.click()
+  await expect.poll(() => sent).toEqual([original])
+  await expect(save).toBeEnabled()
+  await page.getByLabel('Time', { exact: true }).fill('10:15')
+  await page.getByLabel('Time zone').selectOption('Kyiv')
+  await save.click()
+  await expect.poll(() => sent).toEqual([original, '2025-12-31T10:15:00+02:00'])
 })
 test('catalog search and pagination preserve exact form input through validation and submission', async ({
   page,
@@ -233,20 +261,19 @@ test('catalog search and pagination preserve exact form input through validation
   await page.getByRole('button', { name: 'Next page' }).click()
   await page.getByRole('button', { name: /SAMPLE/ }).click()
   expect(search).toBe('S&P')
-  await page
-    .getByLabel('Broker timestamp', { exact: true })
-    .fill('2025-12-31T12:34:56')
+  const time = page.getByLabel('Time', { exact: true })
+  await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Kyiv')
+  await page.getByLabel('Date', { exact: true }).fill('2999-12-31')
+  await time.fill('23:50')
   await page.getByLabel('Quantity', { exact: true }).fill('1e3')
   await page.getByLabel('Unit price (USD)').fill('25.250000000001')
   await page.getByRole('button', { name: 'Save trade' }).click()
-  await expect(page.getByRole('alert')).toContainText('explicit offset')
-  await expect(
-    page.getByLabel('Broker timestamp', { exact: true }),
-  ).toBeFocused()
-  await expect(
-    page.getByLabel('Broker timestamp', { exact: true }),
-  ).toHaveAccessibleDescription(/explicit offset/)
-  await page.getByLabel('Broker timestamp', { exact: true }).fill(original)
+  await expect(page.getByRole('alert')).toContainText('not in the future')
+  await expect(time).toBeFocused()
+  await expect(time).toHaveAccessibleDescription(/not in the future/)
+  await page.getByLabel('Date', { exact: true }).fill('2025-12-31')
+  await expect(page.getByRole('alert')).toBeHidden()
+  await page.getByLabel('Time zone').selectOption('New York')
   await page.getByRole('button', { name: 'Save trade' }).click()
   await expect(page.getByRole('alert')).toContainText('12 decimal places')
   await expect(page.getByLabel('Quantity', { exact: true })).toBeFocused()
@@ -257,7 +284,7 @@ test('catalog search and pagination preserve exact form input through validation
     expect(r.request().postDataJSON()).toEqual({
       instrumentId: instrument,
       side: 'Buy',
-      executedAt: original,
+      executedAt: '2025-12-31T23:50:00-05:00',
       quantity: '9007199254740993.000000000001',
       unitPriceUsd: '25.250000000001',
       feeUsd: '0',

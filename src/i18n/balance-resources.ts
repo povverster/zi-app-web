@@ -43,6 +43,8 @@ const en = {
   'bl.more':
     'Add one more record later, for example in a month, to see the comparison.',
   'bl.none': 'There are no records yet.',
+  'bl.noResult':
+    'There is no result for these dates. It needs two balance records: one near the first day and one near the last day.',
   'bl.all': 'All records and details',
   'bl.add': 'Record your balance',
   'bl.help':
@@ -51,8 +53,6 @@ const en = {
     'This day already has a record. To change it, open “All records and details” and select its date.',
   'bl.indexChange': 'The index itself changed by {{percent}}.',
   'bl.recordsHelp': 'Select a date to change or delete its record.',
-  'bl.fromPerformance':
-    'There are no real market prices yet. To see your result now, use the portfolio page:',
 }
 type Texts = Record<keyof typeof en, string>
 const uk: Texts = {
@@ -100,6 +100,8 @@ const uk: Texts = {
   'bl.more':
     'Додайте ще один запис пізніше, наприклад через місяць, щоб побачити порівняння.',
   'bl.none': 'Записів ще немає.',
+  'bl.noResult':
+    'За ці дати немає результату. Потрібні два записи балансу: один біля першого дня і один біля останнього.',
   'bl.all': 'Усі записи й подробиці',
   'bl.add': 'Запишіть баланс',
   'bl.help':
@@ -108,8 +110,6 @@ const uk: Texts = {
     'За цей день уже є запис. Щоб змінити його, відкрийте «Усі записи й подробиці» та виберіть дату.',
   'bl.indexChange': 'Сам індекс змінився на {{percent}}.',
   'bl.recordsHelp': 'Виберіть дату, щоб змінити або видалити запис.',
-  'bl.fromPerformance':
-    'Справжніх ринкових цін ще немає. Щоб побачити результат зараз, скористайтеся сторінкою портфеля:',
 }
 const ru: Texts = {
   'bl.title': 'Сравнение с S&P 500',
@@ -156,6 +156,8 @@ const ru: Texts = {
   'bl.more':
     'Добавьте ещё одну запись позже, например через месяц, чтобы увидеть сравнение.',
   'bl.none': 'Записей ещё нет.',
+  'bl.noResult':
+    'За эти даты нет результата. Нужны две записи баланса: одна около первого дня и одна около последнего.',
   'bl.all': 'Все записи и подробности',
   'bl.add': 'Запишите баланс',
   'bl.help':
@@ -164,7 +166,5 @@ const ru: Texts = {
     'За этот день уже есть запись. Чтобы изменить её, откройте «Все записи и подробности» и выберите дату.',
   'bl.indexChange': 'Сам индекс изменился на {{percent}}.',
   'bl.recordsHelp': 'Выберите дату, чтобы изменить или удалить запись.',
-  'bl.fromPerformance':
-    'Настоящих рыночных цен ещё нет. Чтобы увидеть результат сейчас, используйте страницу портфеля:',
 }
 export const balanceResources = { en, uk, ru }

@@ -42,9 +42,9 @@ async function trade(page: Page, side: 'Buy' | 'Sell', price: string) {
   await page.getByLabel('Trade side').selectOption(side)
   const buy = side === 'Buy'
   const date = buy ? '2025-01-01' : '2025-01-03'
-  await page
-    .getByLabel('Broker timestamp', { exact: true })
-    .fill(date + 'T11:00:00+02:00')
+  // 11:00 in Kyiv, the time zone the form starts with.
+  await page.getByLabel('Date', { exact: true }).fill(date)
+  await page.getByLabel('Time', { exact: true }).fill('11:00')
   await page.getByLabel('Quantity', { exact: true }).fill(buy ? '3' : '1')
   await page.getByLabel('Unit price (USD)').fill(price)
   await page.getByLabel('Fee (USD)', { exact: true }).fill(buy ? '3' : '1')

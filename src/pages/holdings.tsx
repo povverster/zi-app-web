@@ -6,6 +6,7 @@ import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { ledgerError, readHoldings, type Position } from '../api/holdings'
+import { splitDay } from '../api/split-day'
 import { Field } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { Totals } from '../components/ledger-money'
@@ -87,7 +88,7 @@ function PositionDetails({
 }) {
   const { t } = useTranslation()
   const { quantity } = useAmounts()
-  const { moment } = useBalanceFormat()
+  const { day } = useBalanceFormat()
   const splits = '/instruments/' + p.instrument.id + '/splits'
   return (
     <div>
@@ -133,7 +134,7 @@ function PositionDetails({
             {p.splits.map((s) => (
               <li key={s.id}>
                 <Link to={splits + '/' + s.id}>
-                  {moment(s.effectiveAtOriginal ?? s.effectiveAtUtc)}
+                  {day(splitDay(s.effectiveAtUtc))}
                 </Link>{' '}
                 · {quantity(s.numerator)} : {quantity(s.denominator)}
               </li>

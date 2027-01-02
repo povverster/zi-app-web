@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { resources } from '../../src/i18n/resources'
 import { languages } from '../../src/i18n/languages'
-import { testAccount } from '../../src/test/accounts'
+import { testAccount, testAdmin } from '../../src/test/accounts'
 
 // Foundation-only screens use an explicit authenticated fixture. Real auth has its own suite.
 test.beforeEach(async ({ page }) => {
@@ -19,13 +19,13 @@ test('language choice persists; all locales fit and pass automated accessibility
     const text = resources[language.code].translation
     await page.getByRole('combobox').selectOption(language.code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      text['home.title'],
+      text['nav.overview'],
     )
     await expect(page.locator('html')).toHaveAttribute('lang', language.code)
     await page.reload()
     await expect(page.getByRole('combobox')).toHaveValue(language.code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      text['home.title'],
+      text['nav.overview'],
     )
     expect(
       await page.evaluate(
@@ -43,6 +43,29 @@ test('language choice persists; all locales fit and pass automated accessibility
       path: testInfo.outputPath('overview-' + language.code + '.png'),
       fullPage: true,
     })
+  }
+})
+
+test('the menu ends with the app version, below the last link', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const version = page.getByText(/^Version \d+\.\d+\.\d+$/)
+  const mobile = testInfo.project.name.startsWith('mobile')
+  if (mobile) {
+    await expect(version).toBeHidden()
+    await page.getByRole('button', { name: 'Menu' }).click()
+  }
+  const width = page.viewportSize()!.width
+  for (const height of [1000, 430]) {
+    await page.setViewportSize({ width, height })
+    await version.scrollIntoViewIfNeeded()
+    await expect(version).toBeInViewport()
+    const last = (await page.locator('.nav-item').last().boundingBox())!
+    const text = (await version.boundingBox())!
+    expect(text.y).toBeGreaterThanOrEqual(last.y + last.height)
+    // On a computer it stays at the bottom of the window.
+    if (!mobile && height === 1000) expect(text.y).toBeGreaterThan(900)
   }
 })
 
@@ -77,6 +100,48 @@ test('deep links reload; explicit checks use the real Vite proxy to the isolated
     path: testInfo.outputPath('connection.png'),
     fullPage: true,
   })
+})
+
+test('an administrator sees the versions of the web app and the API', async ({
+  page,
+}) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: testAdmin }),
+  )
+  await page.route('**/api/admin/version', (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  )
+  await page.goto('/connection')
+  const versions = page.getByRole('region', { name: 'Versions' })
+  await expect(versions).toContainText('Unknown')
+  await page.route('**/api/admin/version', (route) =>
+    route.fulfill({ json: { version: '2.3.4' } }),
+  )
+  await versions.getByRole('button', { name: 'Try again' }).click()
+  await expect(versions.getByText('2.3.4', { exact: true })).toBeVisible()
+  await expect(versions.getByText('Unknown')).toBeHidden()
+  for (const { code } of languages) {
+    await page.locator('#language').selectOption(code)
+    await expect(
+      page.getByRole('heading', {
+        name: resources[code].translation['system.versions'],
+        exact: true,
+      }),
+    ).toBeVisible()
+    await expect(page.getByText('2.3.4', { exact: true })).toBeVisible()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+  }
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([])
 })
 
 test('connection failure, in-flight state and recovery are visible', async ({

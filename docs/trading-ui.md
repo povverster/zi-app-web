@@ -7,7 +7,8 @@ Open **Portfolios → a portfolio → Trade history** to [review trades](#find-a
 The newest trades come first. Each one takes one line: date and time as the broker recorded them, asset, type, quantity, price, amount without the fee, fee and NBU rate.
 
 - Select a column heading to sort by it. Select it again to turn the order around.
-- **Asset**, **Type** and **Year** filter the list. **Clear filters** removes them.
+- **Asset**, **Type** and **Period** filter the list. **Clear filters** removes them.
+- **Period** offers the last 7 days, today, yesterday, the previous and the current month, every month, quarter and year with trades, and **Own dates**. It uses the date that the broker recorded.
 - **Trades per page** shows 20, 50 or 100.
 - Select a date to open the trade. Your filters are still set when you come back. They start again when you leave the trade history.
 
@@ -15,7 +16,8 @@ Sorting and filters cover all pages. On a phone, the columns move sideways and t
 
 ## Records, corrections and rates
 
-- Enter the broker's original date and time, seconds, and explicit offset, for example `2025-12-31T23:50:00.123456-05:00`. The broker date for this example is December 31 even though its UTC date is January 1. Legacy rows display the stored UTC value under its own label. To correct a legacy row, enter the timestamp from the broker record.
+- Enter the date and time as your broker shows them and choose their time zone: Kyiv, New York or UTC. The form starts with Kyiv. The app adds the offset of summer or winter time (`src/api/zone-time.ts`, with the fields in `src/pages/moment-fields.tsx`) and refuses a time that does not exist or is in the future. The NBU rate uses the entered date: a trade at 23:50 on December 31 in New York gets the rate of December 31, although it is already January 1 in UTC.
+- A correction starts with the recorded date, time and zone. If you leave them, the app sends the recorded time unchanged, with its seconds and offset. A record with another offset, such as `+01:00`, keeps it in the list of zones. A trade without an original time shows its stored UTC time.
 - Quantity and unit price must be positive. Fees can be zero. The API accepts up to 16 whole digits and 12 fractional digits. Amounts travel as decimal strings, including values outside JavaScript's safe integer range. Ukrainian and Russian allow a decimal comma; the request always uses a period. Grouping separators are unsupported.
 - A broker transaction ID is optional. A duplicate or an oversold position produces a visible error and keeps the form open. If a response is interrupted, check history before resubmitting.
 - **Correct trade** requires a reason and creates a replacement. The API preserves the original, its rate and the FIFO ordering key. The replacement starts with a pending rate. **Correction history** links both records and shows the reason, actor and time. **Include replaced and deleted trades** reveals prior versions in the ledger.

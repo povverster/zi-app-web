@@ -1,5 +1,6 @@
 import { ApiError } from './client'
 import { amount, day, list, record } from './ledger-values'
+import { readPeriod } from './periods'
 import { tradingError } from './trading'
 
 function balance(v: unknown) {
@@ -20,6 +21,8 @@ function summary(v: unknown) {
   const r = record(v)
   const percent = (value: unknown) => (value === null ? null : amount(value))
   return {
+    // The days of the two records, which can be a little outside the chosen period.
+    ...readPeriod(r),
     startUsd: amount(r.startUsd),
     depositsUsd: amount(r.depositsUsd),
     contributedUsd: amount(r.contributedUsd),
@@ -43,6 +46,8 @@ export function readBalances(v: unknown) {
     depositsKnownThrough:
       r.depositsKnownThrough === null ? null : day(r.depositsKnownThrough),
     records: list(r.records, balance),
+    // The calendar periods that have a result.
+    periods: list(r.periods, readPeriod),
     summary: summary(r.summary),
   }
 }

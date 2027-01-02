@@ -81,7 +81,12 @@ const ready = {
   realizedMatches: [match],
 }
 const pending = {
-  instrument: { ...instrument, id: uuid(8), symbol: 'PEND' },
+  instrument: {
+    ...instrument,
+    id: uuid(8),
+    symbol: 'PEND',
+    name: 'Invented Artificial Research & Technology ETF',
+  },
   quantity: '100',
   status: 'PendingRates',
   splits: [],
@@ -180,17 +185,18 @@ test('holdings and split forms fit all locales and expose financial tables to as
           return {
             column: Math.round(name!.x - symbol!.x),
             under: name!.y >= symbol!.bottom,
+            oneLine: name!.height < 30,
             roomy: name!.width > 110,
           }
         }),
       )
-    const under = { column: 0, under: true, roomy: true }
+    const under = { column: 0, under: true, oneLine: true, roomy: true }
     if (info.project.name.includes('mobile'))
-      expect(await cells()).toEqual([under, under])
+      expect(await cells()).toEqual([under, { ...under, oneLine: false }])
     else {
       const [first, second] = await cells()
       expect(first).toEqual(second)
-      expect(first).toMatchObject({ under: false, roomy: true })
+      expect(first).toMatchObject({ under: false, oneLine: true, roomy: true })
       const size = page.viewportSize()!
       for (const width of [1024, 790]) {
         await page.setViewportSize({ ...size, width })
@@ -219,7 +225,7 @@ test('holdings and split forms fit all locales and expose financial tables to as
       if (screen === 'editor') {
         account = testAdmin
         await page.goto(splits + '/new')
-        await expect(page.getByLabel(t['hs.effective'])).toBeVisible()
+        await expect(page.getByLabel(t['hs.splitDate'])).toBeVisible()
       }
       expect(
         await page.evaluate(
@@ -271,7 +277,7 @@ test('the date covers the whole day, stays in the link and recovers from a malfo
   await page.getByRole('tab', { name: 'Realized results' }).click()
   await expect(page.getByText(/Portfolio totals are pending/)).toBeVisible()
 })
-test('legacy corrections require source time and explicit review before writing', async ({
+test('a correction suggests the recorded day, adds the New York time and needs a review before writing', async ({
   page,
 }) => {
   account = testAdmin
@@ -280,7 +286,7 @@ test('legacy corrections require source time and explicit review before writing'
     expect(r.request().headers()['x-csrf-token']).toBe('test-csrf')
     expect(r.request().postDataJSON()).toEqual({
       replacement: {
-        effectiveAt: '2025-01-02T12:00:00Z',
+        effectiveAt: '2025-01-03T00:00:00-05:00',
         sourceReference: 'https://example.test/issuer',
         numerator: '1',
         denominator: '3',
@@ -293,10 +299,9 @@ test('legacy corrections require source time and explicit review before writing'
   await page.goto(splits + '/' + sid)
   await expect(page.getByText('Unrecorded', { exact: true })).toHaveCount(3)
   await page.getByRole('link', { name: 'Correct split' }).click()
-  await expect(page.getByLabel('Original effective timestamp')).toHaveValue('')
-  await page
-    .getByLabel('Original effective timestamp')
-    .fill('2025-01-02T12:00:00Z')
+  const day = page.getByLabel('Split date')
+  await expect(day).toHaveValue('2025-01-02')
+  await day.fill('2025-01-03')
   await page.getByLabel('New units').fill('1.00')
   await page.getByLabel('Source reference').fill('https://example.test/issuer')
   await page.getByLabel('Reason for correction').fill('Issuer revision')
@@ -307,6 +312,7 @@ test('legacy corrections require source time and explicit review before writing'
   await page.getByLabel('New units').fill('1')
   await page.getByLabel('For this many old units').fill('3')
   await page.getByRole('button', { name: 'Review split' }).click()
+  await expect(page.getByText('Jan 3, 2025 00:00')).toBeVisible()
   await expect(
     page.getByText('https://example.test/issuer', { exact: true }),
   ).toBeVisible()

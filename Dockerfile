@@ -6,7 +6,9 @@ RUN npm ci
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public/ public/
 COPY src/ src/
-RUN npm run build
+# The release number and day for the menu. Without them the app shows that it is a local build.
+ARG APP_DATE=
+RUN APP_DATE="$APP_DATE" npm run build
 
 FROM caddy:2.11.9-alpine
 RUN chown -R 10001:10001 /data /config

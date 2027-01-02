@@ -11,9 +11,9 @@ import {
   text,
   year,
 } from './ledger-values'
+import type { Period } from './periods'
 import { tradingError } from './trading'
 
-export type Period = { from: string; to: string }
 export const yearPeriod = (year: number): Period => ({
   from: year + '-01-01',
   to: year + '-12-31',
@@ -32,6 +32,8 @@ export const onlyYear = ({ from, to }: Period) =>
   from.slice(4) === '-01-01' && to === from.slice(0, 4) + '-12-31'
     ? from.slice(0, 4)
     : null
+export const taxYearsPath = '/api/tax-report/years'
+export const readTaxYears = (v: unknown) => list(v, year)
 export const taxReportPath = ({ from, to }: Period, portfolioId?: string) =>
   '/api/tax-report?from=' +
   from +

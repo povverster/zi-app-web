@@ -142,12 +142,25 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
     new RegExp(symbol + ' · Tax refund0\\.00—0\\.00-3\\.003\\.00$'),
     new RegExp(symbol + '20\\.0042\\.0000840\\.003\\.0017\\.00$'),
   ])
-  await page.getByLabel('Year', { exact: true }).selectOption('2025')
-  await expect(
-    page.getByRole('heading', { name: 'Dividends in 2025' }),
-  ).toBeVisible()
+  // The dividend and the refund are in different months. The oldest month is the last one.
+  const period = page.getByRole('button', { name: /^Period / })
+  await expect(period).toHaveAccessibleName('Period 2025')
+  await period.click()
+  await page.getByRole('button', { name: 'Month', exact: true }).click()
+  await page
+    .getByRole('group', { name: 'Period' })
+    .getByRole('button')
+    .last()
+    .click()
+  await expect(page.locator('.perf-metrics dd')).toHaveText([
+    '20.00 USD',
+    '840.00 UAH',
+    '3.00 USD',
+    '17.00 USD',
+  ])
   await page.reload()
-  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025')
+  await expect(page.getByRole('tab', { name: 'Payments: 1' })).toBeVisible()
+  await expect(period).toHaveAccessibleName(/^Period [A-Z][a-z]+ 2025$/)
   await page.getByRole('link', { name: 'Cash acceptance' }).click()
 
   // A movement entered by hand keeps the imported ones, and a replacement deletes it.
@@ -161,7 +174,7 @@ test('Freedom24 cash operations reach the cash statement once and can be replace
   await movement.getByLabel('Type').selectOption('Withdrawal')
   await movement.getByLabel('Amount (USD)').fill('40')
   await movement.getByLabel('Date', { exact: true }).fill('2025-07-10')
-  await movement.getByLabel('Time and offset').fill('10:00:00Z')
+  await movement.getByLabel('Time', { exact: true }).fill('13:00')
   await page.getByRole('button', { name: 'Save statement' }).click()
   await expect(page.getByText('Cash statement saved.')).toBeVisible()
 

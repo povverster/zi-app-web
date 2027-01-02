@@ -3,6 +3,8 @@ import { balanceResources } from './balance-resources'
 import { cashResources } from './cash-resources'
 import { importResources } from './import-resources'
 import { performanceResources } from './performance-resources'
+import { valueResources } from './value-resources'
+import { periodResources } from './period-resources'
 import { holdingsResources } from './holdings-resources'
 import { reportResources } from './report-resources'
 import { taxResources } from './tax-resources'
@@ -17,6 +19,7 @@ const en = {
   'nav.label': 'Main navigation',
   'nav.menu': 'Menu',
   'nav.workspace': 'WORKSPACE',
+  'app.version': 'Version {{version}}',
   'nav.overview': 'Overview',
   'nav.system': 'Connection',
   'nav.portfolios': 'Portfolios',
@@ -28,20 +31,6 @@ const en = {
     'Scroll sideways or use the arrow keys to see all columns.',
 
   'common.back': 'Back to overview',
-  'home.eyebrow': 'YOUR INVESTMENT WORKSPACE',
-  'home.title': 'Clarity for every investment.',
-  'home.subtitle':
-    'Your portfolios, trades and tax reports — together in one private workspace.',
-  'home.details': 'DESIGNED AROUND YOUR RECORDS',
-  'home.portfoliosTitle': 'Your portfolios, organized',
-  'home.portfoliosBody':
-    'Separate portfolios for different investment goals, with private access to your records.',
-  'home.tradesTitle': 'Every trade accounted for',
-  'home.tradesBody':
-    'Keep purchases, sales and fees together, with FIFO matching and recorded broker dates.',
-  'home.reportsTitle': 'Tax reports with every detail',
-  'home.reportsBody':
-    'Every sale and dividend in UAH and the tax on them, for a year, a quarter or your own dates.',
   'system.eyebrow': 'WORKSPACE CONNECTION',
   'system.title': 'Check what is connected.',
   'system.subtitle':
@@ -62,6 +51,11 @@ const en = {
     'The API could not be reached or did not return a healthy response. Start the backend and try again.',
   'system.dbOffline':
     'The API is available, but database readiness failed. Check PostgreSQL and the API connection settings.',
+  'system.versions': 'Versions',
+  'system.web': 'Web app',
+  'system.versionsBody':
+    'The web app and the API are released separately, so the numbers can differ.',
+  'system.versionUnknown': 'Unknown. The API may be older than the web app.',
   'system.before': 'Start a check to see the current connection status.',
   'notFound.title': 'This page is not here yet.',
   'notFound.body':
@@ -78,6 +72,7 @@ const uk: Translation = {
   'nav.label': 'Головна навігація',
   'nav.menu': 'Меню',
   'nav.workspace': 'РОБОЧИЙ ПРОСТІР',
+  'app.version': 'Версія {{version}}',
   'nav.overview': 'Огляд',
   'nav.system': 'З’єднання',
   'nav.portfolios': 'Портфелі',
@@ -89,20 +84,6 @@ const uk: Translation = {
     'Прокрутіть таблицю вбік або скористайтеся клавішами зі стрілками, щоб побачити всі стовпці.',
 
   'common.back': 'Повернутися до огляду',
-  'home.eyebrow': 'ВАШ ІНВЕСТИЦІЙНИЙ ПРОСТІР',
-  'home.title': 'Ясність у кожній інвестиції.',
-  'home.subtitle':
-    'Портфелі, угоди та податкові звіти — разом в одному приватному просторі.',
-  'home.details': 'НА ОСНОВІ ВАШИХ ЗАПИСІВ',
-  'home.portfoliosTitle': 'Портфелі під контролем',
-  'home.portfoliosBody':
-    'Окремі портфелі для різних інвестиційних цілей із приватним доступом до записів.',
-  'home.tradesTitle': 'Кожну угоду враховано',
-  'home.tradesBody':
-    'Купівлі, продажі та комісії разом, із розрахунком FIFO та збереженням дат брокера.',
-  'home.reportsTitle': 'Податкові звіти з усіма деталями',
-  'home.reportsBody':
-    'Кожен продаж і дивіденд у гривні та податки з них — за рік, квартал або власні дати.',
   'system.eyebrow': 'З’ЄДНАННЯ РОБОЧОГО ПРОСТОРУ',
   'system.title': 'Перевірте підключення.',
   'system.subtitle':
@@ -123,6 +104,11 @@ const uk: Translation = {
     'API недоступний або не повернув успішну відповідь. Запустіть сервер і повторіть перевірку.',
   'system.dbOffline':
     'API доступний, але база даних не готова. Перевірте PostgreSQL і налаштування з’єднання API.',
+  'system.versions': 'Версії',
+  'system.web': 'Вебзастосунок',
+  'system.versionsBody':
+    'Вебзастосунок і API оновлюються окремо, тому номери можуть відрізнятися.',
+  'system.versionUnknown': 'Невідомо. Можливо, API старіший за вебзастосунок.',
   'system.before': 'Запустіть перевірку, щоб побачити поточний стан з’єднання.',
   'notFound.title': 'Цієї сторінки поки немає.',
   'notFound.body':
@@ -137,6 +123,7 @@ const ru: Translation = {
   'nav.label': 'Основная навигация',
   'nav.menu': 'Меню',
   'nav.workspace': 'РАБОЧЕЕ ПРОСТРАНСТВО',
+  'app.version': 'Версия {{version}}',
   'nav.overview': 'Обзор',
   'nav.system': 'Соединение',
   'nav.portfolios': 'Портфели',
@@ -148,20 +135,6 @@ const ru: Translation = {
     'Прокрутите таблицу в сторону или используйте клавиши со стрелками, чтобы увидеть все столбцы.',
 
   'common.back': 'Вернуться к обзору',
-  'home.eyebrow': 'ВАШЕ ИНВЕСТИЦИОННОЕ ПРОСТРАНСТВО',
-  'home.title': 'Ясность в каждой инвестиции.',
-  'home.subtitle':
-    'Портфели, сделки и налоговые отчёты — вместе в одном личном пространстве.',
-  'home.details': 'НА ОСНОВЕ ВАШИХ ЗАПИСЕЙ',
-  'home.portfoliosTitle': 'Портфели под контролем',
-  'home.portfoliosBody':
-    'Отдельные портфели для разных инвестиционных целей с личным доступом к записям.',
-  'home.tradesTitle': 'Каждая сделка учтена',
-  'home.tradesBody':
-    'Покупки, продажи и комиссии вместе, с расчётом FIFO и сохранением дат брокера.',
-  'home.reportsTitle': 'Налоговые отчёты со всеми деталями',
-  'home.reportsBody':
-    'Каждая продажа и дивиденд в гривнах и налоги с них — за год, квартал или свои даты.',
   'system.eyebrow': 'СОЕДИНЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА',
   'system.title': 'Проверьте подключение.',
   'system.subtitle':
@@ -182,6 +155,11 @@ const ru: Translation = {
     'API недоступен или не вернул успешный ответ. Запустите сервер и повторите проверку.',
   'system.dbOffline':
     'API доступен, но база данных не готова. Проверьте PostgreSQL и настройки соединения API.',
+  'system.versions': 'Версии',
+  'system.web': 'Веб-приложение',
+  'system.versionsBody':
+    'Веб-приложение и API обновляются отдельно, поэтому номера могут отличаться.',
+  'system.versionUnknown': 'Неизвестно. Возможно, API старее веб-приложения.',
   'system.before':
     'Запустите проверку, чтобы увидеть текущий статус соединения.',
   'notFound.title': 'Этой страницы пока нет.',
@@ -202,9 +180,11 @@ export const resources = {
       ...portfolioResources.en,
       ...tradingResources.en,
       ...holdingsResources.en,
+      ...periodResources.en,
       ...reportResources.en,
       ...taxResources.en,
       ...performanceResources.en,
+      ...valueResources.en,
       ...importResources.en,
       ...balanceResources.en,
       ...balanceImportResources.en,
@@ -221,9 +201,11 @@ export const resources = {
       ...portfolioResources.uk,
       ...tradingResources.uk,
       ...holdingsResources.uk,
+      ...periodResources.uk,
       ...reportResources.uk,
       ...taxResources.uk,
       ...performanceResources.uk,
+      ...valueResources.uk,
       ...importResources.uk,
       ...balanceResources.uk,
       ...balanceImportResources.uk,
@@ -240,9 +222,11 @@ export const resources = {
       ...portfolioResources.ru,
       ...tradingResources.ru,
       ...holdingsResources.ru,
+      ...periodResources.ru,
       ...reportResources.ru,
       ...taxResources.ru,
       ...performanceResources.ru,
+      ...valueResources.ru,
       ...importResources.ru,
       ...balanceResources.ru,
       ...balanceImportResources.ru,

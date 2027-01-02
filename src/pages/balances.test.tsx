@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
@@ -8,6 +8,7 @@ import { AuthProvider } from '../auth/provider'
 import { readBalances, validBalance, validLevel } from '../api/balances'
 import { createAppI18n } from '../i18n'
 import { testAccount } from '../test/accounts'
+import { noValue } from '../test/value'
 
 const portfolio = {
   id: '019a0000-0000-7000-8000-000000000011',
@@ -38,7 +39,13 @@ const two = {
   depositsKnownFrom: null as string | null,
   depositsKnownThrough: '2025-02-01' as string | null,
   records: [first, second],
+  periods: [
+    { from: '2025-01-01', to: '2025-12-31' },
+    { from: '2025-01-01', to: '2025-01-31' },
+  ],
   summary: {
+    from: '2025-01-01',
+    to: '2025-02-01',
     startUsd: '1000',
     depositsUsd: '550',
     contributedUsd: '1550',
@@ -52,7 +59,7 @@ const two = {
     indexChangePercent: '10',
   } as object | null,
 }
-const one = { ...two, records: [first], summary: null }
+const one = { ...two, records: [first], periods: [], summary: null }
 const none = { ...one, records: [], depositsKnownThrough: null }
 const problem = (status: number, code?: string) =>
   Response.json({ status, code }, { status })
@@ -77,14 +84,18 @@ function start(
       if (url.endsWith('/me')) return Response.json(testAccount)
       if (url.endsWith('/csrf')) return Response.json({ token: 'fresh' })
       if (url === '/api' + base) return Response.json(data)
+      if (url === '/api' + base + '/value') return Response.json(noValue)
       if (!url.startsWith(path)) return new Response(null, { status: 404 })
-      if (!init?.method) return Response.json(read)
+      if (!init?.method)
+        return Response.json(typeof read === 'function' ? read(url) : read)
       writes.push([
         init.method,
         url.slice(path.length),
         init.body && JSON.parse(String(init.body)),
       ])
-      return write()
+      const answer = write()
+      if (answer.ok) read = await answer.clone().json()
+      return answer
     }),
   )
   render(
@@ -180,6 +191,79 @@ describe('balance records', () => {
   it('asks for a second record after the first one', async () => {
     start(one)
     expect(await screen.findByText(/^Add one more record later/)).toBeVisible()
+  })
+  it('shows the result of a chosen period and keeps it in the links', async () => {
+    const asked: string[] = []
+    start((url: string) => {
+      asked.push(url.slice(path.length))
+      return url.includes('2025-01-31')
+        ? { ...two, summary: { ...two.summary, balanceUsd: '1234' } }
+        : url.includes('?')
+          ? { ...two, summary: null }
+          : two
+    })
+    const choose = async (...names: string[]) => {
+      for (const name of names)
+        await userEvent.click(await screen.findByRole('button', { name }))
+    }
+    await choose('Period All time')
+    // There is no quarter with a result, and the last days never have one.
+    expect(
+      within(screen.getByRole('group', { name: 'Period' }))
+        .getAllByRole('button')
+        .map((item) => item.textContent),
+    ).toEqual(['All time', 'Month', 'Year', 'Own dates'])
+    await choose('Month', 'January 2025')
+    expect(await screen.findByText('1,234.00 USD')).toBeVisible()
+    expect(screen.getByText('Jan 1, 2025 – Feb 1, 2025')).toBeVisible()
+    const period = '?from=2025-01-01&to=2025-01-31'
+    await userEvent.click(
+      screen.getByRole('link', { name: 'All records and details' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Period January 2025' }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Invented portfolio' }),
+    ).toHaveAttribute('href', base + period)
+    await choose('Period January 2025', 'Year', '2025')
+    expect(
+      await screen.findByText(/^There is no result for these dates\./),
+    ).toBeVisible()
+    expect(screen.queryByText('1,234.00 USD')).toBeNull()
+    await choose('Period 2025', 'All time')
+    expect(await screen.findByText('1,600.50 USD')).toBeVisible()
+    expect(asked).toEqual([
+      '',
+      period,
+      period,
+      '?from=2025-01-01&to=2025-12-31',
+      '',
+    ])
+  })
+  it('keeps the chosen period after a new record', async () => {
+    const page = base + '?from=2025-01-01&to=2025-01-31'
+    start(two, undefined, { page })
+    await enter('1600.50', '5500', '2025-02-01')
+    await save()
+    expect(await screen.findByText('Record saved.')).toBeVisible()
+    await waitFor(() =>
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.map(([url]) => String(url))
+          .at(-1),
+      ).toBe('/api' + base + '/balances?from=2025-01-01&to=2025-01-31'),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Period January 2025' }),
+    ).toBeVisible()
+  })
+  it('ignores dates in the address that are not a period', async () => {
+    start(two, undefined, { page: base + '?from=2025-02-01&to=2025-01-31' })
+    expect(
+      await screen.findByRole('button', { name: 'Period All time' }),
+    ).toBeVisible()
   })
   it('accepts a decimal comma in Ukrainian', async () => {
     const writes = start(none, undefined, { language: 'uk' })
@@ -290,11 +374,23 @@ describe('balance records', () => {
       }),
     ).toHaveAttribute('href', base + '/cash/import')
   })
+  it.each([
+    ['2025-01-31', 'perf-note'],
+    ['2025-01-01', 'perf-note'],
+    ['2024-12-31', 'perf-warning'],
+  ])('shows deposits known through %s as a %s', async (through, name) => {
+    // The last record is from Feb 1, 2025.
+    start({ ...two, depositsKnownThrough: through })
+    expect(await screen.findByText(/Deposits are known through/)).toHaveClass(
+      name,
+      { exact: true },
+    )
+  })
   it('says when no deposits are known', async () => {
     start({ ...two, depositsKnownThrough: null })
     expect(
       await screen.findByText(/does not know your deposits yet/),
-    ).toBeVisible()
+    ).toHaveClass('perf-warning')
   })
   it.each([
     [409, 'DateTaken', /already has a record/],
@@ -340,7 +436,7 @@ describe('balance records', () => {
         '/tax-report',
         '/trades/import',
         '/cash/import',
-        '/performance#cash',
+        '/cash',
       ].map((page) => base + page),
     )
   })
@@ -374,6 +470,7 @@ describe('balance records', () => {
       { records: [{ ...first, date: '2025-1-1' }] },
       { records: [{ ...first, balanceUsd: 5 }] },
       { depositsKnownThrough: 'soon' },
+      { periods: [{ from: '2025-01-01' }] },
       { summary: {} },
     ])
       expect(() => readBalances({ ...two, ...change })).toThrow()

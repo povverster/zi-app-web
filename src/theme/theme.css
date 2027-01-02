@@ -132,6 +132,8 @@
     oklch(0.92 calc(var(--c) * 0.5) var(--h))
   );
   --on-accent: light-dark(white, oklch(0.22 calc(var(--c) * 0.3) var(--h)));
+  /* The role of a regular user. The one of an administrator has the full accent. */
+  --accent-soft: color-mix(in oklab, var(--accent) 24%, var(--surface));
 }
 
 /* The mark follows the accent. The coin and leaves keep their own colors. */
@@ -168,8 +170,8 @@
   --success: light-dark(oklch(0.4 0.08 140), oklch(0.86 0.1 145));
   --success-soft: light-dark(oklch(0.955 0.03 135), oklch(0.32 0.045 150));
   --focus: light-dark(oklch(0.5 0.11 68), oklch(0.84 0.14 85));
-  --series-0: light-dark(oklch(0.45 0.082 172), oklch(0.8 0.1 172));
-  --series-1: light-dark(oklch(0.515 0.12 58), oklch(0.8 0.12 65));
+  --series-0: light-dark(oklch(0.5 0.102 168), oklch(0.7 0.12 170));
+  --series-1: light-dark(oklch(0.6 0.15 50), oklch(0.68 0.14 55));
 }
 
 /* Names for the utility classes, such as bg-surface. */

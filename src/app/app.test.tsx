@@ -10,6 +10,7 @@ import { resources } from '../i18n/resources'
 import { AuthContext } from '../auth/context'
 import { createAuthStore, type Session } from '../auth/store'
 import { testAccount } from '../test/accounts'
+import { noValue } from '../test/value'
 
 function renderApp(path = '/', language: Language = 'en') {
   const session: Session = {
@@ -32,16 +33,26 @@ function renderApp(path = '/', language: Language = 'en') {
 
 describe('app foundation', () => {
   it.each(languages)(
-    'renders a translated overview in $code without loading investments',
-    (language) => {
-      const fetcher = vi.fn()
+    'tells a new user in $code how to start',
+    async (language) => {
+      const fetcher = vi.fn(async (path: string) => {
+        void path
+        return Response.json(noValue)
+      })
       vi.stubGlobal('fetch', fetcher)
       renderApp('/', language.code)
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        resources[language.code].translation['home.title'],
+        resources[language.code].translation['nav.overview'],
       )
       expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
-      expect(fetcher).not.toHaveBeenCalled()
+      expect(
+        await screen.findByRole('heading', {
+          name: resources[language.code].translation['vl.start'],
+        }),
+      ).toBeVisible()
+      expect(fetcher.mock.calls.map(([path]) => path)).toEqual([
+        '/api/portfolios/value',
+      ])
     },
   )
   it('switches languages without losing the current route', async () => {
@@ -64,7 +75,7 @@ describe('app foundation', () => {
       screen.getByRole('link', { name: 'Back to overview' }),
     )
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Clarity for every investment.',
+      'Overview',
     )
     expect(screen.getByRole('main')).toHaveFocus()
   })

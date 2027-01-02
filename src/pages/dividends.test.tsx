@@ -23,9 +23,20 @@ const money = (
   beforeTaxUsd: string,
   beforeTaxUah: string | null,
 ) => ({ receivedUsd, withheldUsd, beforeTaxUsd, beforeTaxUah })
+const days = (from: string, to: string) => ({ from, to })
 const full = {
   knownFrom: null as string | null,
   knownThrough: '2025-07-01' as string | null,
+  periods: [
+    days('2025-01-01', '2025-12-31'),
+    days('2025-04-01', '2025-06-30'),
+    days('2025-06-01', '2025-06-30'),
+    days('2024-01-01', '2024-12-31'),
+    days('2024-10-01', '2024-12-31'),
+    days('2024-12-01', '2024-12-31'),
+    days('2024-01-01', '2024-03-31'),
+    days('2024-03-01', '2024-03-31'),
+  ],
   total: money('1234.5', '2.25', '1236.75', '52561.925'),
   years: [
     { year: 2025, ...money('1214.25', '1.5', '1215.75', '51669.425') },
@@ -38,6 +49,10 @@ const full = {
       ...money('1233.5', '2.25', '1235.75', '52519.425'),
     },
     { symbol: null, name: null, ...money('1', '0', '1', '42.5') },
+  ],
+  bars: [
+    { from: '2024-01-01', to: '2024-12-31', receivedUsd: '17' },
+    { from: '2025-01-01', to: '2025-12-31', receivedUsd: '8.5' },
   ],
   payments: [
     {
@@ -75,11 +90,13 @@ const full = {
 const of2025 = {
   ...full,
   total: full.years[0]!,
+  years: full.years.slice(0, 1),
   payments: full.payments.slice(0, 3),
 }
 const of2024 = {
   ...full,
   total: full.years[1]!,
+  years: full.years.slice(1),
   assets: [
     {
       symbol: 'FUND',
@@ -92,9 +109,11 @@ const of2024 = {
 const none = {
   knownFrom: null,
   knownThrough: null,
+  periods: [],
   total: money('0', '0', '0', '0'),
   years: [],
   assets: [],
+  bars: [],
   payments: [],
 }
 
@@ -102,16 +121,17 @@ function start(
   data: unknown,
   {
     language = 'en',
-    page = base + '/dividends?year=all',
+    page = base + '/dividends?period=all',
     isArchived = false,
     pending = 0,
-    years = {},
+    periods = {},
   }: {
     language?: 'en' | 'uk'
     page?: string
     isArchived?: boolean
     pending?: number
-    years?: Record<string, unknown>
+    /** The answers for "2025-01-01 2025-12-31" and other days. */
+    periods?: Record<string, unknown>
   } = {},
 ) {
   const api = '/api' + base + '/dividends'
@@ -132,10 +152,16 @@ function start(
           missingDates: [],
         })
       }
-      if (url.startsWith(api + '?year='))
+      if (url.startsWith(api + '?')) {
+        const asked = new URLSearchParams(url.slice(api.length))
         return Response.json(
-          years[url.slice(-4)] ?? { ...none, years: full.years },
+          periods[asked.get('from') + ' ' + asked.get('to')] ?? {
+            ...none,
+            knownThrough: full.knownThrough,
+            periods: full.periods,
+          },
         )
+      }
       if (url === '/api' + base)
         return Response.json({ ...portfolio, isArchived })
       if (url === api) return Response.json(rates ? full : data)
@@ -166,6 +192,17 @@ const metrics = () =>
   [...document.querySelectorAll('.perf-metrics div')].map(
     (item) => item.textContent,
   )
+const byYear = {
+  '2025-01-01 2025-12-31': of2025,
+  '2024-01-01 2024-12-31': of2024,
+}
+const menu = () => screen.getByRole('button', { name: /^Period / })
+/** Opens the menu and presses these buttons one after another. */
+const choose = async (...names: string[]) => {
+  await userEvent.click(await screen.findByRole('button', { name: /^Period / }))
+  for (const name of names)
+    await userEvent.click(screen.getByRole('button', { name }))
+}
 const title = 'Import deposits and dividends from Freedom24'
 
 describe('dividends', () => {
@@ -177,30 +214,30 @@ describe('dividends', () => {
   })
 
   it('opens with the current year', async () => {
-    start(full, { page: base, years: { 2025: of2025, 2024: of2024 } })
+    start(full, { page: base, periods: byYear })
     await userEvent.click(
       await screen.findByRole('link', { name: 'Dividends' }),
     )
     expect(
-      await screen.findByRole('heading', { name: 'Dividends in 2025' }),
+      await screen.findByRole('heading', { name: 'Dividends: 2025' }),
     ).toBeVisible()
-    expect(screen.getByLabelText('Year')).toHaveValue('2025')
+    expect(menu()).toHaveAccessibleName('Period 2025')
     expect(screen.getByRole('tab', { name: 'Payments: 3' })).toBeVisible()
     expect(screen.queryByRole('tab', { name: 'By year' })).toBeNull()
   })
 
-  it.each(['', '?year=2023', '?year=x'])(
+  it.each(['', '?year=2023', '?from=2023-01-01', '?from=2025-02-01&to=x'])(
     'opens with the newest year that has dividends for "%s"',
     async (query) => {
       today('2026-01-01T12:00:00Z')
       start(full, {
         page: base + '/dividends' + query,
-        years: { 2025: of2025, 2024: of2024 },
+        periods: byYear,
       })
       expect(
-        await screen.findByRole('heading', { name: 'Dividends in 2025' }),
+        await screen.findByRole('heading', { name: 'Dividends: 2025' }),
       ).toBeVisible()
-      expect(screen.getByLabelText('Year')).toHaveValue('2025')
+      expect(menu()).toHaveAccessibleName('Period 2025')
     },
   )
 
@@ -256,35 +293,78 @@ describe('dividends', () => {
     expect(rows('Payments: 24').at(-1)).toMatch(/^Jan 1, 2025/)
   })
 
-  it('shows one year and keeps the choice in the address', async () => {
-    start(full, { years: { 2024: of2024 } })
-    const year = await screen.findByLabelText('Year')
-    expect(
-      within(year)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['All years', '2025', '2024'])
-    await userEvent.selectOptions(year, '2024')
+  it('shows a chosen period on the same tab', async () => {
+    start(full, { periods: byYear })
+    await choose('Year', '2024')
     expect(
       await screen.findByRole('tab', { name: 'Payments: 2' }),
     ).toBeVisible()
     expect(
-      screen.getByRole('heading', { name: 'Dividends in 2024' }),
+      screen.getByRole('heading', { name: 'Dividends: 2024' }),
     ).toBeVisible()
     expect(metrics()[1]).toBe('Before tax in hryvnia892.50 UAH')
     expect(rows('By asset')).toHaveLength(1)
     expect(screen.queryByRole('tab', { name: 'By year' })).toBeNull()
-    expect(screen.getByLabelText('Year')).toHaveFocus()
-    await userEvent.selectOptions(screen.getByLabelText('Year'), '')
+    expect(menu()).toHaveFocus()
+    await choose('All time')
     expect(
       await screen.findByRole('tab', { name: 'Payments: 5' }),
     ).toBeVisible()
+    expect(menu()).toHaveAccessibleName('Period All time')
     expect(screen.getByRole('region', { name: 'By year' })).toBeVisible()
-    // Another year opens on the chosen tab.
     await openTab('Payments: 5')
-    await userEvent.selectOptions(screen.getByLabelText('Year'), '2024')
+    await choose('Year', '2024')
     await screen.findByRole('tab', { name: 'Payments: 2' })
     expect(rows('Payments: 2')).toHaveLength(2)
+  })
+
+  it('offers the last days and every month and quarter with dividends', async () => {
+    start(full, {
+      periods: { ...byYear, '2024-10-01 2024-12-31': of2024 },
+    })
+    const names = () =>
+      within(screen.getByRole('group', { name: 'Period' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    await choose()
+    expect(names()).toEqual([
+      'All time',
+      'Last 7 days',
+      'Today',
+      'Yesterday',
+      'Previous month',
+      'Current month',
+      'Month',
+      'Quarter',
+      'Year',
+      'Own dates',
+    ])
+    await userEvent.click(screen.getByRole('button', { name: 'Month' }))
+    expect(names()).toEqual(['June 2025', 'December 2024', 'March 2024'])
+    await userEvent.click(screen.getByRole('button', { name: 'Back: Month' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Quarter' }))
+    expect(names()).toEqual(['Q2 2025', 'Q4 2024', 'Q1 2024'])
+    await userEvent.click(screen.getByRole('button', { name: 'Q4 2024' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Dividends: Q4 2024' }),
+    ).toBeVisible()
+  })
+
+  it('keeps a chosen period without dividends', async () => {
+    start(full, { periods: byYear })
+    await choose('Last 7 days')
+    expect(
+      await screen.findByText('There are no dividends in this period.'),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Dividends: Last 7 days' }),
+    ).toBeVisible()
+    expect(screen.getByText(/known through Jul 1, 2025\./)).toBeVisible()
+    expect(screen.queryByRole('table')).toBeNull()
+    await choose('Year', '2025')
+    expect(
+      await screen.findByRole('tab', { name: 'Payments: 3' }),
+    ).toBeVisible()
   })
 
   it('gets the missing NBU rates and then shows hryvnia', async () => {

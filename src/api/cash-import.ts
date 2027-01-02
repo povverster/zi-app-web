@@ -58,6 +58,8 @@ export function readCashPreview(v: unknown) {
     version: text(r.version),
     lastOperationAtUtc:
       r.lastOperationAtUtc === null ? null : time(r.lastOperationAtUtc),
+    knownThroughUtc:
+      r.knownThroughUtc === null ? null : time(r.knownThroughUtc),
     missingAssets: list(r.missingAssets, text),
     unsupportedTickers: list(r.unsupportedTickers, text),
     unsupportedOperations: list(r.unsupportedOperations, text),

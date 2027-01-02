@@ -15,6 +15,7 @@ import {
   type Portfolio,
 } from '../api/portfolios'
 import { BalanceCard } from './balance-card'
+import { PortfolioValueView } from './portfolio-value'
 
 function AllPortfolios() {
   const { t } = useTranslation()
@@ -303,9 +304,10 @@ const links = [
 function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {
   const { t } = useTranslation()
   const base = '/portfolios/' + portfolio.id
+  const [chart, setChart] = useState(false)
   return (
     <>
-      <BalanceCard portfolio={portfolio} />
+      <PortfolioValueView portfolio={portfolio} onShown={setChart} />
       <ul className="portfolio-panel portfolio-links">
         {links.map(([page, label, help]) => (
           <li key={page}>
@@ -330,10 +332,11 @@ function PortfolioHome({ portfolio }: { portfolio: Portfolio }) {
             </Button>
           </div>
           <p className="perf-note">
-            <Link to={base + '/performance#cash'}>{t('pf.cash')}</Link>
+            <Link to={base + '/cash'}>{t('pf.cash')}</Link>
           </p>
         </section>
       )}
+      <BalanceCard portfolio={portfolio} result={!chart} />
     </>
   )
 }

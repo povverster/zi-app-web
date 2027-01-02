@@ -41,6 +41,7 @@ const balance = {
 const preview = {
   version: 'ABC',
   lastOperationAtUtc: '2025-12-24T14:30:00Z',
+  knownThroughUtc: '2025-12-31T23:59:59Z' as string | null,
   missingAssets: [] as string[],
   unsupportedTickers: [] as string[],
   unsupportedOperations: [] as string[],
@@ -237,6 +238,9 @@ describe('cash import', () => {
     expect(screen.getByText(/already includes them: 3\./)).toBeVisible()
     // Nothing new, but the data is now complete for a longer period.
     expect(
+      screen.getByText(/marked as complete through Dec 31, 2025\. If your/),
+    ).toBeVisible()
+    expect(
       screen.getByRole('button', { name: 'Mark as complete' }),
     ).toBeEnabled()
   })
@@ -345,10 +349,7 @@ describe('imported movements in the cash statement', () => {
   async function open() {
     const writes = start(
       { [cashPath]: () => Response.json(statement) },
-      base + '/performance',
-    )
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Cash statement' }),
+      base + '/cash',
     )
     const summary = await screen.findByText('Imported from Freedom24: 2')
     await userEvent.click(summary)

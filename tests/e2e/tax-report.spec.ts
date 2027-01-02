@@ -60,6 +60,8 @@ const long = {
     {
       ...growth,
       name: portfolio.name,
+      // A few missing days are only a quiet line.
+      dividendsThrough: '2025-12-20',
       saleRows: Array.from({ length: 24 }, (_, i) => ({
         ...sale,
         saleTradeId: sale.saleTradeId.slice(0, -2) + String(10 + i),
@@ -107,6 +109,9 @@ test('the tax report fits every language and screen and stays accessible', async
   )
   await page.route('**/exchange-rates/pending', (r) =>
     r.fulfill({ json: { pending: 12 } }),
+  )
+  await page.route('**/api/tax-report/years', (r) =>
+    r.fulfill({ json: [2026, 2025, 2024] }),
   )
   await page.route('**/api/tax-report?*', (r) => {
     requests.push(new URL(r.request().url()).search)

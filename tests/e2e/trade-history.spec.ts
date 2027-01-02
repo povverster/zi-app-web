@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { languages } from '../../src/i18n/languages'
 import { resources } from '../../src/i18n/resources'
+import { calendarPeriods, checkPeriodMenu } from './period-menu'
 import { expectAlternatingRows } from './rows'
 
 // Invented trades with values that are longer than usual.
@@ -57,7 +58,7 @@ test('the trade history fits every language and screen and stays accessible', as
         page: 1,
         pageSize: 20,
         totalCount: 45,
-        years: [2025, 2024],
+        periods: calendarPeriods([2025, 2024]),
         assets: [{ id: id(31), symbol: 'LONGNAME' }],
       },
     })
@@ -107,13 +108,35 @@ test('the trade history fits every language and screen and stays accessible', as
       expect(heights.filter((height) => height > 50)).toHaveLength(1)
       await expect(page.getByText(t['common.scrollTable'])).toHaveCount(0)
     }
-    const scan = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-    expect(scan.violations).toEqual([])
+    const scan = async (area = 'body') =>
+      expect(
+        (
+          await new AxeBuilder({ page })
+            .include(area)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze()
+        ).violations,
+      ).toEqual([])
+    await scan()
+    await page.evaluate(() => scrollTo(0, 0))
+    for (const width of phone ? [320] : [1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await checkPeriodMenu(page, code, async (name) => {
+        // The open list covers a part of the table.
+        await scan('.period-menu')
+        await page.screenshot({
+          path: info.outputPath(name + '-' + width + '.png'),
+        })
+      })
+      await page.getByRole('button', { name: t['th.clear'] }).click()
+    }
   }
   await page.locator('#language').selectOption('en')
-  await page.getByLabel('Year', { exact: true }).selectOption('2024')
+  const period = (name: string) =>
+    page.getByRole('button', { name: 'Period ' + name })
+  await period('All time').click()
+  await page.getByRole('button', { name: 'Year', exact: true }).click()
+  await page.getByRole('button', { name: '2024', exact: true }).click()
   await page.getByRole('button', { name: 'Amount, USD' }).click()
   await page.getByRole('button', { name: 'Next page' }).click()
   await expect
@@ -123,8 +146,9 @@ test('the trade history fits every language and screen and stays accessible', as
       pageSize: '20',
       sort: 'Amount',
       descending: 'true',
-      year: '2024',
+      from: '2024-01-01',
+      to: '2024-12-31',
       includeSuperseded: 'false',
     })
-  await expect(page.getByLabel('Year', { exact: true })).toBeInViewport()
+  await expect(period('2024')).toBeInViewport()
 })

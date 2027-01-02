@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import {
   Link,
+  Navigate,
   NavLink,
   Outlet,
   Route,
@@ -28,9 +29,10 @@ import {
   useNavigate,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { AppVersion } from '../components/app-version'
 import { LanguagePicker } from '../components/language-picker'
 import { AmountsProvider } from '../components/exact-amounts'
-import { PerformancePage } from '../pages/performance'
+import { CashPage } from '../pages/cash'
 import { HoldingsPage } from '../pages/holdings'
 
 import { AssetEditPage } from '../pages/asset-edit'
@@ -193,8 +195,8 @@ function Layout() {
                       ? /\/import\/?$/.test(pathname)
                         ? 'ti.title'
                         : 'nav.trades'
-                      : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
-                        ? 'perf.title'
+                      : /^\/portfolios\/[^/]+\/cash\/?$/.test(pathname)
+                        ? 'perf.statement'
                         : /^\/portfolios\/[^/]+\/balances(?:\/import)?\/?$/.test(
                               pathname,
                             )
@@ -268,9 +270,15 @@ function Layout() {
                 {t('hs.splits')}
               </NavLink>
               {isUser && (
-                <NavLink to="/tax-report" className="nav-item">
+                // The full name takes two lines. A portfolio has its own tax report.
+                <NavLink
+                  to="/tax-report"
+                  className="nav-item"
+                  title={t('rp.all')}
+                  aria-label={t('rp.all')}
+                >
                   <FileText size={19} aria-hidden="true" />
-                  {t('rp.all')}
+                  {t('rp.title')}
                 </NavLink>
               )}
               {isUser && (
@@ -295,6 +303,7 @@ function Layout() {
                   </NavLink>
                 </>
               )}
+              <AppVersion />
             </WorkspaceMenu>
           )}
         </aside>
@@ -346,12 +355,8 @@ function Layout() {
                 {account.displayName}
               </Link>
             </span>
-            <span>
-              {t(
-                account.role === 'SuperAdmin'
-                  ? 'accounts.admin'
-                  : 'accounts.user',
-              )}
+            <span className={isUser ? 'role-badge' : 'role-badge admin'}>
+              {t(isUser ? 'accounts.user' : 'accounts.admin')}
             </span>
           </div>
         )}
@@ -389,9 +394,11 @@ export function App() {
             <Route path="portfolios/new" element={<PortfolioCreatePage />} />
             <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
             <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
+            <Route path="portfolios/:id/cash" element={<CashPage />} />
+            {/* The chart is on the portfolio page now. */}
             <Route
               path="portfolios/:id/performance"
-              element={<PerformancePage />}
+              element={<Navigate to=".." relative="path" replace />}
             />
             <Route
               path="portfolios/:id/cash/import"

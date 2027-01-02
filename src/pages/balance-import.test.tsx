@@ -95,6 +95,7 @@ function start(write: (row: { date: string }) => Response, data = portfolio) {
     depositsKnownFrom: null,
     depositsKnownThrough: null,
     records: [],
+    periods: [],
     summary: null,
   }
   vi.stubGlobal(

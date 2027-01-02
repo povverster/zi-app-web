@@ -32,8 +32,6 @@ const en = {
   'hs.currency': 'Currency',
   'hs.apply': 'Show holdings',
   'hs.current': 'Show current holdings',
-  'hs.timeInvalid':
-    'Enter a timestamp with seconds and an explicit UTC offset or Z.',
   'hs.held': 'You hold: {{total}}',
   'hs.sold': 'Sold: {{total}}',
   'hs.portfolioTotals': 'Realized results',
@@ -43,16 +41,16 @@ const en = {
   'hs.allSold': 'You have no open positions. All assets are sold.',
   'hs.empty': 'There are no trades up to this date.',
   'hs.addSplit': 'Record a split',
-  'hs.include': 'Include superseded split revisions',
+  'hs.include': 'Show old versions of corrected splits',
   'hs.noSplits': 'No split records on this page.',
   'hs.correctSplit': 'Correct split',
   'hs.saveCorrection': 'Confirm split correction',
   'hs.saveSplit': 'Confirm split',
   'hs.source': 'Source reference',
-  'hs.effective': 'Original effective timestamp',
-  'hs.effectiveUtc': 'Stored effective time (UTC)',
-  'hs.legacyTime':
-    'Copy the timestamp from the source notice. Stored effective time (UTC)',
+  'hs.splitDate': 'Split date',
+  'hs.splitDateHelp':
+    'The first day the asset trades at the new price. The app adds the time itself: 00:00 in New York.',
+  'hs.effective': 'Takes effect (New York time)',
   'hs.newUnits': 'New units',
   'hs.oldUnits': 'For this many old units',
   'hs.ratioInvalid':
@@ -112,8 +110,6 @@ const uk: Record<keyof typeof en, string> = {
   'hs.currency': 'Валюта',
   'hs.apply': 'Показати позиції',
   'hs.current': 'Показати поточні позиції',
-  'hs.timeInvalid':
-    'Введіть дату і час із секундами та явним зміщенням від UTC або Z.',
   'hs.held': 'У портфелі: {{total}}',
   'hs.sold': 'Продано: {{total}}',
   'hs.portfolioTotals': 'Реалізовані результати',
@@ -123,16 +119,16 @@ const uk: Record<keyof typeof en, string> = {
   'hs.allSold': 'Відкритих позицій немає. Усі активи продано.',
   'hs.empty': 'До цієї дати немає угод.',
   'hs.addSplit': 'Додати спліт',
-  'hs.include': 'Показати замінені версії сплітів',
+  'hs.include': 'Показати старі версії виправлених сплітів',
   'hs.noSplits': 'На цій сторінці немає записів про спліти.',
   'hs.correctSplit': 'Виправити спліт',
   'hs.saveCorrection': 'Підтвердити виправлення спліту',
   'hs.saveSplit': 'Підтвердити спліт',
   'hs.source': 'Посилання або назва джерела',
-  'hs.effective': 'Початкові дата й час набуття чинності',
-  'hs.effectiveUtc': 'Збережений час набуття чинності (UTC)',
-  'hs.legacyTime':
-    'Введіть час із повідомлення про спліт. Збережений час (UTC)',
+  'hs.splitDate': 'Дата спліту',
+  'hs.splitDateHelp':
+    'Перший день, коли актив торгується за новою ціною. Час застосунок додає сам: 00:00 у Нью-Йорку.',
+  'hs.effective': 'Набуває чинності (час Нью-Йорка)',
   'hs.newUnits': 'Кількість нових одиниць',
   'hs.oldUnits': 'За таку кількість старих одиниць',
   'hs.ratioInvalid':
@@ -192,8 +188,6 @@ const ru: Record<keyof typeof en, string> = {
   'hs.currency': 'Валюта',
   'hs.apply': 'Показать позиции',
   'hs.current': 'Показать текущие позиции',
-  'hs.timeInvalid':
-    'Введите дату и время с секундами и явным смещением от UTC или Z.',
   'hs.held': 'В портфеле: {{total}}',
   'hs.sold': 'Продано: {{total}}',
   'hs.portfolioTotals': 'Реализованные результаты',
@@ -203,16 +197,16 @@ const ru: Record<keyof typeof en, string> = {
   'hs.allSold': 'Открытых позиций нет. Все активы проданы.',
   'hs.empty': 'До этой даты нет сделок.',
   'hs.addSplit': 'Добавить сплит',
-  'hs.include': 'Показать заменённые версии сплитов',
+  'hs.include': 'Показать старые версии исправленных сплитов',
   'hs.noSplits': 'На этой странице нет записей о сплитах.',
   'hs.correctSplit': 'Исправить сплит',
   'hs.saveCorrection': 'Подтвердить исправление сплита',
   'hs.saveSplit': 'Подтвердить сплит',
   'hs.source': 'Ссылка или название источника',
-  'hs.effective': 'Исходные дата и время вступления в силу',
-  'hs.effectiveUtc': 'Сохранённое время вступления в силу (UTC)',
-  'hs.legacyTime':
-    'Введите время из уведомления о сплите. Сохранённое время (UTC)',
+  'hs.splitDate': 'Дата сплита',
+  'hs.splitDateHelp':
+    'Первый день, когда актив торгуется по новой цене. Время приложение добавляет само: 00:00 в Нью-Йорке.',
+  'hs.effective': 'Вступает в силу (время Нью-Йорка)',
   'hs.newUnits': 'Количество новых единиц',
   'hs.oldUnits': 'За такое количество старых единиц',
   'hs.ratioInvalid':

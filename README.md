@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/povverster/zi-app-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/povverster/zi-app-web/actions/workflows/ci.yml)
 
-Track trades, compare portfolio returns and review yearly reports in English, Ukrainian or Russian. The React client uses the [ZiApp API](https://github.com/povverster/zi-app-api) for ownership checks, FIFO calculations and exports.
+Track trades, see what your portfolios are worth, compare them with the S&P 500 and get a tax report in English, Ukrainian or Russian. The React client uses the [ZiApp API](https://github.com/povverster/zi-app-api) for ownership checks, FIFO calculations and exports.
 
-![ZiApp showing a fictional portfolio and S&P 500 comparison](docs/performance-demo.png)
+![ZiApp with the value of an invented portfolio, its shares and the S&P 500](docs/value-demo.png)
 
-_The demo account, holdings and benchmark series are synthetic._
+_The account, the assets and all amounts are invented._
 
 **Public repository.** Use synthetic data for examples, tests and screenshots. See [how to keep your data private](https://github.com/povverster/zi-app-deploy/blob/main/docs/08-public-repositories.md) before pushing changes.
 
@@ -34,7 +34,7 @@ Open **Trade history** on a portfolio to record a buy or sell, correct a trade, 
 
 Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in navigation for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
 
-Open **Tax report** on a portfolio, or **Tax report for all portfolios** in the menu, to see the sales, dividends and tax of a year, a quarter or your own dates and to download them as an Excel file. Enter the rates of each year under **Tax settings**. [Tax report guide](docs/tax-report-ui.md)
+Open **Tax report** on a portfolio, or **Tax report** in the menu for all of them, to see the sales, dividends and tax of a year, a quarter or your own dates and to download them as an Excel file. Enter the rates of each year under **Tax settings**. [Tax report guide](docs/tax-report-ui.md)
 
 ## Start locally
 
@@ -226,6 +226,6 @@ they apply to future major releases as well.
 
 ## Handoff
 
-Read [AGENTS.md](AGENTS.md) for the roadmap, the [tax report guide](docs/tax-report-ui.md) for the latest reporting screens and the [performance contract](../zi-app-api/docs/performance/portfolio-performance.md) for the daily-close store and backend cash statement API.
+Read [AGENTS.md](AGENTS.md) for the roadmap, the [tax report guide](docs/tax-report-ui.md) for the latest reporting screens and the [value contract](../zi-app-api/docs/performance/portfolio-performance.md) for the chart and the cash statement.
 
-Open `/portfolios/:id/performance` for USD cash entry, daily charts and S&P 500 comparison tables in English, Ukrainian or Russian. Prices and benchmark levels are synthetic. Without observations you will see gaps. See the [performance screen guide](docs/performance-ui.md) for the example, date controls and test instructions.
+The [value guide](docs/performance-ui.md) explains the chart, the shares and the notices about prices.

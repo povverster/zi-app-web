@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Route, Routes, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { useBalanceFormat } from '../use-balance-format'
 import { ApiRead } from '../../components/api-read'
 import { Button } from '../../components/ui/button'
 import {
@@ -74,6 +75,7 @@ function Details({
   row: Trade
   archived: boolean
 }) {
+  const { recorded } = useBalanceFormat()
   const { t, i18n } = useTranslation()
   const facts = [
     ['tr.side', t('tr.' + row.side)],
@@ -81,8 +83,8 @@ function Details({
     ['tr.price', displayDecimal(row.unitPriceUsd, i18n.resolvedLanguage)],
     ['tr.fee', displayDecimal(row.feeUsd, i18n.resolvedLanguage)],
     [
-      row.executedAtOriginal ? 'tr.brokerTime' : 'tr.storedUtc',
-      row.executedAtOriginal ?? row.executedAtUtc,
+      row.executedAtOriginal ? 'tr.brokerTime' : 'tr.stored',
+      recorded(row.executedAtOriginal ?? row.executedAtUtc),
     ],
     ['tr.brokerId', row.brokerTransactionId],
   ]

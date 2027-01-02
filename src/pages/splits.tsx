@@ -6,7 +6,6 @@ import { ApiRead } from '../components/api-read'
 import { Button } from '../components/ui/button'
 import { isPortfolioId, pageSize } from '../api/portfolios'
 import {
-  brokerInstant,
   displayDecimal,
   inputDecimal,
   readInstrument,
@@ -19,10 +18,12 @@ import {
   validRatio,
   type Split,
 } from '../api/holdings'
+import { newYorkTime, splitDay, splitStart } from '../api/split-day'
 import { AssetCatalog } from './trading/asset-catalog'
 import { Field, Message, Pager } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
 import { useTradePost } from './trading/use-trade-post'
+import { useBalanceFormat } from './use-balance-format'
 
 export function SplitCatalogPage() {
   const navigate = useNavigate(),
@@ -51,6 +52,7 @@ export function SplitCatalogPage() {
   )
 }
 function SplitList({ base, admin }: { base: string; admin: boolean }) {
+  const { day } = useBalanceFormat()
   const { t, i18n } = useTranslation(),
     [all, setAll] = useState(false),
     [page, setPage] = useState(1)
@@ -101,7 +103,7 @@ function SplitList({ base, admin }: { base: string; admin: boolean }) {
                         {displayDecimal(s.numerator, i18n.resolvedLanguage)} :{' '}
                         {displayDecimal(s.denominator, i18n.resolvedLanguage)}
                       </strong>{' '}
-                      · {s.effectiveAtOriginal ?? s.effectiveAtUtc}
+                      · {day(splitDay(s.effectiveAtUtc))}
                     </Link>
                     {s.sourceReference && <span>{s.sourceReference}</span>}
                     {s.isSuperseded && <span>{t('tr.superseded')}</span>}
@@ -135,6 +137,7 @@ function SplitEditor({
   instrument: Instrument
   original?: Split
 }) {
+  const { moment } = useBalanceFormat()
   const { t, i18n } = useTranslation(),
     navigate = useNavigate()
   const write = useTradePost(ledgerError)
@@ -154,8 +157,13 @@ function SplitEditor({
             e.preventDefault()
             const data = new FormData(e.currentTarget)
             const value = (key: string) => String(data.get(key) ?? '').trim()
+            const effectiveAt = splitStart(value('day'))
+            if (!effectiveAt) {
+              write.setError('hs.dateInvalid')
+              return
+            }
             const input = {
-              effectiveAt: value('effectiveAt'),
+              effectiveAt,
               numerator: inputDecimal(
                 value('numerator'),
                 i18n.resolvedLanguage,
@@ -167,10 +175,6 @@ function SplitEditor({
               sourceReference: value('source'),
             }
             const reason = value('reason')
-            if (!brokerInstant.test(input.effectiveAt)) {
-              write.setError('hs.timeInvalid')
-              return
-            }
             if (!validRatio(input.numerator, input.denominator)) {
               write.setError('hs.ratioInvalid')
               return
@@ -184,18 +188,18 @@ function SplitEditor({
           }}
         >
           <Field
-            label="hs.effective"
-            name="effectiveAt"
-            defaultValue={original?.effectiveAtOriginal ?? ''}
-            placeholder="2025-01-02T14:00:00+02:00"
-            maxLength={32}
+            label="hs.splitDate"
+            name="day"
+            type="date"
+            min="1970-01-01"
+            max="9999-12-31"
+            defaultValue={original && splitDay(original.effectiveAtUtc)}
+            aria-describedby="split-date-help"
             required
           />
-          {original?.effectiveAtOriginal === null && (
-            <p>
-              {t('hs.legacyTime')} · {original.effectiveAtUtc}
-            </p>
-          )}
+          <p id="split-date-help" className="form-help">
+            {t('hs.splitDateHelp')}
+          </p>
           <div className="ratio-fields">
             <Field
               label="hs.newUnits"
@@ -247,7 +251,7 @@ function SplitEditor({
                     ' : ' +
                     local(review.input.denominator),
                 ],
-                ['hs.effective', review.input.effectiveAt],
+                ['hs.effective', moment(newYorkTime(review.input.effectiveAt))],
                 ['hs.source', review.input.sourceReference],
                 ['tr.reason', review.reason],
               ].map(
@@ -308,6 +312,7 @@ function RecordView({
   admin: boolean
   correct?: boolean
 }) {
+  const { moment } = useBalanceFormat()
   const { t, i18n } = useTranslation(),
     { splitId = '' } = useParams()
   const path = '/api' + base + '/' + splitId
@@ -344,13 +349,15 @@ function RecordView({
                       ' : ' +
                       displayDecimal(s.denominator, i18n.resolvedLanguage),
                   ],
-                  [
-                    s.effectiveAtOriginal ? 'hs.effective' : 'hs.effectiveUtc',
-                    s.effectiveAtOriginal ?? s.effectiveAtUtc,
-                  ],
+                  ['hs.effective', moment(newYorkTime(s.effectiveAtUtc))],
                   ['hs.source', s.sourceReference ?? t('hs.unrecorded')],
                   ['tr.actor', s.recordedByAccountId ?? t('hs.unrecorded')],
-                  ['hs.recorded', s.recordedAtUtc ?? t('hs.unrecorded')],
+                  [
+                    'hs.recorded',
+                    s.recordedAtUtc
+                      ? moment(s.recordedAtUtc)
+                      : t('hs.unrecorded'),
+                  ],
                   ['tr.reason', s.correctionReason],
                 ].map(
                   ([key, v]) =>

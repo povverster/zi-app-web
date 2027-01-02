@@ -8,6 +8,7 @@ import { Button } from './ui/button'
 export function ApiRead<T>({
   path,
   parse,
+  refresh = 0,
   children,
   errorKey = portfolioError,
   loadingKey = 'tr.loading',
@@ -16,6 +17,8 @@ export function ApiRead<T>({
   loadingKey?: string
   path: string
   parse: (raw: unknown, signal: AbortSignal) => T | Promise<T>
+  /** Another number loads the same path again. The old content stays until then. */
+  refresh?: number
   children: (data: T) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -34,7 +37,7 @@ export function ApiRead<T>({
         if (!request.signal.aborted) setResult({ error: errorKey(error) })
       })
     return () => request.abort()
-  }, [path, parse, attempt, errorKey])
+  }, [path, parse, refresh, attempt, errorKey])
   if (!result) return loadingKey ? <p role="status">{t(loadingKey)}</p> : null
   if ('error' in result)
     return (

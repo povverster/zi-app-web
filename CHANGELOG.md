@@ -28,6 +28,32 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- **Overview** shows the value of all portfolios instead of a welcome text. The portfolio page begins with the value and the shares, and **Record your balance** moved to its end. The cash statement is at `/portfolios/:id/cash`, and the old Performance page is gone.
+
+- The **Year** list of Dividends became **Period**, with the same choices as in the trade history. The page still opens with the current year. Deploy the matching API first.
+
+- The lists of years in the tax report and the tax settings start with the first year that has a trade, a dividend or saved tax rates, instead of 2000. Deploy the matching API first.
+
+- Menu items take one line in every language. The menu now says **Tax report**, and its page still says that it covers all portfolios.
+
+- The role of the signed-in account is a badge in the strip at the top. It has a soft shade of the theme's color for a user and the full color for an administrator.
+
+- The cards on the overview no longer have the numbers 01 to 03.
+
+- The **Year** filter of the trade history became **Period**: the last 7 days, today, yesterday, a month, a quarter, a year or your own dates. Deploy the matching API first.
+
+- Asset names in Holdings stay on one line. The name column is wider, because the symbols and numbers need less room.
+
+- Deposits and dividends count as complete through the day before the Freedom24 files were exported, and the import page shows that day before you confirm. When only the last days are missing, for up to a month, the portfolio and the tax report show a quiet line instead of a warning. Deploy the matching API first.
+
+- Recording or correcting a trade and the cash statement ask for a date, a time and a time zone instead of a timestamp with an offset. The opening balance and the confirmed periods of the cash statement show Kyiv time instead of UTC. The page of a trade shows them in a readable form.
+
+- Recording or correcting a split needs only its date. The app adds the time, midnight in New York, with the right offset. The splits page and Holdings show a readable date, and the details show the New York time.
+
+- **Import assets from broker files** shows the added, known and deleted assets with symbols and names in columns, like the catalog. So does the list of assets to delete in the catalog.
+
+- The checkbox on the splits page now says **Show old versions of corrected splits**, and such a record is marked **Old version**.
+
 - Everyone can change their preferred language in **My account**, and administrators can change it for other people. The app opens in it after sign-in. Deploy the matching API first.
 
 - Every list and table has alternating row colors instead of lines between the rows. In the sales, the USD and UAH lines of one sale share a color. The selected day in Performance has a mark at its start, and an open asset in Holdings stays highlighted.
@@ -68,7 +94,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
 
-- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and tax report pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
+- Administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and tax report pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
 
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
@@ -81,6 +107,14 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- A [chart of the value](docs/performance-ui.md#value-and-shares) for each portfolio and for all of them together, with the profit, the same money in the S&P 500 and a choice of periods. **What you own** shows the share, the value and the profit of each asset. Deploy the matching API first.
+- Notices when prices are still loading, old, missing or do not match the trades. Administrators see on their overview which prices could not be loaded and why.
+- **Dividends** has a bar for each month, quarter or year.
+
+- **Your result** can show one month, quarter or year or your own dates instead of all time. The comparison with the S&P 500 then starts again with the balance at the beginning of the period. Deploy the matching API first.
+
+- The menu shows the app version, now 1.2.0, and the day of its release. Administrators also see the version of the API on the **Connection** page. [How it works](docs/ci-cd.md#app-version). Deploy the matching API first.
 
 - Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account, and the browser keeps it for the sign-in page. The default is green, light or dark like the device. Deploy the matching API first.
 
@@ -110,17 +144,17 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Creating an account and resetting someone's password now ask for the password twice. A typing mistake no longer leaves the person unable to sign in.
 
-- Super administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
+- Administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
 
 - Added **My account** in English, Ukrainian and Russian. Select your name at the top to change your name, email address or password. Changing the email or password signs out your other devices. This needs the matching API change.
 
-- Super administrators have an **Accounts** page. It lists the other accounts and lets them change a person's name, email or role, reset a password, and disable, enable or permanently delete the account. Disabling and deleting are in a red **Danger zone** and need the person's name typed by hand; pasting is blocked. It replaces **Create account** in the menu, which is now a button on that page. Deploy the matching API first.
+- Administrators have an **Accounts** page. It lists the other accounts and lets them change a person's name, email or role, reset a password, and disable, enable or permanently delete the account. Disabling and deleting are in a red **Danger zone** and need the person's name typed by hand; pasting is blocked. It replaces **Create account** in the menu, which is now a button on that page. Deploy the matching API first.
 
 - Added a pull request template for review steps, test results and related changes across repositories.
 
 - Added the non-root Caddy web image with deep links, same-origin API routing and HTTPS support. Pull requests test the image. Reviewed merges publish a digest to GitHub Container Registry and can request a verified [staging deployment](docs/ci-cd.md) once enabled.
 
-- Added desktop and narrow mobile browser journeys from super-admin provisioning through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
+- Added desktop and narrow mobile browser journeys from creating accounts as an administrator through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
 
 - Added the English, Ukrainian and Russian portfolio cash editor, interactive daily valuation and return charts, and S&P 500 comparison and cash tables. Missing data breaks the lines. Concurrent edits can be reviewed before discarding a draft.
 
@@ -138,9 +172,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Added annual portfolio report screens in English, Ukrainian and Russian. Owners can save a yearly FIFO draft, inspect signed USD/UAH results and source records, compare later changes and download the original CSV and JSON, including for archived portfolios.
 
-- Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Super admins can review and record splits and corrections for an instrument across portfolios.
+- Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Administrators can review and record splits and corrections for an instrument across portfolios.
 
-- Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Super admins can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
+- Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Administrators can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
 
 - Private USD portfolio management in English, Ukrainian and Russian. Users can
   create multiple portfolios, page through their list, rename a portfolio and
@@ -150,7 +184,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
   The shared write helper now supports CSRF-protected PUT for renames.
 
 - English/Ukrainian/Russian login, cookie-session restoration, logout, protected
-  routes and super-admin account creation with explicit elevated-role confirmation.
+  routes and administrator account creation with explicit elevated-role confirmation.
 - Loading/retry, failed-login, session-expiry and forbidden states; language mapping,
   password clearing, duplicate-submit protection and focus/cross-tab revalidation.
 - Same-origin CSRF-protected writes with fresh tokens and no automatic replay.

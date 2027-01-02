@@ -275,7 +275,7 @@ describe('holdings', () => {
     ])
     await openAssets()
     const text = screen.getByRole('main').textContent
-    expect(text).toContain('Splits (1)Oct 11, 2024 04:00 · 3 : 1')
+    expect(text).toContain('Splits (1)Oct 11, 2024 · 3 : 1')
     expect(table('Open FIFO lots')).toEqual([
       'Dec 31, 2024 23:30 | 2 | 42.0385 | 1.00 | 2.00 | 3.00 | 4.00',
     ])
