@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import { ApiRead } from '../../components/api-read'
 import { AmountTable } from '../../components/ledger-money'
+import { PeriodMenu } from '../../components/period-menu'
 import { Button } from '../../components/ui/button'
 import type { Portfolio } from '../../api/portfolios'
 import { tradingError } from '../../api/trading'
@@ -56,7 +57,7 @@ function Filters({
   view,
   onView,
   data,
-}: ViewProps & { data: Pick<TradeHistory, 'assets' | 'years'> }) {
+}: ViewProps & { data: Pick<TradeHistory, 'assets' | 'periods'> }) {
   const { t } = useBalanceFormat()
   const change = (next: Partial<TradeView>) =>
     onView({ ...view, page: 1, ...next })
@@ -87,17 +88,12 @@ function Filters({
           <option value="Buy">{t('tr.Buy')}</option>
           <option value="Sell">{t('tr.Sell')}</option>
         </Select>
-        <Select
-          name="year"
-          label={t('th.year')}
-          value={view.year}
-          onChange={(year) => change({ year })}
-        >
-          {all}
-          {data.years.map((year) => (
-            <option key={year}>{year}</option>
-          ))}
-        </Select>
+        <PeriodMenu
+          recent
+          value={view.from ? { from: view.from, to: view.to } : null}
+          periods={data.periods}
+          onChange={(period) => change(period ?? { from: '', to: '' })}
+        />
         <Select
           name="size"
           label={t('th.size')}
@@ -207,7 +203,7 @@ export function History({
   const { t } = useBalanceFormat()
   const [refresh, setRefresh] = useState(0)
   const top = useRef<HTMLDivElement>(null)
-  const filtered = view.instrumentId || view.side || view.year
+  const filtered = view.instrumentId || view.side || view.from
   return (
     <>
       <h1>{t('nav.trades')}</h1>
@@ -272,7 +268,8 @@ export function History({
                         page: 1,
                         instrumentId: firstView.instrumentId,
                         side: firstView.side,
-                        year: firstView.year,
+                        from: firstView.from,
+                        to: firstView.to,
                       })
                     }
                   >

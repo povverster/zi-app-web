@@ -38,6 +38,7 @@ test('the Excel import fits every language and screen and stays accessible', asy
         depositsKnownFrom: null,
         depositsKnownThrough: null,
         records: [existing],
+        periods: [],
         summary: null,
       },
     }),

@@ -6,7 +6,6 @@ import {
   readBalances,
   type BalanceRow,
   type Balances,
-  type BalanceSummary,
 } from '../api/balances'
 import {
   isPortfolioId,
@@ -23,18 +22,15 @@ import { BalanceMetrics, RecordForm } from './balance-card'
 import { Message, Pager } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 import { useBalanceFormat } from './use-balance-format'
+import { usePeriodChoice, type PeriodChoice } from './use-period-choice'
 import './performance.css'
 
-function Result({
-  data,
-  summary,
-  portfolio,
-}: {
-  data: Balances
-  summary: BalanceSummary
-  portfolio: Portfolio
-}) {
+function Result(
+  props: PeriodChoice & { data: Balances; portfolio: Portfolio },
+) {
   const { t, usd, change, percent } = useBalanceFormat()
+  const { summary } = props.data
+  if (!summary) return <BalanceMetrics {...props} />
   const rows = [
     ['bl.start', usd(summary.startUsd), usd(summary.startUsd)],
     ['bl.deposits', usd(summary.depositsUsd), usd(summary.depositsUsd)],
@@ -53,7 +49,7 @@ function Result({
   ] as const
   return (
     <>
-      <BalanceMetrics data={data} summary={summary} portfolio={portfolio} />
+      <BalanceMetrics {...props} />
       <AmountTable caption={t('bl.details')}>
         <thead>
           <tr>
@@ -87,7 +83,7 @@ function DeleteRecord({
 }: {
   path: string
   row: BalanceRow
-  onDeleted: (data: Balances) => void
+  onDeleted: () => void
 }) {
   const { t, day, usd, level } = useBalanceFormat()
   const write = useTradePost(balanceError)
@@ -205,21 +201,23 @@ function Records({
   )
 }
 
-export function BalanceWorkspace({
+function BalanceWorkspace({
   portfolio,
-  initial,
-}: {
+  data,
+  onChanged,
+  ...choice
+}: PeriodChoice & {
   portfolio: Portfolio
-  initial: Balances
+  data: Balances
+  onChanged: () => void
 }) {
   const { t } = useTranslation()
-  const [data, setData] = useState(initial)
   const [editing, setEditing] = useState<BalanceRow | null>(null)
   const [done, setDone] = useState<{ count: number; text: string } | null>(null)
   const [tab, setTab] = useState('')
   const path = '/api/portfolios/' + portfolio.id + '/balances'
-  const changed = (text: string) => (next: Balances) => {
-    setData(next)
+  const changed = (text: string) => () => {
+    onChanged()
     setEditing(null)
     setDone({ count: (done?.count ?? 0) + 1, text })
   }
@@ -249,7 +247,7 @@ export function BalanceWorkspace({
           {t(done.text)}
         </p>
       )}
-      {!data.summary && (
+      {data.records.length < 2 && (
         <p>
           {t(data.records.length ? 'bl.more' : 'bl.none')}{' '}
           {!portfolio.isArchived && (
@@ -264,17 +262,13 @@ export function BalanceWorkspace({
             open={tab}
             onOpen={setTab}
             tabs={[
-              ...(data.summary
+              ...(data.records.length > 1
                 ? [
                     {
                       id: 'result',
                       label: t('bl.yourResult'),
                       content: (
-                        <Result
-                          data={data}
-                          summary={data.summary}
-                          portfolio={portfolio}
-                        />
+                        <Result {...choice} data={data} portfolio={portfolio} />
                       ),
                     },
                   ]
@@ -304,6 +298,35 @@ export function BalanceWorkspace({
   )
 }
 
+function Comparison({ portfolio }: { portfolio: Portfolio }) {
+  const { t } = useTranslation()
+  const { query, ...choice } = usePeriodChoice()
+  const [changes, setChanges] = useState(0)
+  const base = '/portfolios/' + portfolio.id
+  return (
+    <>
+      <Link className="portfolio-back" to={base + query}>
+        {portfolio.name}
+      </Link>
+      <h1>{t('bl.title')}</h1>
+      <ApiRead
+        path={'/api' + base + '/balances' + query}
+        parse={readBalances}
+        refresh={changes}
+      >
+        {(data) => (
+          <BalanceWorkspace
+            {...choice}
+            portfolio={portfolio}
+            data={data}
+            onChanged={() => setChanges((n) => n + 1)}
+          />
+        )}
+      </ApiRead>
+    </>
+  )
+}
+
 export function BalancesPage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
@@ -311,25 +334,7 @@ export function BalancesPage() {
     <section className="page portfolio-page trade-workspace ledger-page performance">
       {isPortfolioId(id) ? (
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
-          {(portfolio) => (
-            <>
-              <Link
-                className="portfolio-back"
-                to={'/portfolios/' + portfolio.id}
-              >
-                {portfolio.name}
-              </Link>
-              <h1>{t('bl.title')}</h1>
-              <ApiRead
-                path={'/api/portfolios/' + portfolio.id + '/balances'}
-                parse={readBalances}
-              >
-                {(data) => (
-                  <BalanceWorkspace portfolio={portfolio} initial={data} />
-                )}
-              </ApiRead>
-            </>
-          )}
+          {(portfolio) => <Comparison portfolio={portfolio} />}
         </ApiRead>
       ) : (
         <h1>{t('pf.missing')}</h1>

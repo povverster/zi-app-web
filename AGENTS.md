@@ -194,6 +194,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
 - **Raise the [app version](docs/ci-cd.md#app-version) in every task that changes the app**, once for everything merged together. You decide which number: the first for a very big change, the second for something new, the third for a fix. Say which version it became and why. The API has its own version and the same rule.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
+- Use `src/components/period-menu.tsx` where people choose a period. The user chose its options.
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
 - GitHub's Linux has no Segoe UI and shows the wider Arial. A browser test that measures rows or widths must set Arial, as `trade-history.spec.ts` does.
@@ -300,6 +301,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 **Your result** and the trade history got one period menu (`src/components/period-menu.tsx`) with months, quarters, years and own dates. `npm run check` passed with 406 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
 
 On 2027-01-02 asset names in Holdings got enough room to stay on one line from a window of 1280 pixels. `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change.
 

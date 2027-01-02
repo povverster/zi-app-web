@@ -7,36 +7,32 @@ import {
   validLevel,
   type BalanceRow,
   type Balances,
-  type BalanceSummary,
 } from '../api/balances'
 import { gapClass, unknownDays } from '../api/coverage'
+import { today, type Period } from '../api/periods'
 import type { Portfolio } from '../api/portfolios'
 import { displayDecimal, inputDecimal } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { PeriodMenu } from '../components/period-menu'
 import { Button } from '../components/ui/button'
 import { Field, Message } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 import { useBalanceFormat } from './use-balance-format'
+import { usePeriodChoice, type PeriodChoice } from './use-period-choice'
 import './performance.css'
-
-function today() {
-  const now = new Date()
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-  return local.toISOString().slice(0, 10)
-}
 
 function DepositWarnings({
   data,
+  summary,
   portfolio,
 }: {
   data: Balances
+  summary: Period
   portfolio: Portfolio
 }) {
   const { t, day } = useBalanceFormat()
   const { depositsKnownFrom: from, depositsKnownThrough: through } = data
-  const first = data.records[0]!.date
-  const last = data.records.at(-1)!.date
-  const gap = through ? unknownDays(through, last) : Infinity
+  const gap = through ? unknownDays(through, summary.to) : Infinity
   const unknown = !through
     ? t('bl.noDeposits')
     : gap > 0
@@ -54,7 +50,7 @@ function DepositWarnings({
           )}
         </p>
       )}
-      {from && first < from && (
+      {from && summary.from < from && (
         <p className="perf-warning">
           {t('bl.depositsFrom', { date: day(from) })}
         </p>
@@ -63,16 +59,32 @@ function DepositWarnings({
   )
 }
 
+/** The result for the chosen period. */
 export function BalanceMetrics({
   data,
-  summary,
   portfolio,
-}: {
-  data: Balances
-  summary: BalanceSummary
-  portfolio: Portfolio
-}) {
+  period,
+  onPeriod,
+}: PeriodChoice & { data: Balances; portfolio: Portfolio }) {
   const { t, day, usd, change } = useBalanceFormat()
+  const { summary } = data
+  const menu = (
+    <div className="balance-period">
+      <PeriodMenu value={period} periods={data.periods} onChange={onPeriod} />
+      {summary && (
+        <p className="perf-note">
+          {day(summary.from)} – {day(summary.to)}
+        </p>
+      )}
+    </div>
+  )
+  if (!summary)
+    return (
+      <>
+        {menu}
+        <p>{t('bl.noResult')}</p>
+      </>
+    )
   const metrics = [
     ['bl.portfolio', usd(summary.balanceUsd)],
     ['bl.sameMoney', usd(summary.indexBalanceUsd)],
@@ -80,9 +92,7 @@ export function BalanceMetrics({
   ] as const
   return (
     <>
-      <p className="perf-note">
-        {day(data.records[0]!.date)} – {day(data.records.at(-1)!.date)}
-      </p>
+      {menu}
       <dl className="perf-metrics">
         {metrics.map(([label, value]) => (
           <div key={label}>
@@ -91,7 +101,7 @@ export function BalanceMetrics({
           </div>
         ))}
       </dl>
-      <DepositWarnings data={data} portfolio={portfolio} />
+      <DepositWarnings data={data} summary={summary} portfolio={portfolio} />
     </>
   )
 }
@@ -124,7 +134,7 @@ export function RecordForm({
   path: string
   records: BalanceRow[]
   editing: BalanceRow | null
-  onSaved: (data: Balances) => void
+  onSaved: () => void
   onCancel?: () => void
   intro?: string
   actions?: ReactNode
@@ -225,21 +235,16 @@ export function RecordForm({
   )
 }
 
-function Card({
-  portfolio,
-  initial,
-}: {
-  portfolio: Portfolio
-  initial: Balances
-}) {
+/** The result and the form on the portfolio page. */
+export function BalanceCard({ portfolio }: { portfolio: Portfolio }) {
   const { t, day, usd } = useBalanceFormat()
-  const [data, setData] = useState(initial)
+  const { query, ...choice } = usePeriodChoice()
   const [saved, setSaved] = useState(0)
   const page = '/portfolios/' + portfolio.id + '/balances'
-  const last = data.records.at(-1)
-  const intro = last
-    ? t('bl.last', { date: day(last.date), balance: usd(last.balanceUsd) })
-    : t('bl.howTo')
+  const intro = (last?: BalanceRow) =>
+    last
+      ? t('bl.last', { date: day(last.date), balance: usd(last.balanceUsd) })
+      : t('bl.howTo')
   return (
     <>
       {saved > 0 && (
@@ -247,53 +252,51 @@ function Card({
           {t('bl.saved')}
         </p>
       )}
-      {last && (
-        <section className="portfolio-panel" aria-labelledby="balance-result">
-          <h2 id="balance-result">{t('bl.yourResult')}</h2>
-          {data.summary ? (
-            <BalanceMetrics
-              data={data}
-              summary={data.summary}
-              portfolio={portfolio}
-            />
-          ) : (
-            <p>{t('bl.more')}</p>
-          )}
-          <p className="perf-note">
-            <Link to={page}>{t('bl.all')}</Link>
-          </p>
-        </section>
-      )}
-      {!portfolio.isArchived && (
-        <RecordForm
-          key={saved}
-          path={'/api' + page}
-          records={data.records}
-          editing={null}
-          intro={intro}
-          onSaved={(next) => {
-            setData(next)
-            setSaved(saved + 1)
-          }}
-          actions={
-            <Button variant="secondary" asChild>
-              <Link to={page + '/import'}>{t('bi.title')}</Link>
-            </Button>
-          }
-        />
-      )}
+      <ApiRead
+        path={'/api' + page + query}
+        parse={readBalances}
+        refresh={saved}
+      >
+        {(data) => (
+          <>
+            {data.records.length > 0 && (
+              <section
+                className="portfolio-panel"
+                aria-labelledby="balance-result"
+              >
+                <h2 id="balance-result">{t('bl.yourResult')}</h2>
+                {data.records.length > 1 ? (
+                  <BalanceMetrics
+                    {...choice}
+                    data={data}
+                    portfolio={portfolio}
+                  />
+                ) : (
+                  <p>{t('bl.more')}</p>
+                )}
+                <p className="perf-note">
+                  <Link to={page + query}>{t('bl.all')}</Link>
+                </p>
+              </section>
+            )}
+            {!portfolio.isArchived && (
+              <RecordForm
+                key={saved}
+                path={'/api' + page}
+                records={data.records}
+                editing={null}
+                intro={intro(data.records.at(-1))}
+                onSaved={() => setSaved(saved + 1)}
+                actions={
+                  <Button variant="secondary" asChild>
+                    <Link to={page + '/import'}>{t('bi.title')}</Link>
+                  </Button>
+                }
+              />
+            )}
+          </>
+        )}
+      </ApiRead>
     </>
-  )
-}
-
-/** The result and the form on the portfolio page. */
-export function BalanceCard({ portfolio }: { portfolio: Portfolio }) {
-  return (
-    <ApiRead
-      path={'/api/portfolios/' + portfolio.id + '/balances'}
-      parse={readBalances}
-    >
-      {(data) => <Card portfolio={portfolio} initial={data} />}
-    </ApiRead>
   )
 }

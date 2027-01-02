@@ -7,7 +7,8 @@ Open **Portfolios → a portfolio → Trade history** to [review trades](#find-a
 The newest trades come first. Each one takes one line: date and time as the broker recorded them, asset, type, quantity, price, amount without the fee, fee and NBU rate.
 
 - Select a column heading to sort by it. Select it again to turn the order around.
-- **Asset**, **Type** and **Year** filter the list. **Clear filters** removes them.
+- **Asset**, **Type** and **Period** filter the list. **Clear filters** removes them.
+- **Period** offers the last 7 days, today, yesterday, the previous and the current month, every month, quarter and year with trades, and **Own dates**. It uses the date that the broker recorded.
 - **Trades per page** shows 20, 50 or 100.
 - Select a date to open the trade. Your filters are still set when you come back. They start again when you leave the trade history.
 

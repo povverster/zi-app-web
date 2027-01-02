@@ -15,7 +15,7 @@ browser history preserve the view.
 
 The portfolio page has four parts, from top to bottom:
 
-1. **Your result** compares the last recorded balance with the same money in the S&P 500. It appears after the first record.
+1. **Your result** compares the last recorded balance with the same money in the S&P 500, for all time or [one period](performance-ui.md#one-period). It appears after the first record.
 2. **Record your balance** is the form for a new record. It holds the page's only filled button.
 3. **Holdings**, **Trade history**, **Tax report** and **Dividends**.
 4. **Update from Freedom24** has both imports and a link to the cash statement.

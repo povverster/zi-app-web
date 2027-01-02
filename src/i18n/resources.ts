@@ -3,6 +3,7 @@ import { balanceResources } from './balance-resources'
 import { cashResources } from './cash-resources'
 import { importResources } from './import-resources'
 import { performanceResources } from './performance-resources'
+import { periodResources } from './period-resources'
 import { holdingsResources } from './holdings-resources'
 import { reportResources } from './report-resources'
 import { taxResources } from './tax-resources'
@@ -220,6 +221,7 @@ export const resources = {
       ...portfolioResources.en,
       ...tradingResources.en,
       ...holdingsResources.en,
+      ...periodResources.en,
       ...reportResources.en,
       ...taxResources.en,
       ...performanceResources.en,
@@ -239,6 +241,7 @@ export const resources = {
       ...portfolioResources.uk,
       ...tradingResources.uk,
       ...holdingsResources.uk,
+      ...periodResources.uk,
       ...reportResources.uk,
       ...taxResources.uk,
       ...performanceResources.uk,
@@ -258,6 +261,7 @@ export const resources = {
       ...portfolioResources.ru,
       ...tradingResources.ru,
       ...holdingsResources.ru,
+      ...periodResources.ru,
       ...reportResources.ru,
       ...taxResources.ru,
       ...performanceResources.ru,

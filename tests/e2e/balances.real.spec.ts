@@ -105,6 +105,19 @@ test('balance records use the imported deposits and follow every change', async 
   await expect(difference).toHaveText('+50.00 USD')
   await expect(known).toHaveCount(0)
 
+  // July starts again with its own first balance, and the index did not change.
+  const choose = async (...names: string[]) => {
+    for (const name of names)
+      await page.getByRole('button', { name, exact: true }).click()
+  }
+  await choose('Period All time', 'Month', 'July 2025')
+  await expect(page.getByText('Jul 1, 2025 – Aug 1, 2025')).toBeVisible()
+  await expect(difference).toHaveText('+100.00 USD')
+  await page.reload()
+  await expect(difference).toHaveText('+100.00 USD')
+  await choose('Period July 2025', 'All time')
+  await expect(difference).toHaveText('+50.00 USD')
+
   await page.getByRole('link', { name: 'All records and details' }).click()
   await expect(row('Gain as a share of the total paid in')).toHaveText(
     /9\.68%6\.45%$/,

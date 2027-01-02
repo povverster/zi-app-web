@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The **Year** filter of the trade history became **Period**: the last 7 days, today, yesterday, a month, a quarter, a year or your own dates. Deploy the matching API first.
+
 - Asset names in Holdings stay on one line. The name column is wider, because the symbols and numbers need less room.
 
 - Deposits and dividends count as complete through the day before the Freedom24 files were exported, and the import page shows that day before you confirm. When only the last days are missing, for up to a month, the portfolio and the tax report show a quiet line instead of a warning. Deploy the matching API first.
@@ -93,6 +95,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- **Your result** can show one month, quarter or year or your own dates instead of all time. The comparison with the S&P 500 then starts again with the balance at the beginning of the period. Deploy the matching API first.
 
 - The menu shows the app version, now 1.1.0, and the day of its release. Administrators also see the version of the API on the **Connection** page. [How it works](docs/ci-cd.md#app-version). Deploy the matching API first.
 

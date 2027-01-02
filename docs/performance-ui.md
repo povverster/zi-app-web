@@ -7,11 +7,22 @@ The daily results on the **Performance** page need market prices, which ZiApp do
 1. Open **Portfolios** and then your portfolio.
 2. Under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
 3. Add another record later, for example once a month. From the second record, **Your result** shows your balance, the same money in the S&P 500 and the difference.
-4. **All records and details** has the full calculation and, in the tab **Records**, every record.
+4. Choose a period above the result: all time, a month, a quarter, a year or **Own dates**. See [one period](#one-period).
+5. **All records and details** has the full calculation and, in the tab **Records**, every record.
 
 Deposits come from the cash statement, so [import them](#import-deposits-and-dividends-from-freedom24) first. The page says when deposits may be missing, because a missing deposit looks like a gain. It also asks you to check a level that is very different from the nearest record.
 
 Select a date in that tab to change its record. **Danger zone → Delete record** asks for a typed confirmation. Archived portfolios are read-only.
+
+### One period
+
+The list offers only months, quarters and years that have a result. A result needs two records, so the period goes from the record nearest to its first day to the one nearest to its last day. The dates next to the list are the days of these two records. They can be up to 15 days outside the period.
+
+The S&P 500 starts again with your balance at the beginning of the period. The choice stays in the address, as `?from=2025-01-01&to=2025-12-31`, and **All records and details** opens with the same period. The records in its second tab are always complete.
+
+The list is `src/components/period-menu.tsx`, which Trade history uses too, and `src/api/periods.ts` has its dates.
+
+### Where it is
 
 The form and the result are in `src/pages/balance-card.tsx`, and `/portfolios/:id/balances` is in `src/pages/balances.tsx`. The API calculates everything. See the [balance record contract](../../zi-app-api/docs/portfolios/balance-records.md).
 

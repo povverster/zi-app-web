@@ -11,10 +11,10 @@ import {
   taxReportPath,
   yearPeriod,
   type MissingReportRates,
-  type Period,
   type TaxReport,
   type TaxReportResult,
 } from '../api/tax-report'
+import type { Period } from '../api/periods'
 import { useAmounts } from '../components/amounts'
 import { ApiRead } from '../components/api-read'
 import { ExactAmounts } from '../components/exact-amounts'

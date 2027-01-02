@@ -43,6 +43,8 @@ const en = {
   'bl.more':
     'Add one more record later, for example in a month, to see the comparison.',
   'bl.none': 'There are no records yet.',
+  'bl.noResult':
+    'There is no result for these dates. It needs two balance records: one near the first day and one near the last day.',
   'bl.all': 'All records and details',
   'bl.add': 'Record your balance',
   'bl.help':
@@ -100,6 +102,8 @@ const uk: Texts = {
   'bl.more':
     'Додайте ще один запис пізніше, наприклад через місяць, щоб побачити порівняння.',
   'bl.none': 'Записів ще немає.',
+  'bl.noResult':
+    'За ці дати немає результату. Потрібні два записи балансу: один біля першого дня і один біля останнього.',
   'bl.all': 'Усі записи й подробиці',
   'bl.add': 'Запишіть баланс',
   'bl.help':
@@ -156,6 +160,8 @@ const ru: Texts = {
   'bl.more':
     'Добавьте ещё одну запись позже, например через месяц, чтобы увидеть сравнение.',
   'bl.none': 'Записей ещё нет.',
+  'bl.noResult':
+    'За эти даты нет результата. Нужны две записи баланса: одна около первого дня и одна около последнего.',
   'bl.all': 'Все записи и подробности',
   'bl.add': 'Запишите баланс',
   'bl.help':

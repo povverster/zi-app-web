@@ -1,0 +1,51 @@
+const en = {
+  'pd.all': 'All time',
+  'pd.week': 'Last 7 days',
+  'pd.today': 'Today',
+  'pd.yesterday': 'Yesterday',
+  'pd.previousMonth': 'Previous month',
+  'pd.currentMonth': 'Current month',
+  'pd.month': 'Month',
+  'pd.quarter': 'Quarter',
+  'pd.year': 'Year',
+  'pd.dates': 'Own dates',
+  'pd.quarterOf': 'Q{{quarter}} {{year}}',
+  'pd.back': 'Back: {{title}}',
+  'pd.apply': 'Apply',
+  'pd.error': 'Enter both days. The first day cannot be after the last one.',
+}
+type Texts = Record<keyof typeof en, string>
+const uk: Texts = {
+  'pd.all': 'Увесь час',
+  'pd.week': 'Останні 7 днів',
+  'pd.today': 'Сьогодні',
+  'pd.yesterday': 'Вчора',
+  'pd.previousMonth': 'Попередній місяць',
+  'pd.currentMonth': 'Поточний місяць',
+  'pd.month': 'Місяць',
+  'pd.quarter': 'Квартал',
+  'pd.year': 'Рік',
+  'pd.dates': 'Власні дати',
+  'pd.quarterOf': '{{quarter}} квартал {{year}}',
+  'pd.back': 'Назад: {{title}}',
+  'pd.apply': 'Застосувати',
+  'pd.error':
+    'Вкажіть обидва дні. Перший день не може бути пізніше за останній.',
+}
+const ru: Texts = {
+  'pd.all': 'Всё время',
+  'pd.week': 'Последние 7 дней',
+  'pd.today': 'Сегодня',
+  'pd.yesterday': 'Вчера',
+  'pd.previousMonth': 'Предыдущий месяц',
+  'pd.currentMonth': 'Текущий месяц',
+  'pd.month': 'Месяц',
+  'pd.quarter': 'Квартал',
+  'pd.year': 'Год',
+  'pd.dates': 'Свои даты',
+  'pd.quarterOf': '{{quarter}} квартал {{year}}',
+  'pd.back': 'Назад: {{title}}',
+  'pd.apply': 'Применить',
+  'pd.error': 'Укажите оба дня. Первый день не может быть позже последнего.',
+}
+export const periodResources = { en, uk, ru }

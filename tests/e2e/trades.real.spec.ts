@@ -107,6 +107,18 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   ).toHaveCount(0)
   await page.getByRole('link', { name: 'All trades' }).click()
   await expect(page.locator('.trade-table tbody tr')).toHaveCount(2)
+  // In UTC the purchase is already in January, but the broker recorded December 31.
+  const choose = async (...names: string[]) => {
+    for (const name of names)
+      await page.getByRole('button', { name, exact: true }).click()
+  }
+  await choose('Period All time', 'Month', 'December 2025')
+  await expect(page.locator('.trade-table tbody tr')).toHaveCount(1)
+  await expect(page.locator('.trade-table tbody tr')).toContainText(
+    'Dec 31, 2025',
+  )
+  await choose('Period December 2025', 'All time')
+  await expect(page.locator('.trade-table tbody tr')).toHaveCount(2)
   await page.getByLabel('Include replaced and deleted trades').check()
   await expect(page.locator('.trade-table tbody tr')).toHaveCount(3)
   await page.getByRole('link', { name: 'Trade acceptance' }).click()

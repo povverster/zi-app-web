@@ -1,3 +1,5 @@
+import { list } from './ledger-values'
+import { readPeriod, type Period } from './periods'
 import { readTrade, validAmount, type Trade } from './trading'
 import { isPortfolioId } from './portfolios'
 
@@ -21,7 +23,8 @@ export const firstView = {
   descending: true,
   instrumentId: '',
   side: '',
-  year: '',
+  from: '',
+  to: '',
   includeSuperseded: false,
 }
 export type TradeView = typeof firstView
@@ -40,7 +43,8 @@ export type TradeRow = Trade & {
 export type TradeHistory = {
   items: TradeRow[]
   totalCount: number
-  years: number[]
+  /** The calendar periods with trades. */
+  periods: Period[]
   assets: { id: string; symbol: string }[]
 }
 const amount = (value: unknown, allowZero: boolean) =>
@@ -49,10 +53,9 @@ export function readTradeHistory(raw: unknown): TradeHistory {
   const r = raw as TradeHistory | null
   const valid =
     r &&
-    [r.items, r.years, r.assets].every(Array.isArray) &&
+    [r.items, r.assets].every(Array.isArray) &&
     Number.isSafeInteger(r.totalCount) &&
     r.totalCount >= 0 &&
-    r.years.every(Number.isSafeInteger) &&
     r.assets.every(
       (row) =>
         typeof row?.id === 'string' &&
@@ -67,5 +70,5 @@ export function readTradeHistory(raw: unknown): TradeHistory {
         amount(row.rateToUah, false),
     )
   if (!valid) throw new Error('Invalid trade history')
-  return r
+  return { ...r, periods: list(r.periods, readPeriod) }
 }

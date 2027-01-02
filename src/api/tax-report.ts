@@ -11,9 +11,9 @@ import {
   text,
   year,
 } from './ledger-values'
+import type { Period } from './periods'
 import { tradingError } from './trading'
 
-export type Period = { from: string; to: string }
 export const yearPeriod = (year: number): Period => ({
   from: year + '-01-01',
   to: year + '-12-31',
