@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { languages } from '../../src/i18n/languages'
 import { resources } from '../../src/i18n/resources'
+import { expectRowsStandOut } from './rows'
 
 const row = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -120,6 +121,7 @@ test('list can retry, paginate, reset filters and recover from an empty page', a
   await page.goto('/portfolios?page=9')
   await page.getByRole('button', { name: 'First page' }).click()
   await expect(page.getByRole('link', { name: /Page 1/ })).toBeVisible()
+  await expectRowsStandOut(page.locator('.portfolio-list a'))
 })
 
 test('validation, pending writes, CSRF rename, conflict and expired session', async ({

@@ -68,7 +68,10 @@ export function LookForm({ account }: { account: Account }) {
   const theme = look.theme ?? themes[0]
   const hue = look.hue ?? defaultHue
   return (
-    <section className="auth-form account-form" aria-labelledby="look-title">
+    <section
+      className="portfolio-panel account-form"
+      aria-labelledby="look-title"
+    >
       <h2 id="look-title">{t('look.title')}</h2>
       {failed && (
         <p className="form-error" role="alert">

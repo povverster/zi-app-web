@@ -14,7 +14,7 @@ export function AppVersions() {
   const { t } = useTranslation()
   return (
     <section
-      className="health-card app-versions"
+      className="portfolio-panel app-versions"
       aria-labelledby="versions-title"
     >
       <h2 id="versions-title">{t('system.versions')}</h2>

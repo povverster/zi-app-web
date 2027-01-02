@@ -7,23 +7,20 @@ import {
   type DividendPayment,
   type Dividends,
 } from '../api/dividends'
-import {
-  isPortfolioId,
-  pageSize,
-  readPortfolio,
-  type Portfolio,
-} from '../api/portfolios'
+import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { today } from '../api/periods'
 import { yearPeriod } from '../api/tax-report'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { PeriodBars } from '../components/period-bars'
 import { PeriodMenu } from '../components/period-menu'
 import { Tabs } from '../components/tabs'
 import { usePeriodName } from '../components/use-period-name'
-import { Pager } from './trading/controls'
 import { MissingRates } from './trading/missing-rates'
 import { useBalanceFormat } from './use-balance-format'
 import { usePeriodChoice, type PeriodChoice } from './use-period-choice'
+import { firstPage, rowsOf } from '../api/paging'
+import { Pager } from '../components/pager'
 import './performance.css'
 
 function Amounts({
@@ -105,8 +102,7 @@ function Known({ data, portfolio }: { data: Dividends; portfolio: Portfolio }) {
 
 function Payments({ payments }: { payments: DividendPayment[] }) {
   const { t, day } = useBalanceFormat()
-  const [page, setPage] = useState(1)
-  const start = (page - 1) * pageSize
+  const [paging, setPaging] = useState(firstPage)
   const title = t('dv.payments', { total: payments.length })
   // The broker can cancel a dividend, or pay its tax back later.
   const special = ({ receivedUsd, withheldUsd }: DividendPayment) =>
@@ -120,14 +116,14 @@ function Payments({ payments }: { payments: DividendPayment[] }) {
       <Amounts
         title={title}
         column={t('dv.date')}
-        rows={payments.slice(start, start + pageSize).map((row, index) => ({
+        rows={rowsOf(payments, paging).map((row, index) => ({
           ...row,
-          key: start + index,
+          key: index,
           name: day(row.date),
           detail: [row.symbol, special(row)].filter(Boolean).join(' · '),
         }))}
       />
-      <Pager page={page} totalCount={payments.length} onPage={setPage} />
+      <Pager {...paging} totalCount={payments.length} onPaging={setPaging} />
     </>
   )
 }
@@ -222,7 +218,7 @@ function Overview({
   ]
   return (
     <>
-      <div className="dividend-period">
+      <div className="page-filter">
         <PeriodMenu
           recent
           value={period}
@@ -320,12 +316,9 @@ export function DividendsPage() {
         <ApiRead key={id} path={'/api/portfolios/' + id} parse={readPortfolio}>
           {(portfolio) => (
             <>
-              <Link
-                className="portfolio-back"
-                to={'/portfolios/' + portfolio.id}
-              >
+              <BackLink to={'/portfolios/' + portfolio.id}>
                 {portfolio.name}
-              </Link>
+              </BackLink>
               <h1>{t('dv.title')}</h1>
               {portfolio.isArchived && <p>{t('tr.archived')}</p>}
               <Workspace portfolio={portfolio} />

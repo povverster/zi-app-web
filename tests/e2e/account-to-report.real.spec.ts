@@ -119,11 +119,13 @@ async function saveRates(
   ).toBeFocused()
 }
 const generate = (page: Page) => button(page, 'Generate tax report').click()
+async function choosePeriod(page: Page, ...names: string[]) {
+  await page.getByRole('button', { name: /^Period / }).click()
+  for (const name of names) await button(page, name).click()
+}
 /** The report opens with last year, which changes with the calendar. */
 async function generate2025(page: Page) {
-  // Tax settings has a year too, so wait for the right page.
-  await expect(button(page, 'Generate tax report')).toBeVisible()
-  await page.getByLabel('Report year').selectOption('2025')
+  await choosePeriod(page, 'Year', '2025')
   await generate(page)
 }
 const metrics = (page: Page) => page.locator('.perf-metrics dd')
@@ -276,12 +278,7 @@ for (const scenario of [
       ])
 
       // The sale was in January and the dividend in July.
-      const period = page.getByRole('combobox', { name: 'Period', exact: true })
-      await period.selectOption('quarter')
-      await page.getByLabel('Report year').selectOption('2025')
-      await page
-        .getByRole('combobox', { name: 'Quarter', exact: true })
-        .selectOption('1')
+      await choosePeriod(page, 'Quarter', 'Q1 2025')
       await generate(page)
       await expect(metrics(page)).toHaveText([
         money(scenario.uah),
@@ -289,9 +286,10 @@ for (const scenario of [
         scenario.firstQuarter + ' UAH',
       ])
       await expect(page.getByText(/is an estimate/)).toBeVisible()
-      await period.selectOption('dates')
+      await choosePeriod(page, 'Own dates')
       await page.getByLabel('First day').fill('2025-01-04')
       await page.getByLabel('Last day').fill('2025-07-02')
+      await button(page, 'Apply').click()
       await generate(page)
       await expect(metrics(page)).toHaveText([
         '0.00 UAH',

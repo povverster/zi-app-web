@@ -9,7 +9,7 @@ The newest trades come first. Each one takes one line: date and time as the brok
 - Select a column heading to sort by it. Select it again to turn the order around.
 - **Asset**, **Type** and **Period** filter the list. **Clear filters** removes them.
 - **Period** offers the last 7 days, today, yesterday, the previous and the current month, every month, quarter and year with trades, and **Own dates**. It uses the date that the broker recorded.
-- **Trades per page** shows 20, 50 or 100.
+- **Rows per page** under the list shows 20, 50 or 100.
 - Select a date to open the trade. Your filters are still set when you come back. They start again when you leave the trade history.
 
 Sorting and filters cover all pages. On a phone, the columns move sideways and the date stays in view. The page is in `src/pages/trading/history.tsx` and `src/api/trade-history.ts`. See the [API parameters](../../zi-app-api/docs/trading/manual-trade-entry.md#trade-history).

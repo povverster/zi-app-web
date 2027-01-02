@@ -21,10 +21,24 @@ const monthsFrom = (day: string, months: number): Period => {
   }
 }
 
+const lengths = { month: 1, quarter: 3, year: 12 }
+/** The calendar months, quarters and years with at least one of these days, newest first. */
+export const periodsWith = (days: string[]) =>
+  periodKinds.flatMap((kind) => {
+    const starts = days.map((day) => {
+      const month = Number(day.slice(5, 7)) - 1
+      const first = month - (month % lengths[kind]) + 1
+      return day.slice(0, 5) + String(first).padStart(2, '0') + '-01'
+    })
+    return [...new Set(starts)]
+      .sort()
+      .reverse()
+      .map((start) => monthsFrom(start, lengths[kind]))
+  })
+
 /** Tells a calendar month, quarter or year from any other dates. */
 export function periodKind(period: Period): PeriodKind | null {
   const month = Number(period.from.slice(5, 7)) - 1
-  const lengths = { month: 1, quarter: 3, year: 12 }
   return (
     periodKinds.find(
       (kind) =>

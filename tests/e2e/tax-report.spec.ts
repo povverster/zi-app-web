@@ -11,6 +11,7 @@ import {
   lossReport,
   report,
 } from '../../src/test/tax-report'
+import { checkPeriodMenu } from './period-menu'
 import { expectAlternatingRows } from './rows'
 
 const portfolio = {
@@ -207,12 +208,10 @@ test('the tax report fits every language and screen and stays accessible', async
     answer = complete(lossReport)
     await page.goto('/portfolios/' + portfolio.id + '/tax-report')
     await page
-      .getByRole('combobox', { name: t['rp.period'], exact: true })
-      .selectOption('quarter')
-    await page.getByLabel(t['rp.year']).selectOption('2026')
-    await page
-      .getByRole('combobox', { name: t['rp.quarter'], exact: true })
-      .selectOption({ index: 0 })
+      .getByRole('button', { name: t['rp.period'] + ' 2025', exact: true })
+      .click()
+    await page.getByRole('button', { name: t['pd.all'], exact: true }).click()
+    await checkPeriodMenu(page, language, verify)
     await generate.click()
     await expect(page.getByText(t['rp.unfinished'])).toBeVisible()
     await verify(language + '-quarter')

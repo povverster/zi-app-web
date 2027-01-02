@@ -16,9 +16,11 @@ import {
   displayDecimal,
   readInstrument,
 } from '../api/trading'
+import { periodsWith, type Period } from '../api/periods'
 import { Button } from '../components/ui/button'
 import { ApiRead } from '../components/api-read'
 import { CashMovements } from '../components/cash-movements'
+import { PeriodMenu } from '../components/period-menu'
 import { MomentFields } from './moment-fields'
 import { Field, TradeRead } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
@@ -40,6 +42,66 @@ function TimeField({
       <legend>{t('perf.' + label)}</legend>
       <MomentFields value={value} onChange={change} optional={optional} />
     </fieldset>
+  )
+}
+/** People cannot edit these movements, only look them up and remove them. */
+function ImportedMovements({
+  rows,
+  archived,
+  onRemove,
+  onRemoveAll,
+}: {
+  rows: Movement[]
+  archived: boolean
+  onRemove: (row: Movement) => void
+  onRemoveAll: () => void
+}) {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState<Period | null>(null)
+  // The list shows the days in UTC too.
+  const day = (row: Movement) =>
+    new Date(row.effectiveAt).toISOString().slice(0, 10)
+  const shown = period
+    ? rows.filter((row) => day(row) >= period.from && day(row) <= period.to)
+    : rows
+  return (
+    <details className="perf-imported">
+      <summary>{t('perf.imported', { total: rows.length })}</summary>
+      <p className="perf-note">{t('perf.importedHelp')}</p>
+      {/* The statement of an archived portfolio has no working buttons. */}
+      {!archived && (
+        <PeriodMenu
+          value={period}
+          periods={periodsWith(rows.map(day))}
+          onChange={setPeriod}
+        />
+      )}
+      {shown.length === 0 && <p>{t('pd.none')}</p>}
+      <CashMovements
+        rows={shown.map((m) => ({
+          kind: m.kind,
+          symbol: m.symbol ?? null,
+          effectiveAtUtc: m.effectiveAt,
+          amountUsd: m.amountUsd,
+          deductedUsd: m.deductedUsd ?? '0',
+          brokerOperationIds: m.brokerOperationIds ?? null,
+        }))}
+        action={(n) =>
+          !archived && (
+            <Button variant="secondary" onClick={() => onRemove(shown[n]!)}>
+              <Trash2 size={16} />
+              {t('perf.remove')}
+            </Button>
+          )
+        }
+      />
+      {!archived && (
+        <Button variant="secondary" onClick={onRemoveAll}>
+          <Trash2 size={16} />
+          {t('perf.removeImported')}
+        </Button>
+      )}
+    </details>
   )
 }
 function CashForm({
@@ -179,44 +241,12 @@ function CashForm({
           <h3>{t('perf.movements')}</h3>
           <p className="perf-note">{t('perf.movementsHelp')}</p>
           {imported.length > 0 && (
-            <details className="perf-imported">
-              <summary>
-                {t('perf.imported', { total: imported.length })}
-              </summary>
-              <p className="perf-note">{t('perf.importedHelp')}</p>
-              <CashMovements
-                rows={imported.map(({ m }) => ({
-                  kind: m.kind,
-                  symbol: m.symbol ?? null,
-                  effectiveAtUtc: m.effectiveAt,
-                  amountUsd: m.amountUsd,
-                  deductedUsd: m.deductedUsd ?? '0',
-                  brokerOperationIds: m.brokerOperationIds ?? null,
-                }))}
-                action={(n) =>
-                  !archived && (
-                    <Button
-                      variant="secondary"
-                      onClick={() =>
-                        keep(form.movements.filter((m) => m !== imported[n]!.m))
-                      }
-                    >
-                      <Trash2 size={16} />
-                      {t('perf.remove')}
-                    </Button>
-                  )
-                }
-              />
-              {!archived && (
-                <Button
-                  variant="secondary"
-                  onClick={() => keep(manual.map(({ m }) => m))}
-                >
-                  <Trash2 size={16} />
-                  {t('perf.removeImported')}
-                </Button>
-              )}
-            </details>
+            <ImportedMovements
+              rows={imported.map(({ m }) => m)}
+              archived={archived}
+              onRemove={(row) => keep(form.movements.filter((m) => m !== row))}
+              onRemoveAll={() => keep(manual.map(({ m }) => m))}
+            />
           )}
           {manual.map(({ m, i }, n) => (
             <fieldset key={i} className="perf-row">

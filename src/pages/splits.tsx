@@ -3,8 +3,10 @@ import { Link, Route, Routes, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/context'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { Button } from '../components/ui/button'
-import { isPortfolioId, pageSize } from '../api/portfolios'
+import { firstPage, pagingQuery } from '../api/paging'
+import { isPortfolioId } from '../api/portfolios'
 import {
   displayDecimal,
   inputDecimal,
@@ -20,29 +22,31 @@ import {
 } from '../api/holdings'
 import { newYorkTime, splitDay, splitStart } from '../api/split-day'
 import { AssetCatalog } from './trading/asset-catalog'
-import { Field, Message, Pager } from './trading/controls'
+import { Field, Message } from './trading/controls'
 import { InstrumentPicker } from './trading/instruments'
 import { useTradePost } from './trading/use-trade-post'
 import { useBalanceFormat } from './use-balance-format'
+import { Pager } from '../components/pager'
 
 export function SplitCatalogPage() {
   const navigate = useNavigate(),
     { t } = useTranslation(),
     { account } = useAuth()
+  const admin = account?.role === 'SuperAdmin'
   const open = (row: Instrument) =>
     void navigate('/instruments/' + row.id + '/splits')
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
-      <h1>{t('hs.splits')}</h1>
-      {account?.role === 'SuperAdmin' ? (
-        <>
-          <div className="portfolio-actions">
-            <Button asChild>
-              <Link to="/instruments/import">{t('ai.title')}</Link>
-            </Button>
-          </div>
-          <AssetCatalog onAdded={open} />
-        </>
+      <div className="portfolio-toolbar">
+        <h1>{t('hs.splits')}</h1>
+        {admin && (
+          <Button asChild>
+            <Link to="/instruments/import">{t('ai.title')}</Link>
+          </Button>
+        )}
+      </div>
+      {admin ? (
+        <AssetCatalog onAdded={open} />
       ) : (
         <div className="portfolio-panel">
           <InstrumentPicker selected={null} onSelect={open} />
@@ -51,36 +55,60 @@ export function SplitCatalogPage() {
     </section>
   )
 }
-function SplitList({ base, admin }: { base: string; admin: boolean }) {
+function AssetName({ instrument }: { instrument: Instrument }) {
+  return (
+    <p className="intro-copy">
+      {instrument.symbol} · {instrument.name}
+    </p>
+  )
+}
+function SplitList({
+  base,
+  instrument,
+  admin,
+}: {
+  base: string
+  instrument: Instrument
+  admin: boolean
+}) {
   const { day } = useBalanceFormat()
   const { t, i18n } = useTranslation(),
     [all, setAll] = useState(false),
-    [page, setPage] = useState(1)
+    [paging, setPaging] = useState(firstPage)
   const path =
     '/api' +
     base +
     '?' +
     new URLSearchParams({
-      page: String(page),
-      pageSize: String(pageSize),
+      ...pagingQuery(paging),
       includeSuperseded: String(all),
     })
   return (
     <>
-      <h1>{t('hs.splits')}</h1>
-      <div className="portfolio-panel">
+      <div className="portfolio-toolbar">
+        <h1>{t('hs.splits')}</h1>
         {admin && (
-          <Button asChild>
-            <Link to={base + '/new'}>{t('hs.addSplit')}</Link>
-          </Button>
+          <div className="portfolio-actions">
+            <Button asChild variant="secondary">
+              <Link to={'/instruments/' + instrument.id + '/edit'}>
+                {t('tr.editAsset')}
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to={base + '/new'}>{t('hs.addSplit')}</Link>
+            </Button>
+          </div>
         )}
+      </div>
+      <AssetName instrument={instrument} />
+      <div className="portfolio-panel">
         <label className="portfolio-filter">
           <input
             type="checkbox"
             checked={all}
             onChange={(e) => {
               setAll(e.target.checked)
-              setPage(1)
+              setPaging({ ...paging, page: 1 })
             }}
           />
           {t('hs.include')}
@@ -111,9 +139,9 @@ function SplitList({ base, admin }: { base: string; admin: boolean }) {
                 ))}
               </ul>
               <Pager
-                page={page}
+                {...paging}
                 totalCount={result.totalCount}
-                onPage={setPage}
+                onPaging={setPaging}
               />
             </>
           )}
@@ -149,6 +177,7 @@ function SplitEditor({
   return (
     <>
       <h1>{t(original ? 'hs.correctSplit' : 'hs.addSplit')}</h1>
+      <AssetName instrument={instrument} />
       <div className="portfolio-panel">
         <form
           hidden={!!review}
@@ -187,20 +216,17 @@ function SplitEditor({
             setReview({ input, reason })
           }}
         >
-          <Field
-            label="hs.splitDate"
-            name="day"
-            type="date"
-            min="1970-01-01"
-            max="9999-12-31"
-            defaultValue={original && splitDay(original.effectiveAtUtc)}
-            aria-describedby="split-date-help"
-            required
-          />
-          <p id="split-date-help" className="form-help">
-            {t('hs.splitDateHelp')}
-          </p>
-          <div className="ratio-fields">
+          <div className="form-fields three-fields">
+            <Field
+              label="hs.splitDate"
+              name="day"
+              type="date"
+              min="1970-01-01"
+              max="9999-12-31"
+              defaultValue={original && splitDay(original.effectiveAtUtc)}
+              aria-describedby="split-date-help"
+              required
+            />
             <Field
               label="hs.newUnits"
               name="numerator"
@@ -217,17 +243,27 @@ function SplitEditor({
               defaultValue={original ? local(original.denominator) : ''}
               required
             />
+            <p id="split-date-help" className="form-help">
+              {t('hs.splitDateHelp')}
+            </p>
           </div>
-          <Field
-            label="hs.source"
-            name="source"
-            maxLength={1000}
-            defaultValue={original?.sourceReference ?? ''}
-            required
-          />
-          {original && (
-            <Field label="tr.reason" name="reason" maxLength={1000} required />
-          )}
+          <div className="form-fields">
+            <Field
+              label="hs.source"
+              name="source"
+              maxLength={1000}
+              defaultValue={original?.sourceReference ?? ''}
+              required
+            />
+            {original && (
+              <Field
+                label="tr.reason"
+                name="reason"
+                maxLength={1000}
+                required
+              />
+            )}
+          </div>
           <div className="portfolio-actions">
             <Button type="submit">{t('hs.review')}</Button>
             <Link to={base + (original ? '/' + original.id : '')}>
@@ -339,6 +375,7 @@ function RecordView({
         return (
           <>
             <h1>{t('hs.splitDetails')}</h1>
+            <AssetName instrument={instrument} />
             <section className="portfolio-panel">
               {s.isSuperseded && <p>{t('tr.superseded')}</p>}
               <dl className="trade-facts">
@@ -395,30 +432,17 @@ function InstrumentSplits({ instrument }: { instrument: Instrument }) {
     { account } = useAuth()
   const admin = account?.role === 'SuperAdmin',
     base = '/instruments/' + instrument.id + '/splits'
-  const back = (
-    <Link className="portfolio-back" to={base}>
-      {t('hs.allSplits')}
-    </Link>
-  )
+  const back = <BackLink to={base}>{t('hs.allSplits')}</BackLink>
   return (
     <>
-      <Link className="portfolio-back" to="/instruments">
-        {t('hs.catalog')}
-      </Link>
-      <p>
-        {instrument.symbol} · {instrument.name}
-      </p>
-      {admin && (
-        <div className="portfolio-actions">
-          <Button asChild variant="secondary">
-            <Link to={'/instruments/' + instrument.id + '/edit'}>
-              {t('tr.editAsset')}
-            </Link>
-          </Button>
-        </div>
-      )}
+      <BackLink to="/instruments">{t('hs.catalog')}</BackLink>
       <Routes>
-        <Route index element={<SplitList base={base} admin={admin} />} />
+        <Route
+          index
+          element={
+            <SplitList base={base} instrument={instrument} admin={admin} />
+          }
+        />
         <Route
           path="new"
           element={

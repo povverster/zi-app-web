@@ -7,22 +7,22 @@ import {
   type BalanceRow,
   type Balances,
 } from '../api/balances'
-import {
-  isPortfolioId,
-  pageSize,
-  readPortfolio,
-  type Portfolio,
-} from '../api/portfolios'
+import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
+import { periodsWith, type Period } from '../api/periods'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { AmountTable } from '../components/ledger-money'
+import { PeriodMenu } from '../components/period-menu'
 import { Tabs } from '../components/tabs'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import { Button } from '../components/ui/button'
 import { BalanceMetrics, RecordForm } from './balance-card'
-import { Message, Pager } from './trading/controls'
+import { Message } from './trading/controls'
 import { useTradePost } from './trading/use-trade-post'
 import { useBalanceFormat } from './use-balance-format'
 import { usePeriodChoice, type PeriodChoice } from './use-period-choice'
+import { firstPage, rowsOf } from '../api/paging'
+import { Pager } from '../components/pager'
 import './performance.css'
 
 function Result(
@@ -130,19 +130,51 @@ function DeleteRecord({
   )
 }
 
+const inPeriod = (records: BalanceRow[], period: Period | null) =>
+  period
+    ? records.filter((row) => row.date >= period.from && row.date <= period.to)
+    : records
+
 function Records({
-  records,
+  all,
+  period,
+  onPeriod,
   onSelect,
-}: {
-  records: BalanceRow[]
+}: PeriodChoice & {
+  all: BalanceRow[]
   onSelect?: (row: BalanceRow) => void
 }) {
   const { t, day, usd, change, level } = useBalanceFormat()
-  const [page, setPage] = useState(1)
-  const shown = Math.min(page, Math.ceil(records.length / pageSize))
-  const start = (shown - 1) * pageSize
+  const [paging, setPaging] = useState(firstPage)
+  const records = inPeriod(all, period)
+  // A deleted record can leave the last page empty.
+  const shown = {
+    ...paging,
+    page: Math.min(paging.page, Math.ceil(records.length / paging.size)),
+  }
+  // An address can have a period without records.
+  const menu = (all.length > 1 || period) && (
+    <div className="balance-period">
+      <PeriodMenu
+        value={period}
+        periods={periodsWith(all.map((row) => row.date))}
+        onChange={(next) => {
+          setPaging({ ...paging, page: 1 })
+          onPeriod(next)
+        }}
+      />
+    </div>
+  )
+  if (!records.length)
+    return (
+      <>
+        {menu}
+        <p>{t('pd.none')}</p>
+      </>
+    )
   return (
     <>
+      {menu}
       {onSelect && <p className="perf-note">{t('bl.recordsHelp')}</p>}
       <div
         className="perf-scroll"
@@ -168,35 +200,32 @@ function Records({
             </tr>
           </thead>
           <tbody>
-            {[...records]
-              .reverse()
-              .slice(start, start + pageSize)
-              .map((row) => (
-                <tr key={row.date}>
-                  <th scope="row">
-                    {onSelect ? (
-                      <button
-                        type="button"
-                        aria-label={t('bl.edit', { date: day(row.date) })}
-                        onClick={() => onSelect(row)}
-                      >
-                        {day(row.date)}
-                      </button>
-                    ) : (
-                      day(row.date)
-                    )}
-                  </th>
-                  <td>{usd(row.balanceUsd)}</td>
-                  <td>{usd(row.indexBalanceUsd)}</td>
-                  <td>{change(row.differenceUsd)}</td>
-                  <td>{usd(row.depositsUsd)}</td>
-                  <td>{level(row.indexLevel)}</td>
-                </tr>
-              ))}
+            {rowsOf([...records].reverse(), shown).map((row) => (
+              <tr key={row.date}>
+                <th scope="row">
+                  {onSelect ? (
+                    <button
+                      type="button"
+                      aria-label={t('bl.edit', { date: day(row.date) })}
+                      onClick={() => onSelect(row)}
+                    >
+                      {day(row.date)}
+                    </button>
+                  ) : (
+                    day(row.date)
+                  )}
+                </th>
+                <td>{usd(row.balanceUsd)}</td>
+                <td>{usd(row.indexBalanceUsd)}</td>
+                <td>{change(row.differenceUsd)}</td>
+                <td>{usd(row.depositsUsd)}</td>
+                <td>{level(row.indexLevel)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-      <Pager page={shown} totalCount={records.length} onPage={setPage} />
+      <Pager {...shown} totalCount={records.length} onPaging={setPaging} />
     </>
   )
 }
@@ -275,10 +304,13 @@ function BalanceWorkspace({
                 : []),
               {
                 id: 'records',
-                label: t('bl.records', { total: data.records.length }),
+                label: t('bl.records', {
+                  total: inPeriod(data.records, choice.period).length,
+                }),
                 content: (
                   <Records
-                    records={data.records}
+                    {...choice}
+                    all={data.records}
                     onSelect={
                       portfolio.isArchived
                         ? undefined
@@ -305,9 +337,7 @@ function Comparison({ portfolio }: { portfolio: Portfolio }) {
   const base = '/portfolios/' + portfolio.id
   return (
     <>
-      <Link className="portfolio-back" to={base + query}>
-        {portfolio.name}
-      </Link>
+      <BackLink to={base + query}>{portfolio.name}</BackLink>
       <h1>{t('bl.title')}</h1>
       <ApiRead
         path={'/api' + base + '/balances' + query}

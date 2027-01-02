@@ -1,15 +1,16 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import { ApiRead } from '../../components/api-read'
 import { AmountTable } from '../../components/ledger-money'
+import { Pager } from '../../components/pager'
 import { PeriodMenu } from '../../components/period-menu'
+import { SelectField } from '../../components/select-field'
 import { Button } from '../../components/ui/button'
 import type { Portfolio } from '../../api/portfolios'
 import { tradingError } from '../../api/trading'
 import {
   firstView,
-  pageSizes,
   readTradeHistory,
   tradeQuery,
   tradeSorts,
@@ -18,39 +19,11 @@ import {
   type TradeView,
 } from '../../api/trade-history'
 import { useBalanceFormat } from '../use-balance-format'
-import { Pager } from './controls'
 import { MissingRates } from './missing-rates'
 
 type ViewProps = {
   view: TradeView
   onView: (view: TradeView) => void
-}
-
-function Select({
-  name,
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  name: string
-  label: string
-  value: string | number
-  onChange: (value: string) => void
-  children: ReactNode
-}) {
-  return (
-    <div className="field">
-      <label htmlFor={'trades-' + name}>{label}</label>
-      <select
-        id={'trades-' + name}
-        value={value}
-        onChange={({ target }) => onChange(target.value)}
-      >
-        {children}
-      </select>
-    </div>
-  )
 }
 
 function Filters({
@@ -65,8 +38,7 @@ function Filters({
   return (
     <>
       <div className="trade-filters">
-        <Select
-          name="asset"
+        <SelectField
           label={t('th.Symbol')}
           value={view.instrumentId}
           onChange={(instrumentId) => change({ instrumentId })}
@@ -77,9 +49,8 @@ function Filters({
               {asset.symbol}
             </option>
           ))}
-        </Select>
-        <Select
-          name="side"
+        </SelectField>
+        <SelectField
           label={t('th.Side')}
           value={view.side}
           onChange={(side) => change({ side })}
@@ -87,23 +58,13 @@ function Filters({
           {all}
           <option value="Buy">{t('tr.Buy')}</option>
           <option value="Sell">{t('tr.Sell')}</option>
-        </Select>
+        </SelectField>
         <PeriodMenu
           recent
           value={view.from ? { from: view.from, to: view.to } : null}
           periods={data.periods}
           onChange={(period) => change(period ?? { from: '', to: '' })}
         />
-        <Select
-          name="size"
-          label={t('th.size')}
-          value={view.pageSize}
-          onChange={(size) => change({ pageSize: Number(size) })}
-        >
-          {pageSizes.map((size) => (
-            <option key={size}>{size}</option>
-          ))}
-        </Select>
       </div>
       <label>
         <input
@@ -206,27 +167,30 @@ export function History({
   const filtered = view.instrumentId || view.side || view.from
   return (
     <>
-      <h1>{t('nav.trades')}</h1>
-      <div className="portfolio-actions">
-        <Button asChild variant="secondary">
-          <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
-            {t('hs.holdings')}
-          </Link>
-        </Button>
-        {!portfolio.isArchived && (
-          <>
-            <Button asChild>
-              <Link to={base + '/import'}>{t('ti.title')}</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link to={base + '/new'}>{t('tr.new')}</Link>
-            </Button>
-          </>
-        )}
-        <Button variant="secondary" asChild>
-          <Link to={base + '/audit'}>{t('tr.audit')}</Link>
-        </Button>
+      <div className="portfolio-toolbar">
+        <h1>{t('nav.trades')}</h1>
+        <div className="portfolio-actions">
+          <Button asChild variant="secondary">
+            <Link to={'/portfolios/' + portfolio.id + '/holdings'}>
+              {t('hs.holdings')}
+            </Link>
+          </Button>
+          {!portfolio.isArchived && (
+            <>
+              <Button asChild>
+                <Link to={base + '/import'}>{t('ti.title')}</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link to={base + '/new'}>{t('tr.new')}</Link>
+              </Button>
+            </>
+          )}
+          <Button variant="secondary" asChild>
+            <Link to={base + '/audit'}>{t('tr.audit')}</Link>
+          </Button>
+        </div>
       </div>
+      {portfolio.isArchived && <p>{t('tr.archived')}</p>}
       {!portfolio.isArchived && (
         <MissingRates
           portfolioId={portfolio.id}
@@ -279,13 +243,9 @@ export function History({
               )}
               <Pager
                 page={view.page}
-                size={view.pageSize}
+                size={view.size}
                 totalCount={data.totalCount}
-                onPage={(page) => {
-                  onView({ ...view, page })
-                  // From the end of a long page, continue at the start of the next one.
-                  top.current?.scrollIntoView()
-                }}
+                onPaging={(paging) => onView({ ...view, ...paging })}
               />
             </>
           )}

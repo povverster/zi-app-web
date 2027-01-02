@@ -1,5 +1,6 @@
 import { ApiError } from './client'
-import { isPortfolioId, pageSize } from './portfolios'
+import { isPage } from './paging'
+import { isPortfolioId } from './portfolios'
 
 export type Instrument = {
   id: string
@@ -157,17 +158,8 @@ export function readRate(raw: unknown): TradeRate {
 }
 export function pageOf<T>(parse: (raw: unknown) => T) {
   return (raw: unknown): Page<T> => {
-    const r = raw as Page<unknown> | null
-    if (
-      !r ||
-      !Array.isArray(r.items) ||
-      !Number.isSafeInteger(r.page) ||
-      r.page < 1 ||
-      r.pageSize !== pageSize ||
-      !Number.isSafeInteger(r.totalCount) ||
-      r.totalCount < 0
-    )
-      invalid()
+    if (!isPage(raw)) invalid()
+    const r = raw as Page<unknown>
     return { ...r, items: r.items.map(parse) }
   }
 }

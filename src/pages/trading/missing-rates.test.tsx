@@ -70,7 +70,7 @@ describe('missing NBU rates', () => {
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Rates added: 5.'),
     )
-    expect(screen.getByRole('status')).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveFocus())
     expect(bodies).toEqual([{ after: null }, { after: '2025-01-10' }])
     expect(screen.queryByRole('button')).toBeNull()
     expect(onChange).toHaveBeenCalledTimes(1)

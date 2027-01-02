@@ -1,8 +1,3 @@
-.performance h2 {
-  font-size: 1.3rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
 .performance h3 {
   font-size: 1.1rem;
   font-weight: 650;
@@ -27,7 +22,6 @@
   padding: 10px 14px;
   margin-block: 14px;
 }
-.perf-dates,
 .perf-inputs,
 .perf-time {
   display: flex;
@@ -39,20 +33,6 @@
 .balance-form .field {
   flex: 1 1 11rem;
   margin: 4px 0;
-}
-.perf-dates {
-  margin: 20px 0;
-}
-.perf-dates .field {
-  margin: 0;
-}
-.performance .field {
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-.performance .field input,
-.performance .field select {
-  font-weight: 400;
 }
 .perf-metrics {
   display: grid;
@@ -111,9 +91,6 @@
 /* Long fund names wrap under the symbol, so the amounts stay visible on a phone. */
 .performance .dividend-scroll {
   margin-block: 14px;
-}
-.dividend-period {
-  margin-block: 18px;
 }
 /* The date or asset stays visible while the amounts move sideways. */
 .dividend-table th:first-child {
@@ -205,13 +182,6 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-  }
-  .perf-dates .field {
-    flex: 1 1 135px;
-    min-width: 0;
-  }
-  .perf-dates button {
-    width: 100%;
   }
   .perf-time {
     gap: 8px;

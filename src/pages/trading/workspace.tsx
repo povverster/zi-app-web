@@ -3,6 +3,7 @@ import { Link, Route, Routes, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useBalanceFormat } from '../use-balance-format'
 import { ApiRead } from '../../components/api-read'
+import { BackLink } from '../../components/back-link'
 import { Button } from '../../components/ui/button'
 import {
   isPortfolioId,
@@ -17,16 +18,22 @@ import {
   type Trade,
 } from '../../api/trading'
 import { firstView } from '../../api/trade-history'
-import { TradeRead, Pager } from './controls'
+import { TradeRead } from './controls'
 import { ExchangeRate } from './rate'
 import { TradeEditor } from './editor'
 import { History } from './history'
 import { TradeImport } from './trade-import'
+import { firstPage, pagingQuery } from '../../api/paging'
+import { Pager } from '../../components/pager'
 
 function Audit({ base }: { base: string }) {
   const { t } = useTranslation()
-  const [page, setPage] = useState(1)
-  const path = '/api' + base + '/corrections?page=' + page + '&pageSize=20'
+  const [paging, setPaging] = useState(firstPage)
+  const path =
+    '/api' +
+    base +
+    '/corrections?' +
+    new URLSearchParams(pagingQuery(paging)).toString()
   return (
     <>
       <h1>{t('tr.audit')}</h1>
@@ -55,9 +62,9 @@ function Audit({ base }: { base: string }) {
                 ))}
               </ol>
               <Pager
-                page={page}
+                {...paging}
                 totalCount={result.totalCount}
-                onPage={setPage}
+                onPaging={setPaging}
               />
             </>
           )}
@@ -192,17 +199,10 @@ function Workspace({ portfolio }: { portfolio: Portfolio }) {
   const base = '/portfolios/' + portfolio.id + '/trades'
   // Kept here, so the filters are still set after a trade was opened.
   const [view, setView] = useState(firstView)
-  const back = (
-    <Link className="portfolio-back" to={base}>
-      {t('tr.back')}
-    </Link>
-  )
+  const back = <BackLink to={base}>{t('tr.back')}</BackLink>
   return (
     <>
-      <Link className="portfolio-back" to={'/portfolios/' + portfolio.id}>
-        {portfolio.name}
-      </Link>
-      {portfolio.isArchived && <p>{t('tr.archived')}</p>}
+      <BackLink to={'/portfolios/' + portfolio.id}>{portfolio.name}</BackLink>
       <Routes>
         <Route
           index

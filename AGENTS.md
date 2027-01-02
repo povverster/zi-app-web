@@ -197,7 +197,9 @@ Split and holdings APIs are available as of 2026-10-02. Read the
 - The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
 - **Raise the [app version](docs/ci-cd.md#app-version) in every task that changes the app**, once for everything merged together. You decide which number: the first for a very big change, the second for something new, the third for a fix. Say which version it became and why. The API has its own version and the same rule.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
-- Use `src/components/period-menu.tsx` where people choose a period. The user chose its options.
+- Use `src/components/period-menu.tsx` wherever people choose a period, also in new lists with dates. The user chose its options. Holdings has one date and Tax settings one year, because they need nothing else.
+- Every list with pages uses `src/components/pager.tsx`, which also has the rows per page, and `src/api/paging.ts`.
+- All pages must look alike. A page is `.page` with an `h1` and an `.intro-copy`, and its content is in `.portfolio-panel` blocks. Buttons of the page stand next to the title in `.portfolio-toolbar`. `BackLink` goes above the title, `.page-filter` above the blocks and `.form-fields` around the fields of a form, with `.three-fields` for short ones. Never give one page its own width, title size or distances.
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
 - Put a text that changes while the cursor moves into `src/components/steady-text.tsx`, so that nothing around it moves.
@@ -217,7 +219,7 @@ Read the [tax report guide](docs/tax-report-ui.md) and the [API contract](../zi-
 
 - One button generates the report. It is never saved, and the user can download it as an Excel file.
 - One portfolio has its own report. A separate page covers all portfolios.
-- A period is a full year, a quarter or own dates.
+- A period is anything that the period menu offers.
 - Dividends are taxed with the dividend rate and the military levy, also those of ETFs. Tax withheld abroad never reduces the tax.
 - A loss reduces the sales of later years, but only in whole years. A part of a year is an estimate, and the page says so.
 - The API owns all arithmetic. Show its decimal strings, and never add up or round money in the browser.
@@ -302,6 +304,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 all pages got the same width, titles, forms and filters, every list with several pages got **Rows per page**, every choice of a period got the period menu, list rows got their own background, the role became plain text, and administrators got the page [Freedom24 prices](docs/performance-ui.md#what-freedom24-answered). `tests/e2e/layout.spec.ts` compares the width and the titles. `npm run check` passed with 428 unit/component tests. 125 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API and its migration first. The version became `1.3.0`.
 
 On 2027-01-02 the portfolio page and Overview got tabs instead of one long column, and the links to the other pages became buttons next to the name. `npm run check` passed with 416 unit/component tests. 121 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.2.1`, because this round is not merged yet.
 

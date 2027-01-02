@@ -333,18 +333,20 @@ export function TradeImport({
           )
         }}
       >
-        <Field
-          label="ti.file"
-          type="file"
-          accept=".xlsx"
-          aria-describedby="import-file-help"
-          disabled={check.busy}
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null)
-            setPreview(null)
-            check.setError('')
-          }}
-        />
+        <div className="form-fields">
+          <Field
+            label="ti.file"
+            type="file"
+            accept=".xlsx"
+            aria-describedby="import-file-help"
+            disabled={check.busy}
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null)
+              setPreview(null)
+              check.setError('')
+            }}
+          />
+        </div>
         <p id="import-file-help" className="form-help">
           {t('ti.fileHelp')}
         </p>

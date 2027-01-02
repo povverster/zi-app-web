@@ -9,8 +9,8 @@ workbooks were not accessed or changed.
 
 - `/login` is public; `/` restores a session before showing overview.
 - Before sign-in there is no menu. The logo and the language are at the top, with a link to sign in on pages other than `/login`.
-  `/account` is for both roles. `/admin/accounts`, `/admin/accounts/new` and
-  `/admin/accounts/:id` additionally require `SuperAdmin`. Portfolio, tax settings and
+  `/account` is for both roles. `/admin/accounts`, `/admin/accounts/new`,
+  `/admin/accounts/:id` and `/admin/prices` additionally require `SuperAdmin`. Portfolio, tax settings and
   tax report routes require `User`. `/instruments` is open to both roles, and
   administrators get their own overview. `/connection` and
   unknown-route screens remain public. Only administrators see **Connection** in the menu. Its address

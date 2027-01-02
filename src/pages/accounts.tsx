@@ -7,7 +7,7 @@ import {
   useSearchParams,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, UserPlus } from 'lucide-react'
+import { ArrowRight, UserPlus } from 'lucide-react'
 import { postApiJson } from '../api/client'
 import { isPortfolioId as isAccountId } from '../api/portfolios'
 import { useAuth } from '../auth/context'
@@ -28,6 +28,7 @@ import {
   LanguageField,
 } from '../components/account-form'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { TypedConfirmation } from '../components/typed-confirmation'
 import {
   fromApiLanguage,
@@ -35,18 +36,19 @@ import {
   type Language,
 } from '../i18n/languages'
 import { Button } from '../components/ui/button'
+import {
+  pagingParams,
+  pagingQuery,
+  readPaging,
+  type Paging,
+} from '../api/paging'
+import { Pager } from '../components/pager'
 
 const accountsPath = '/api/admin/accounts'
-const pageSize = 20
 
 function AllAccounts() {
   const { t } = useTranslation()
-  return (
-    <Link className="portfolio-back" to="/admin/accounts">
-      <ArrowLeft size={16} aria-hidden="true" />
-      {t('acct.all')}
-    </Link>
-  )
+  return <BackLink to="/admin/accounts">{t('acct.all')}</BackLink>
 }
 
 export function AccountsPage() {
@@ -54,14 +56,12 @@ export function AccountsPage() {
   const [params, setParams] = useSearchParams()
   const state = useLocation().state as { deleted?: string } | null
   const deleted = state?.deleted
-  const raw = Number(params.get('page'))
-  const page = Number.isSafeInteger(raw) && raw >= 1 && raw <= 1e6 ? raw : 1
-  const show = (next: number) =>
-    setParams(next > 1 ? { page: String(next) } : {})
-  const path = accountsPath + '?page=' + page + '&pageSize=' + pageSize
+  const paging = readPaging(params)
+  const show = (next: Paging) => setParams(pagingParams(next))
+  const path =
+    accountsPath + '?' + new URLSearchParams(pagingQuery(paging)).toString()
   return (
     <section className="page portfolio-page">
-      <p className="eyebrow">{t('accounts.eyebrow')}</p>
       <div className="portfolio-toolbar">
         <h1>{t('acct.listTitle')}</h1>
         <Button asChild>
@@ -84,72 +84,43 @@ export function AccountsPage() {
           parse={readManagedAccountPage}
           errorKey={accountErrorKey}
         >
-          {(data) => {
-            const pages = Math.max(1, Math.ceil(data.totalCount / pageSize))
-            return (
-              <>
-                {data.items.length ? (
-                  <div className="line-list account-lines">
-                    {/* A link already says everything, so the names of the columns are only for the eyes. */}
-                    <div className="line-columns" aria-hidden="true">
-                      <span>{t('accounts.name')}</span>
-                      <span>{t('auth.email')}</span>
-                      <span>{t('accounts.role')}</span>
-                      <span>{t('acct.status')}</span>
-                    </div>
-                    <ul className="portfolio-list">
-                      {data.items.map((row) => (
-                        <li key={row.id}>
-                          <Link to={'/admin/accounts/' + row.id}>
-                            <strong>{row.displayName}</strong>
-                            <span>{row.email}</span>
-                            <span>{t(roleKey(row.role))}</span>
-                            <span
-                              className={
-                                row.isActive ? undefined : 'account-disabled'
-                              }
-                            >
-                              {t(
-                                row.isActive ? 'acct.active' : 'acct.disabled',
-                              )}
-                            </span>
-                            <ArrowRight size={16} aria-hidden="true" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+          {(data) => (
+            <>
+              {data.items.length ? (
+                <div className="line-list account-lines">
+                  {/* A link already says everything, so the names of the columns are only for the eyes. */}
+                  <div className="line-columns" aria-hidden="true">
+                    <span>{t('accounts.name')}</span>
+                    <span>{t('auth.email')}</span>
+                    <span>{t('accounts.role')}</span>
+                    <span>{t('acct.status')}</span>
                   </div>
-                ) : (
-                  <p>{t(page > 1 ? 'pf.emptyPage' : 'acct.empty')}</p>
-                )}
-                {page > pages ? (
-                  <Button variant="secondary" onClick={() => show(1)}>
-                    {t('pf.first')}
-                  </Button>
-                ) : (
-                  pages > 1 && (
-                    <div className="portfolio-actions portfolio-pagination">
-                      <Button
-                        variant="secondary"
-                        disabled={page === 1}
-                        onClick={() => show(page - 1)}
-                      >
-                        {t('pf.previous')}
-                      </Button>
-                      <span>{t('pf.page', { page, total: pages })}</span>
-                      <Button
-                        variant="secondary"
-                        disabled={page >= pages}
-                        onClick={() => show(page + 1)}
-                      >
-                        {t('pf.next')}
-                      </Button>
-                    </div>
-                  )
-                )}
-              </>
-            )
-          }}
+                  <ul className="portfolio-list">
+                    {data.items.map((row) => (
+                      <li key={row.id}>
+                        <Link to={'/admin/accounts/' + row.id}>
+                          <strong>{row.displayName}</strong>
+                          <span>{row.email}</span>
+                          <span>{t(roleKey(row.role))}</span>
+                          <span
+                            className={
+                              row.isActive ? undefined : 'account-disabled'
+                            }
+                          >
+                            {t(row.isActive ? 'acct.active' : 'acct.disabled')}
+                          </span>
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p>{t(paging.page > 1 ? 'pf.emptyPage' : 'acct.empty')}</p>
+              )}
+              <Pager {...paging} totalCount={data.totalCount} onPaging={show} />
+            </>
+          )}
         </ApiRead>
       </div>
     </section>
@@ -279,27 +250,25 @@ function DetailsForm({ account, onSaved }: SectionProps) {
         value={email}
         onValue={setEmail}
       />
-      <div className="form-columns">
-        <div className="field">
-          <label htmlFor="account-role">{t('accounts.role')}</label>
-          <select
-            id="account-role"
-            value={role}
-            onChange={(event) => {
-              setRole(event.target.value as AccountRole)
-              setConfirmed(false)
-            }}
-          >
-            <option value="User">{t('accounts.user')}</option>
-            <option value="SuperAdmin">{t('accounts.admin')}</option>
-          </select>
-        </div>
-        <LanguageField
-          id="account-language"
-          value={language}
-          onValue={setLanguage}
-        />
+      <div className="field">
+        <label htmlFor="account-role">{t('accounts.role')}</label>
+        <select
+          id="account-role"
+          value={role}
+          onChange={(event) => {
+            setRole(event.target.value as AccountRole)
+            setConfirmed(false)
+          }}
+        >
+          <option value="User">{t('accounts.user')}</option>
+          <option value="SuperAdmin">{t('accounts.admin')}</option>
+        </select>
       </div>
+      <LanguageField
+        id="account-language"
+        value={language}
+        onValue={setLanguage}
+      />
       {roleChanges && (
         <p className="notice">
           {t(role === 'SuperAdmin' ? 'acct.toAdmin' : 'acct.toUser')}
@@ -451,7 +420,7 @@ function DangerZone({ account, onSaved }: SectionProps) {
     )
   return (
     <section
-      className="auth-form account-form danger-zone"
+      className="portfolio-panel account-form danger-zone"
       aria-labelledby="danger-title"
     >
       <h2 id="danger-title">{t('acct.danger')}</h2>
@@ -565,13 +534,10 @@ export function AccountCreatePage() {
     }
   }
   return (
-    <div className="page account-page">
+    <div className="page portfolio-page">
       <AllAccounts />
-      <div className="page-intro">
-        <p className="eyebrow">{t('accounts.eyebrow')}</p>
-        <h1>{t('accounts.title')}</h1>
-        <p className="intro-copy">{t('accounts.subtitle')}</p>
-      </div>
+      <h1>{t('accounts.title')}</h1>
+      <p className="intro-copy">{t('accounts.subtitle')}</p>
       {created && (
         <section
           className="success-panel"
@@ -587,7 +553,7 @@ export function AccountCreatePage() {
         </section>
       )}
       <form
-        className="auth-form account-form"
+        className="portfolio-panel account-form"
         onSubmit={(event) => void submit(event)}
         aria-label={t('accounts.title')}
         aria-busy={busy}
@@ -597,7 +563,7 @@ export function AccountCreatePage() {
             {t(error)}
           </p>
         )}
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy} className="form-fields">
           <legend className="sr-only">{t('accounts.details')}</legend>
           <div className="field">
             <label htmlFor="account-name">{t('accounts.name')}</label>
@@ -657,27 +623,25 @@ export function AccountCreatePage() {
               if (error === 'acct.mismatch') setError('')
             }}
           />
-          <div className="form-columns">
-            <div className="field">
-              <label htmlFor="account-role">{t('accounts.role')}</label>
-              <select
-                id="account-role"
-                value={role}
-                onChange={(e) => {
-                  setRole(e.target.value as AccountRole)
-                  setConfirmed(false)
-                }}
-              >
-                <option value="User">{t('accounts.user')}</option>
-                <option value="SuperAdmin">{t('accounts.admin')}</option>
-              </select>
-            </div>
-            <LanguageField
-              id="account-language"
-              value={language}
-              onValue={setLanguage}
-            />
+          <div className="field">
+            <label htmlFor="account-role">{t('accounts.role')}</label>
+            <select
+              id="account-role"
+              value={role}
+              onChange={(e) => {
+                setRole(e.target.value as AccountRole)
+                setConfirmed(false)
+              }}
+            >
+              <option value="User">{t('accounts.user')}</option>
+              <option value="SuperAdmin">{t('accounts.admin')}</option>
+            </select>
           </div>
+          <LanguageField
+            id="account-language"
+            value={language}
+            onValue={setLanguage}
+          />
           {role === 'SuperAdmin' && (
             <label className="confirm-admin">
               <input

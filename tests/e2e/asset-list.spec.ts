@@ -7,7 +7,7 @@ import {
   type TestInfo,
 } from '@playwright/test'
 import { testAdmin, testAccount } from '../../src/test/accounts'
-import { expectAlternatingRows } from './rows'
+import { expectAlternatingRows, expectRowsStandOut } from './rows'
 
 // Invented assets with short and long symbols and names.
 const assets = [
@@ -52,9 +52,8 @@ async function verifyColumns(
     expect(new Set(all).size).toBe(1)
     return all[0]!
   }
-  // The row under the pointer has another color.
-  await page.mouse.move(0, 0)
   await expectAlternatingRows(list.getByRole('listitem'))
+  await expectRowsStandOut(list.getByRole('listitem'))
   const symbols = await starts('strong')
   const names = await starts('span')
   // A phone has no room for columns, so a name is under its symbol.

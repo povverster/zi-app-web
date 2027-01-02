@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { Button } from '../components/ui/button'
 import { isPortfolioId, readPortfolio, type Portfolio } from '../api/portfolios'
 import { ledgerError, readHoldings, type Position } from '../api/holdings'
@@ -162,7 +163,7 @@ function DateFilter({
   const [value, setValue] = useState(initial)
   return (
     <form
-      className="portfolio-panel ledger-filter"
+      className="page-filter"
       onSubmit={(e) => {
         e.preventDefault()
         apply(value)
@@ -176,21 +177,21 @@ function DateFilter({
         aria-describedby="date-help"
         onChange={(e) => setValue(e.target.value)}
       />
-      <p id="date-help">{t('hs.dateHelp')}</p>
-      <div className="portfolio-actions">
-        <Button type="submit">{t('hs.apply')}</Button>
-        {(initial || value) && (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setValue('')
-              apply('')
-            }}
-          >
-            {t('hs.current')}
-          </Button>
-        )}
-      </div>
+      <Button type="submit">{t('hs.apply')}</Button>
+      {(initial || value) && (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setValue('')
+            apply('')
+          }}
+        >
+          {t('hs.current')}
+        </Button>
+      )}
+      <p id="date-help" className="form-help">
+        {t('hs.dateHelp')}
+      </p>
     </form>
   )
 }
@@ -219,9 +220,7 @@ function Holdings({ portfolio }: { portfolio: Portfolio }) {
       : '')
   return (
     <>
-      <Link className="portfolio-back" to={base}>
-        {portfolio.name}
-      </Link>
+      <BackLink to={base}>{portfolio.name}</BackLink>
       <h1>{t('hs.holdings')}</h1>
       {portfolio.isArchived && <p>{t('pf.archived')}</p>}
       <DateFilter

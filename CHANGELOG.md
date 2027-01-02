@@ -16,6 +16,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- All pages look alike now. They have the same width, titles, distances and blocks. Forms fill their block with two or three equal fields in a row, the buttons of a page are next to its title, and filters are in one row above the blocks. **My account** and **Accounts** were narrower than the other pages.
+
+- The rows of portfolios, accounts, holdings, assets and splits have their own background, so a single row no longer looks like an empty part of its block.
+
 - The page of a portfolio is no longer one long column. It has the tabs **Value**, **What you own** and **Import and settings**, and buttons next to the name open **Holdings**, **Trade history**, **Tax report** and **Dividends**. **Overview** has tabs too. Notices about prices are also next to the shares. When the values cannot be loaded, the imports and settings still work.
 
 - The day and the amounts above a chart keep their places while you move over it. On a computer they always take one line, also for a period: the amounts there have no **USD** any more, and **Starting value and deposits** became **Start + deposits**.
@@ -32,6 +36,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The tax reports choose their dates in the same **Period** menu as the other pages. The records of the comparison with the S&P 500 and the imported deposits and dividends can be filtered by period too.
+
+- Every list with several pages has **Rows per page** with 20, 50 or 100 next to the page buttons. In the trade history the choice moved there from the filters. Accounts and portfolios keep it in the address.
+
 - **Overview** shows the value of all portfolios instead of a welcome text. The portfolio page begins with the value and the shares, and **Record your balance** moved to its end. The cash statement is at `/portfolios/:id/cash`, and the old Performance page is gone.
 
 - The **Year** list of Dividends became **Period**, with the same choices as in the trade history. The page still opens with the current year. Deploy the matching API first.
@@ -40,7 +48,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Menu items take one line in every language. The menu now says **Tax report**, and its page still says that it covers all portfolios.
 
-- The role of the signed-in account is a badge in the strip at the top. It has a soft shade of the theme's color for a user and the full color for an administrator.
+- The strip at the top shows the role of the signed-in account after **Your role**, in the same plain text as the name.
 
 - The cards on the overview no longer have the numbers 01 to 03.
 
@@ -111,6 +119,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Stocks and ETFs no longer have an exchange. The symbol identifies an asset, so there is one less field to fill in when adding, importing or editing it. Deploy the matching API first, then this release right away: until then the catalog, trades and holdings pages show an error.
 
 ### Added
+
+- Administrators have the page [**Freedom24 prices**](docs/performance-ui.md#what-freedom24-answered). It shows which assets have current prices and how Freedom24 answered every request of the last 90 days, by asset, result and period. Deploy the matching API first.
 
 - A [chart of the value](docs/performance-ui.md#value-and-shares) for each portfolio and for all of them together, with the profit, the same money in the S&P 500 and a choice of periods. **What you own** shows the share, the value and the profit of each asset. Deploy the matching API first.
 - Notices when prices are still loading, old, missing or do not match the trades. Administrators see on their overview which prices could not be loaded and why.

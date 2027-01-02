@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   assetImportError,
@@ -17,6 +16,7 @@ import { AssetRows } from '../components/asset-rows'
 import { AssetsToDelete } from './trading/assets-to-delete'
 import { Field } from './trading/controls'
 import { useImportPost } from './trading/use-import-post'
+import { BackLink } from '../components/back-link'
 
 function Results({
   preview,
@@ -217,9 +217,7 @@ export function AssetImportPage() {
   const [saved, setSaved] = useState<AssetImportResult | null>(null)
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
-      <Link className="portfolio-back" to="/instruments">
-        {t('hs.catalog')}
-      </Link>
+      <BackLink to="/instruments">{t('hs.catalog')}</BackLink>
       <h1>{t('ai.title')}</h1>
       {saved ? (
         <div className="portfolio-panel">
@@ -272,19 +270,21 @@ export function AssetImportPage() {
               )
             }}
           >
-            <Field
-              label="ai.files"
-              type="file"
-              accept=".xlsx"
-              aria-describedby="import-files-help"
-              multiple
-              disabled={check.busy}
-              onChange={(event) => {
-                setFiles([...(event.target.files ?? [])])
-                setPreview(null)
-                check.setError('')
-              }}
-            />
+            <div className="form-fields">
+              <Field
+                label="ai.files"
+                type="file"
+                accept=".xlsx"
+                aria-describedby="import-files-help"
+                multiple
+                disabled={check.busy}
+                onChange={(event) => {
+                  setFiles([...(event.target.files ?? [])])
+                  setPreview(null)
+                  check.setError('')
+                }}
+              />
+            </div>
             <p id="import-files-help" className="form-help">
               {t('ai.filesHelp')}
             </p>

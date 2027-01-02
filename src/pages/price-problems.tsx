@@ -1,5 +1,7 @@
+import { Link } from 'react-router'
 import { readPriceProblems, type PriceProblem } from '../api/portfolio-value'
 import { ApiRead } from '../components/api-read'
+import { Button } from '../components/ui/button'
 import { useBalanceFormat } from './use-balance-format'
 import { useNames } from './use-names'
 import './performance.css'
@@ -33,6 +35,11 @@ function Problems({ problems }: { problems: PriceProblem[] }) {
         </p>
       ))}
       <p>{t('vl.problemsHelp')}</p>
+      <div className="portfolio-actions">
+        <Button asChild variant="secondary">
+          <Link to="/admin/prices">{t('vl.answers')}</Link>
+        </Button>
+      </div>
     </section>
   )
 }

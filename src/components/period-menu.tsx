@@ -67,14 +67,23 @@ function OwnDates({
     value ?? { from: now.slice(0, 4) + '-01-01', to: now },
   )
   const [error, setError] = useState('')
+  const apply = () => {
+    const period = validPeriod(dates.from, dates.to)
+    if (period) onApply(period)
+    else setError('pd.error')
+  }
+  // Not a form, because the menu can be a part of one.
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
+    <div
+      className="period-own"
+      onKeyDown={(event) => {
+        if (
+          event.key !== 'Enter' ||
+          !(event.target instanceof HTMLInputElement)
+        )
+          return
         event.preventDefault()
-        const period = validPeriod(dates.from, dates.to)
-        if (period) onApply(period)
-        else setError('pd.error')
+        apply()
       }}
     >
       <div className="period-dates">
@@ -95,12 +104,12 @@ function OwnDates({
       </div>
       {error && <p role="alert">{t(error)}</p>}
       <div className="portfolio-actions">
-        <Button type="submit">{t('pd.apply')}</Button>
+        <Button onClick={apply}>{t('pd.apply')}</Button>
         <Button variant="secondary" onClick={onCancel}>
           {t('pf.cancel')}
         </Button>
       </div>
-    </form>
+    </div>
   )
 }
 

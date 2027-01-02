@@ -4,6 +4,7 @@ import { assetError, readAssetForm } from '../api/assets'
 import { isPortfolioId } from '../api/portfolios'
 import { readInstrument, type Instrument } from '../api/trading'
 import { ApiRead } from '../components/api-read'
+import { BackLink } from '../components/back-link'
 import { Button } from '../components/ui/button'
 import { AssetFields } from './trading/asset-fields'
 import { Message } from './trading/controls'
@@ -27,7 +28,7 @@ function EditAsset({ asset, back }: { asset: Instrument; back: string }) {
       }}
     >
       <p>{t('tr.editAssetHelp')}</p>
-      <fieldset disabled={write.busy}>
+      <fieldset disabled={write.busy} className="form-fields">
         <legend className="sr-only">{t('tr.editAsset')}</legend>
         <AssetFields asset={asset} />
       </fieldset>
@@ -50,9 +51,7 @@ export function AssetEditPage() {
   const back = '/instruments/' + instrumentId + '/splits'
   return (
     <section className="page portfolio-page trade-workspace ledger-page">
-      <Link className="portfolio-back" to="/instruments">
-        {t('hs.catalog')}
-      </Link>
+      <BackLink to="/instruments">{t('hs.catalog')}</BackLink>
       <h1>{t('tr.editAsset')}</h1>
       {isPortfolioId(instrumentId) ? (
         <ApiRead

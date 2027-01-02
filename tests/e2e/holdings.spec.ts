@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
 import { testAccount, testAdmin } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
-import { expectAlternatingRows } from './rows'
+import { expectAlternatingRows, expectRowsStandOut } from './rows'
 const uuid = (n: number) =>
   '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 const pid = uuid(1),
@@ -205,6 +205,7 @@ test('holdings and split forms fit all locales and expose financial tables to as
       await page.setViewportSize(size)
     }
     await expectAlternatingRows(positions.locator('summary'))
+    await expectRowsStandOut(positions.locator('summary'))
     await positions.last().locator('summary').click()
     const section = positions.first()
     await section.locator('summary').click()

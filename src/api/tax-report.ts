@@ -18,15 +18,6 @@ export const yearPeriod = (year: number): Period => ({
   from: year + '-01-01',
   to: year + '-12-31',
 })
-export const quarterPeriod = (year: number, quarter: number): Period => ({
-  from: year + ['-01-01', '-04-01', '-07-01', '-10-01'][quarter - 1]!,
-  to: year + ['-03-31', '-06-30', '-09-30', '-12-31'][quarter - 1]!,
-})
-export function lastFinishedQuarter(today: Date) {
-  const year = today.getUTCFullYear()
-  const quarter = Math.floor(today.getUTCMonth() / 3)
-  return quarter ? { year, quarter } : { year: year - 1, quarter: 4 }
-}
 /** The year when the period is exactly one calendar year. */
 export const onlyYear = ({ from, to }: Period) =>
   from.slice(4) === '-01-01' && to === from.slice(0, 4) + '-12-31'

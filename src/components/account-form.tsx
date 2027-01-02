@@ -10,6 +10,7 @@ export function AccountForm({
   saved,
   action,
   help,
+  fields = 'form-fields',
   onSubmit,
   children,
 }: {
@@ -19,13 +20,15 @@ export function AccountForm({
   saved: string
   action: string
   help?: string
+  /** The number of fields in a row, see styles.css. */
+  fields?: 'form-fields' | 'form-fields three-fields'
   onSubmit: () => void
   children: ReactNode
 }) {
   const { t } = useTranslation()
   return (
     <form
-      className="auth-form account-form"
+      className="portfolio-panel account-form"
       aria-label={t(title)}
       aria-busy={busy}
       onSubmit={(event: FormEvent) => {
@@ -44,7 +47,7 @@ export function AccountForm({
           {t(saved)}
         </p>
       )}
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy} className={fields}>
         <legend className="sr-only">{t(title)}</legend>
         {children}
         <Button type="submit" disabled={busy}>

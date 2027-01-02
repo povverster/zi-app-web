@@ -55,6 +55,9 @@ test('my account is reachable from the signed-in name, translated and accessible
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       t['acct.title'],
     )
+    await expect(page.locator('.session-strip')).toContainText(
+      t['auth.yourRole'] + ' ' + t['accounts.user'],
+    )
     await expect(page.locator('#email-password')).toBeVisible()
     await expectUsable(page)
     await page.screenshot({

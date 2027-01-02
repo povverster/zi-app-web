@@ -23,6 +23,16 @@ Profit in the first tab includes sales, dividends and fees. Profit of an asset i
 
 Administrators see on their **Overview** which prices could not be loaded and why. The [price source guide](../../zi-app-api/docs/market-prices/freedom24-prices.md#when-it-does-not-work) explains what to do.
 
+### What Freedom24 answered
+
+Administrators open **Freedom24 prices** in the menu, or **Show all answers of Freedom24** in the notice on their **Overview**.
+
+1. The first block shows how many assets have current prices, how many requests of the last 30 days had no error and when ZiApp checked last. Expected: all assets are current, and a few refused requests are normal.
+2. The tab **Assets** has the newest price of each asset, with problems first. Select an asset to see its requests.
+3. The tab **Requests** has every request of the last 90 days, the newest first. Filter it by **Asset**, **Result** and **Period**. Times and days are in Kyiv time.
+
+The [price source guide](../../zi-app-api/docs/market-prices/freedom24-prices.md#see-every-answer) explains each result. The page is `src/pages/price-answers.tsx`, and `src/api/price-answers.ts` reads the answers and names the results.
+
 ### Where it is
 
 `src/pages/portfolio-value.tsx` has the tabs of both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. A text above a chart that changes with the cursor belongs in `SteadyText`, which keeps the room of the widest one, so nothing moves. `expectSteady` in `tests/e2e/steady.ts` checks that. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
@@ -33,7 +43,7 @@ Administrators see on their **Overview** which prices could not be loaded and wh
 2. Open the tab **Import and settings**. Under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
 3. Add another record later, for example once a month. From the second record, **All records and details** shows your balance, the same money in the S&P 500 and the difference. While the portfolio has no chart, its page shows them too.
 4. Choose a period above the result: all time, a month, a quarter, a year or **Own dates**. See [one period](#one-period).
-5. The same page has the full calculation and, in the tab **Records**, every record.
+5. The same page has the full calculation and, in the tab **Records**, every record of the period.
 
 Deposits come from the cash statement, so [import them](#import-deposits-and-dividends-from-freedom24) first. The page says when deposits may be missing, because a missing deposit looks like a gain. It also asks you to check a level that is very different from the nearest record.
 
@@ -43,9 +53,9 @@ Select a date in that tab to change its record. **Danger zone → Delete record*
 
 The list offers only months, quarters and years that have a result. A result needs two records, so the period goes from the record nearest to its first day to the one nearest to its last day. The dates next to the list are the days of these two records. They can be up to 15 days outside the period.
 
-The S&P 500 starts again with your balance at the beginning of the period. The choice stays in the address, as `?from=2025-01-01&to=2025-12-31`, and **All records and details** opens with the same period. The records in its second tab are always complete.
+The S&P 500 starts again with your balance at the beginning of the period. The choice stays in the address, as `?from=2025-01-01&to=2025-12-31`, and **All records and details** opens with the same period. The tab **Records** has the records of the same period.
 
-The list is `src/components/period-menu.tsx`, which Trade history and Dividends use too, and `src/api/periods.ts` has its dates.
+The list is `src/components/period-menu.tsx`, which every page with a period uses, and `src/api/periods.ts` has its dates.
 
 ### Where it is
 
