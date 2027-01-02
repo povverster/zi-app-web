@@ -1,4 +1,5 @@
 import { amount, day, list, optional, record, year } from './ledger-values'
+import { readPeriod } from './periods'
 
 function total(v: unknown) {
   const r = record(v)
@@ -27,6 +28,7 @@ export function readDividends(v: unknown) {
   return {
     knownFrom: r.knownFrom === null ? null : day(r.knownFrom),
     knownThrough: r.knownThrough === null ? null : day(r.knownThrough),
+    periods: list(r.periods, readPeriod),
     total: total(r.total),
     years: list(r.years, (item) => ({
       ...total(item),

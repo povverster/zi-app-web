@@ -20,7 +20,7 @@ The list offers only months, quarters and years that have a result. A result nee
 
 The S&P 500 starts again with your balance at the beginning of the period. The choice stays in the address, as `?from=2025-01-01&to=2025-12-31`, and **All records and details** opens with the same period. The records in its second tab are always complete.
 
-The list is `src/components/period-menu.tsx`, which Trade history uses too, and `src/api/periods.ts` has its dates.
+The list is `src/components/period-menu.tsx`, which Trade history and Dividends use too, and `src/api/periods.ts` has its dates.
 
 ### Where it is
 

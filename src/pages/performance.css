@@ -187,8 +187,7 @@
 .performance .dividend-scroll {
   margin-block: 14px;
 }
-.dividend-year {
-  max-width: 240px;
+.dividend-period {
   margin-block: 18px;
 }
 /* The date or asset stays visible while the amounts move sideways. */

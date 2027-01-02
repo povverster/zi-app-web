@@ -6,8 +6,7 @@ const en = {
   'dv.beforeTax': 'Before tax',
   'dv.beforeTaxUah': 'Before tax in hryvnia',
   'dv.rate': 'NBU rate',
-  'dv.allYears': 'All years',
-  'dv.inYear': 'Dividends in {{year}}',
+  'dv.inPeriod': 'Dividends: {{period}}',
   'dv.note':
     'Before tax is the received amount plus the withheld tax. In hryvnia, each payment is multiplied by the NBU rate of its day.',
   'dv.reports': 'The tax report calculates the tax on dividends.',
@@ -20,6 +19,7 @@ const en = {
   'dv.payments': 'Payments: {{total}}',
   'dv.date': 'Date',
   'dv.none': 'There are no dividends yet.',
+  'dv.noneInPeriod': 'There are no dividends in this period.',
   'dv.through':
     'Dividends are known through {{date}}. Import newer files to add later ones.',
   'dv.unconfirmed': 'Some dividends may be missing.',
@@ -34,8 +34,7 @@ const uk: typeof en = {
   'dv.beforeTax': 'До податку',
   'dv.beforeTaxUah': 'До податку в гривні',
   'dv.rate': 'Курс НБУ',
-  'dv.allYears': 'Усі роки',
-  'dv.inYear': 'Дивіденди за {{year}} рік',
+  'dv.inPeriod': 'Дивіденди: {{period}}',
   'dv.note':
     'До податку — це отримана сума разом з утриманим податком. У гривні кожну виплату помножено на курс НБУ її дня.',
   'dv.reports': 'Податок з дивідендів рахує податковий звіт.',
@@ -48,6 +47,7 @@ const uk: typeof en = {
   'dv.payments': 'Виплати: {{total}}',
   'dv.date': 'Дата',
   'dv.none': 'Дивідендів ще немає.',
+  'dv.noneInPeriod': 'За цей період дивідендів немає.',
   'dv.through':
     'Дивіденди відомі до {{date}}. Щоб додати пізніші, імпортуйте новіші файли.',
   'dv.unconfirmed': 'Деяких дивідендів може бракувати.',
@@ -61,8 +61,7 @@ const ru: typeof en = {
   'dv.beforeTax': 'До налога',
   'dv.beforeTaxUah': 'До налога в гривне',
   'dv.rate': 'Курс НБУ',
-  'dv.allYears': 'Все годы',
-  'dv.inYear': 'Дивиденды за {{year}} год',
+  'dv.inPeriod': 'Дивиденды: {{period}}',
   'dv.note':
     'До налога — это полученная сумма вместе с удержанным налогом. В гривне каждая выплата умножена на курс НБУ её дня.',
   'dv.reports': 'Налог с дивидендов считает налоговый отчёт.',
@@ -75,6 +74,7 @@ const ru: typeof en = {
   'dv.payments': 'Выплаты: {{total}}',
   'dv.date': 'Дата',
   'dv.none': 'Дивидендов ещё нет.',
+  'dv.noneInPeriod': 'За этот период дивидендов нет.',
   'dv.through':
     'Дивиденды известны до {{date}}. Чтобы добавить более поздние, импортируйте новые файлы.',
   'dv.unconfirmed': 'Некоторых дивидендов может не хватать.',

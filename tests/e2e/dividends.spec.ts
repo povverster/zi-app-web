@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
+import { calendarPeriods, checkPeriodMenu } from './period-menu'
 import { expectAlternatingRows } from './rows'
 
 const portfolio = {
@@ -22,6 +23,7 @@ const money = {
 const filled = {
   knownFrom: '2023-02-01',
   knownThrough: '2025-12-20',
+  periods: calendarPeriods([2025, 2024, 2023]),
   total: money,
   years: [2025, 2024, 2023].map((year) => ({ year, ...money })),
   assets: [
@@ -46,6 +48,7 @@ const filled = {
 const empty = {
   knownFrom: null,
   knownThrough: null,
+  periods: [],
   total: {
     receivedUsd: '0',
     withheldUsd: '0',
@@ -101,11 +104,12 @@ test('dividends fit every language and screen and stay accessible', async ({
 
     data = filled
     await page.reload()
-    const year = page.getByLabel(t['dv.year'], { exact: true })
-    await expect(year).toHaveValue('2025')
-    await year.selectOption('')
+    const button = (name: string) =>
+      page.getByRole('button', { name, exact: true })
+    await button(t['rp.period'] + ' 2025').click()
+    await button(t['pd.all']).click()
     await expect(page.getByRole('heading', { name: t['dv.all'] })).toBeVisible()
-    await expect(page).toHaveURL(/\?year=all$/)
+    await expect(page).toHaveURL(/\?period=all$/)
     await expect(page).toHaveTitle(t['dv.title'] + ' · ZiApp')
     await verify(language + '-dividends')
     const tab = (key: 'dv.assets' | 'dv.payments') =>
@@ -134,16 +138,28 @@ test('dividends fit every language and screen and stay accessible', async ({
     await expect(
       page.getByRole('button', { name: t['nr.dividendStart'] }),
     ).toBeVisible()
-    await year.selectOption('2024')
-    await expect(
-      page.getByRole('heading', {
-        name: t['dv.inYear'].replace('{{year}}', '2024'),
-      }),
-    ).toBeVisible()
-    await verify(language + '-year')
     await page.getByRole('button', { name: t['pf.next'] }).click()
+    const rows = page.locator('.dividend-table').last().getByRole('row')
+    await expect(rows).toHaveCount(5)
+    await checkPeriodMenu(page, language, verify)
+    await expect(page).toHaveURL(/\?from=2025-10-01&to=2025-12-31$/)
     await expect(
-      page.locator('.dividend-table').last().getByRole('row'),
-    ).toHaveCount(5)
+      page.getByRole('heading', { name: t['dv.inPeriod'].split('{{')[0]! }),
+    ).toContainText('2025')
+    // Another period starts on the first page of the same tab.
+    await expect(rows).toHaveCount(21)
+    await verify(language + '-quarter')
+
+    data = { ...empty, periods: filled.periods }
+    await button(
+      t['rp.period'] +
+        ' ' +
+        t['pd.quarterOf']
+          .replace('{{quarter}}', '4')
+          .replace('{{year}}', '2025'),
+    ).click()
+    await button(t['pd.today']).click()
+    await expect(page.getByText(t['dv.noneInPeriod'])).toBeVisible()
+    await verify(language + '-nothing')
   }
 })

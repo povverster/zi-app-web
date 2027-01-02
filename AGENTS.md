@@ -302,6 +302,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2027-01-02 Dividends got the period menu of the trade history instead of a year list. `npm run check` passed with 412 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
+
 On 2027-01-02 the year lists of the tax report and the tax settings began to start with the first year that has records, menu items got one line in every language, the role became a badge, and the numbers on the overview cards were removed. `npm run check` passed with 409 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
 
 On 2027-01-02 **Your result** and the trade history got one period menu (`src/components/period-menu.tsx`) with months, quarters, years and own dates. `npm run check` passed with 406 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.

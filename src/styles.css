@@ -1571,7 +1571,7 @@ h1 {
   gap: 8px 16px;
   margin-block: 14px 18px;
 }
-.balance-period .period-menu {
+:is(.balance-period, .dividend-period) .period-menu {
   width: 16.5rem;
   max-width: 100%;
 }

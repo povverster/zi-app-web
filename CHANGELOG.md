@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The **Year** list of Dividends became **Period**, with the same choices as in the trade history. The page still opens with the current year. Deploy the matching API first.
+
 - The lists of years in the tax report and the tax settings start with the first year that has a trade, a dividend or saved tax rates, instead of 2000. Deploy the matching API first.
 
 - Menu items take one line in every language. The menu now says **Tax report**, and its page still says that it covers all portfolios.
