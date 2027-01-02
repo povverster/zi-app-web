@@ -11,8 +11,8 @@ const en = {
   'look.help': 'Your choice is saved at once and applies on all your devices.',
   'look.failed':
     'Your choice could not be saved, so the previous colors are back. Try again.',
-  'color.graphite': 'Graphite',
   'color.green': 'Green',
+  'color.graphite': 'Graphite',
   'color.blue': 'Blue',
   'color.slate': 'Slate',
   'color.teal': 'Teal',
@@ -40,8 +40,8 @@ const uk: LookTranslation = {
   'look.help': 'Вибір зберігається одразу й діє на всіх ваших пристроях.',
   'look.failed':
     'Не вдалося зберегти вибір, тому повернулися попередні кольори. Спробуйте ще раз.',
-  'color.graphite': 'Графітова',
   'color.green': 'Зелена',
+  'color.graphite': 'Графітова',
   'color.blue': 'Синя',
   'color.slate': 'Сіро-синя',
   'color.teal': 'Бірюзова',
@@ -68,8 +68,8 @@ const ru: LookTranslation = {
   'look.help': 'Выбор сохраняется сразу и действует на всех ваших устройствах.',
   'look.failed':
     'Не удалось сохранить выбор, поэтому вернулись прежние цвета. Попробуйте ещё раз.',
-  'color.graphite': 'Графитовая',
   'color.green': 'Зелёная',
+  'color.graphite': 'Графитовая',
   'color.blue': 'Синяя',
   'color.slate': 'Серо-синяя',
   'color.teal': 'Бирюзовая',

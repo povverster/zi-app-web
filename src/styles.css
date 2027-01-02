@@ -236,7 +236,7 @@
   .topbar {
     flex-wrap: wrap;
   }
-  .header-actions {
+  .breadcrumb + .header-actions {
     width: 100%;
     justify-content: space-between;
   }
@@ -322,6 +322,9 @@
   align-items: center;
   gap: 12px;
   margin: 0 4px 48px;
+}
+.topbar .brand {
+  margin: 0;
 }
 .brand-mark {
   flex: none;

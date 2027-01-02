@@ -8,6 +8,7 @@ workbooks were not accessed or changed.
 ## Behavior and boundaries
 
 - `/login` is public; `/` restores a session before showing overview.
+- Before sign-in there is no menu. The logo and the language are at the top, with a link to sign in on pages other than `/login`.
   `/account` is for both roles. `/admin/accounts`, `/admin/accounts/new` and
   `/admin/accounts/:id` additionally require `SuperAdmin`. Portfolio, tax settings and
   tax report routes require `User`. `/instruments` is open to both roles, and

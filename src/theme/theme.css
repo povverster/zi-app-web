@@ -3,17 +3,17 @@
  * a light page. Every color below follows from them, so texts keep the same contrast in every theme. tests/e2e/themes.spec.ts
  * measures it.
  */
-/* Graphite is the default, also before sign-in. */
+/* Green is the default, also before sign-in. */
 :root,
 [data-theme] {
-  --h: 0;
-  --c: 0;
-  --l: 0.32;
-}
-[data-theme='green'] {
   --h: 170;
   --c: 0.062;
   --l: 0.375;
+}
+[data-theme='graphite'] {
+  --h: 0;
+  --c: 0;
+  --l: 0.32;
 }
 [data-theme='blue'] {
   --h: 260;
@@ -116,20 +116,20 @@
   /* Texts. */
   --ink: light-dark(
     oklch(0.28 calc(var(--c) * 0.45) var(--h)),
-    oklch(0.95 calc(var(--c) * 0.08) var(--h))
+    oklch(0.97 calc(var(--c) * 0.08) var(--h))
   );
   --muted: light-dark(
     oklch(0.5 calc(var(--c) * 0.4) var(--h)),
-    oklch(0.785 calc(var(--c) * 0.22) var(--h))
+    oklch(0.87 calc(var(--c) * 0.22) var(--h))
   );
   /* Links and filled buttons, the button under the pointer, and the text on both. */
   --accent: light-dark(
     oklch(var(--l) var(--c) var(--h)),
-    oklch(0.83 calc(var(--c) * 0.8) var(--h))
+    oklch(0.86 calc(var(--c) * 0.8) var(--h))
   );
   --accent-strong: light-dark(
     oklch(calc(var(--l) - 0.08) var(--c) var(--h)),
-    oklch(0.9 calc(var(--c) * 0.5) var(--h))
+    oklch(0.92 calc(var(--c) * 0.5) var(--h))
   );
   --on-accent: light-dark(white, oklch(0.22 calc(var(--c) * 0.3) var(--h)));
 }
@@ -160,7 +160,7 @@
 
 /* These have a meaning, so they are the same in every theme. */
 :root {
-  --danger: light-dark(oklch(0.5 0.18 28), oklch(0.78 0.13 25));
+  --danger: light-dark(oklch(0.5 0.18 28), oklch(0.81 0.115 25));
   --danger-strong: light-dark(oklch(0.42 0.15 28), oklch(0.86 0.09 25));
   --danger-soft: light-dark(oklch(0.965 0.015 20), oklch(0.31 0.06 22));
   --warning: light-dark(oklch(0.45 0.09 65), oklch(0.86 0.1 80));

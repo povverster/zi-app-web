@@ -1,7 +1,7 @@
 // The names match the themes in theme.css and the texts color.* in the translations. The first one is the default.
 export const themes = [
-  'graphite',
   'green',
+  'graphite',
   'blue',
   'slate',
   'teal',
@@ -45,7 +45,7 @@ export function readPersonalization(value: unknown): Personalization {
   }
 }
 
-/** The script in index.html reads this before the first paint. */
+/** The colors last used in this browser, also after sign-out. The script in index.html reads them before the first paint. */
 export const lookStorageKey = 'ziapp.look'
 
 export function showLook(look: Personalization) {

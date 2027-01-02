@@ -7,8 +7,8 @@
     }
   </style>
   <defs>
-    <!-- The sidebar supplies the theme colors. Standalone icons use graphite. -->
-    <g id="brand" fill="none" stroke="var(--brand-deep, #29292c)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The sidebar supplies the theme colors. Standalone icons use green, the default. -->
+    <g id="brand" fill="none" stroke="var(--brand-deep, #193c31)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
       <path fill="none" stroke="var(--brand-rim, #f1f1f1)" stroke-width="var(--brand-rim-width, 11)"
         d="M14 70Q-4 54 12 50L17 49Q-5 29 19 29L23 30Q7 5 32 14L34 16Q32-6 52 11L49 56Z
            M18 42C18 20 30 9 46 9C59 8 68 15 71 26L80 27C97 28 99 50 86 57Q81 61 67 61L63 83Q60 94 40 94C19 94 7 83 10 68Q18 54 18 42Z
@@ -16,41 +16,41 @@
            M105 55C100 50 101 42 109 38C114 47 112 51 105 55Z
            M105 58C108 51 114 51 118 53C116 60 111 62 105 58Z
            M77 54a21 21 0 1 1 0 42a21 21 0 1 1 0 -42Z"/>
-      <path d="M14 70Q-4 54 12 50L17 49Q-5 29 19 29L23 30Q7 5 32 14L34 16Q32-6 52 11L49 56Z" fill="var(--brand-gold, #f4f4f4)" stroke-width="4"/>
-      <path d="M18 42C18 20 30 9 46 9C59 8 68 15 71 26L80 27C97 28 99 50 86 57Q81 61 67 61L63 83Q60 94 40 94C19 94 7 83 10 68Q18 54 18 42Z" fill="var(--brand-mid, #d1d3d7)"/>
-      <path d="M21 44C21 23 31 11 46 12Q60 11 66 23C50 9 25 18 21 44Z" fill="var(--brand-pale, #ebedf0)" stroke="none"/>
-      <path d="M13 69Q21 52 21 36Q25 49 22 66Q18 81 36 91Q11 88 13 69Z" fill="var(--brand-shade, #94959b)" stroke="none"/>
-      <path d="M36 91Q35 61 58 58L66 62L60 86Q50 92 36 91Z" fill="var(--brand-pale, #ebedf0)" stroke="none"/>
+      <path d="M14 70Q-4 54 12 50L17 49Q-5 29 19 29L23 30Q7 5 32 14L34 16Q32-6 52 11L49 56Z" fill="var(--brand-gold, #ffd057)" stroke-width="4"/>
+      <path d="M18 42C18 20 30 9 46 9C59 8 68 15 71 26L80 27C97 28 99 50 86 57Q81 61 67 61L63 83Q60 94 40 94C19 94 7 83 10 68Q18 54 18 42Z" fill="var(--brand-mid, #8fc7b6)"/>
+      <path d="M21 44C21 23 31 11 46 12Q60 11 66 23C50 9 25 18 21 44Z" fill="var(--brand-pale, #cfe8df)" stroke="none"/>
+      <path d="M13 69Q21 52 21 36Q25 49 22 66Q18 81 36 91Q11 88 13 69Z" fill="var(--brand-shade, #5d9685)" stroke="none"/>
+      <path d="M36 91Q35 61 58 58L66 62L60 86Q50 92 36 91Z" fill="var(--brand-pale, #cfe8df)" stroke="none"/>
       <path d="M48 43Q55 53 76 51Q85 50 91 45Q88 58 73 58H60Q51 56 48 43Z" fill="var(--brand-bright, #fff)" stroke="none"/>
       <path d="M49 43Q55 52 75 50Q86 50 92 44" stroke-width="4.3"/>
-      <ellipse cx="45" cy="31" rx="6.6" ry="8.4" fill="var(--brand-deep, #29292c)" stroke="none"/>
+      <ellipse cx="45" cy="31" rx="6.6" ry="8.4" fill="var(--brand-deep, #193c31)" stroke="none"/>
       <rect x="45" y="26" width="5" height="5" rx="1" fill="var(--brand-bright, #fff)" stroke="none"/>
       <path d="M75 36v1M84 36v1" stroke-width="5"/>
-      <path d="M30 45h9" stroke="var(--brand-shade, #94959b)" stroke-width="6"/>
+      <path d="M30 45h9" stroke="var(--brand-shade, #5d9685)" stroke-width="6"/>
       <path d="M93 64Q103 61 107 52M104 58L110 57" stroke-width="4.6"/>
-      <path d="M105 55C100 50 101 42 109 38C114 47 112 51 105 55Z" fill="var(--brand-leaf, #d1d3d7)" stroke-width="3.9"/>
-      <path d="M105 58C108 51 114 51 118 53C116 60 111 62 105 58Z" fill="var(--brand-leaf, #d1d3d7)" stroke-width="3.9"/>
-      <circle cx="77" cy="75" r="21" fill="var(--brand-gold, #f4f4f4)"/>
-      <path d="M62 72A15 15 0 0 1 76 60" stroke="var(--brand-shine, #fff)" stroke-width="4"/>
-      <path d="M92 79Q89 91 76 91" stroke="var(--brand-bronze, #aaa)" stroke-width="4"/>
-      <path d="M83 68C80 65 71 65 71 70C71 76 83 73 83 79C83 84 75 85 71 82M77 63V66M77 84V87" stroke="var(--brand-metal, #29292c)" stroke-width="4.6"/>
-      <path d="M28 65Q35 73 51 69C63 66 65 80 56 83Q38 88 27 81" fill="var(--brand-mid, #d1d3d7)" stroke-width="4.8"/>
+      <path d="M105 55C100 50 101 42 109 38C114 47 112 51 105 55Z" fill="var(--brand-leaf, #71d69c)" stroke-width="3.9"/>
+      <path d="M105 58C108 51 114 51 118 53C116 60 111 62 105 58Z" fill="var(--brand-leaf, #71d69c)" stroke-width="3.9"/>
+      <circle cx="77" cy="75" r="21" fill="var(--brand-gold, #ffd057)"/>
+      <path d="M62 72A15 15 0 0 1 76 60" stroke="var(--brand-shine, #ffecac)" stroke-width="4"/>
+      <path d="M92 79Q89 91 76 91" stroke="var(--brand-bronze, #e89824)" stroke-width="4"/>
+      <path d="M83 68C80 65 71 65 71 70C71 76 83 73 83 79C83 84 75 85 71 82M77 63V66M77 84V87" stroke="var(--brand-metal, #533815)" stroke-width="4.6"/>
+      <path d="M28 65Q35 73 51 69C63 66 65 80 56 83Q38 88 27 81" fill="var(--brand-mid, #8fc7b6)" stroke-width="4.8"/>
     </g>
   </defs>
   <use id="full" href="#brand"/>
-  <g id="small" transform="translate(0 -11) scale(7.625)" stroke="#29292c" stroke-width="1.18" fill="#d1d3d7" stroke-linecap="round" stroke-linejoin="round">
+  <g id="small" transform="translate(0 -11) scale(7.625)" stroke="#193c31" stroke-width="1.18" fill="#8fc7b6" stroke-linecap="round" stroke-linejoin="round">
     <path fill="none" stroke="#f1f1f1" stroke-width="3.2"
       d="M2.8 11L.9 8L2.4 7L1.1 5L3 4.7L2.7 2.4L6 3.5L6 11Z
          M1.6 11.5C3 8 1.3 2 6.4 2Q9 2 9.5 4.7C13 4.7 13 8.8 10.1 8.8H8.3L9 14H5Q1 14 1.6 11.5Z
          M11.5 10L14 7.5
          M12.8 9Q12.4 6.1 15 5.8Q15.4 8.6 12.8 9Z
          M9.4 8.1a3.05 3.05 0 1 1 0 6.1a3.05 3.05 0 1 1 0 -6.1Z"/>
-    <path d="M2.8 11L.9 8L2.4 7L1.1 5L3 4.7L2.7 2.4L6 3.5L6 11Z" fill="#94959b"/>
-    <path fill="#d1d3d7" d="M1.6 11.5C3 8 1.3 2 6.4 2Q9 2 9.5 4.7C13 4.7 13 8.8 10.1 8.8H8.3L9 14H5Q1 14 1.6 11.5Z"/>
-    <circle cx="6.2" cy="5.5" r="1.1" stroke="none" fill="#29292c"/>
+    <path d="M2.8 11L.9 8L2.4 7L1.1 5L3 4.7L2.7 2.4L6 3.5L6 11Z" fill="#ffd057"/>
+    <path fill="#8fc7b6" d="M1.6 11.5C3 8 1.3 2 6.4 2Q9 2 9.5 4.7C13 4.7 13 8.8 10.1 8.8H8.3L9 14H5Q1 14 1.6 11.5Z"/>
+    <circle cx="6.2" cy="5.5" r="1.1" stroke="none" fill="#193c31"/>
     <path d="M11.5 10L14 7.5" fill="none"/>
-    <path fill="#d1d3d7" d="M12.8 9Q12.4 6.1 15 5.8Q15.4 8.6 12.8 9Z" stroke-width=".95"/>
-    <circle cx="9.4" cy="11.15" r="3.05" fill="#f4f4f4" stroke-width="1.2"/>
+    <path fill="#71d69c" d="M12.8 9Q12.4 6.1 15 5.8Q15.4 8.6 12.8 9Z" stroke-width=".95"/>
+    <circle cx="9.4" cy="11.15" r="3.05" fill="#ffd057" stroke-width="1.2"/>
     <path d="M9.4 10.2V12.1" stroke-width="1.1"/>
   </g>
 </svg>

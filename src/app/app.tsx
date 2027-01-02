@@ -54,7 +54,7 @@ import {
 } from '../pages/portfolios'
 import { RequireSession } from '../auth/access'
 import { useAuth } from '../auth/context'
-import { defaultLook, showLook } from '../theme/theme'
+import { showLook } from '../theme/theme'
 import { authErrorKey } from '../auth/errors'
 import { Button } from '../components/ui/button'
 const TaxReportPage = lazy(() =>
@@ -87,6 +87,23 @@ const BalanceImportPage = lazy(() =>
 // The keyboard and screen readers continue in the content. Without preventScroll the browser would hide the header.
 const focusContent = () =>
   document.getElementById('main-content')?.focus({ preventScroll: true })
+
+function Brand() {
+  const { t } = useTranslation()
+  return (
+    <NavLink to="/" className="brand">
+      <svg className="brand-mark" viewBox="0 -11 122 122" aria-hidden="true">
+        <use href="/favicon.svg#brand" />
+      </svg>
+      <span>
+        <strong>
+          ZiApp<span className="brand-dot">.</span>
+        </strong>
+        <small>{t('brand.subtitle')}</small>
+      </span>
+    </NavLink>
+  )
+}
 
 function WorkspaceMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -151,6 +168,9 @@ function Layout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const isUser = account?.role === 'User'
+  // Without an account there is nothing to open, so the page has no menu and the logo is at the top.
+  const signedOut =
+    !account && (status === 'anonymous' || pathname === '/login')
   const previousPath = useRef(pathname)
   const pageKey =
     pathname === '/'
@@ -208,11 +228,10 @@ function Layout() {
                                       : /^\/tax-settings(?:\/|$)/.test(pathname)
                                         ? 'rp.settings'
                                         : 'notFound.title'
-  // While the session is checked, the page keeps the colors it has.
+  // Without an account the page keeps the colors it has, also after sign-out.
   useLayoutEffect(() => {
     if (account) showLook(account.personalization)
-    else if (status === 'anonymous') showLook(defaultLook)
-  }, [status, account])
+  }, [account])
   useEffect(() => {
     document.title = t(pageKey) + ' · ZiApp'
   }, [t, pageKey])
@@ -228,77 +247,67 @@ function Layout() {
       <a className="skip-link" href="#main-content">
         {t('common.skip')}
       </a>
-      <aside className="sidebar">
-        <NavLink to="/" className="brand">
-          <svg
-            className="brand-mark"
-            viewBox="0 -11 122 122"
-            aria-hidden="true"
-          >
-            <use href="/favicon.svg#brand" />
-          </svg>
-          <span>
-            <strong>
-              ZiApp<span className="brand-dot">.</span>
-            </strong>
-            <small>{t('brand.subtitle')}</small>
-          </span>
-        </NavLink>
-        <WorkspaceMenu key={pathname}>
-          <p className="nav-caption">{t('nav.workspace')}</p>
-          <NavLink to="/" end className="nav-item">
-            <LayoutDashboard size={19} aria-hidden="true" />
-            {t('nav.overview')}
-          </NavLink>
-          {isUser && (
-            <NavLink to="/portfolios" className="nav-item">
-              <Wallet size={19} aria-hidden="true" />
-              {t('nav.portfolios')}
-            </NavLink>
-          )}
+      {!signedOut && (
+        <aside className="sidebar">
+          <Brand />
           {account && (
-            <NavLink to="/instruments" className="nav-item">
-              <ChartNoAxesCombined size={19} aria-hidden="true" />
-              {t('hs.splits')}
-            </NavLink>
-          )}
-          {isUser && (
-            <NavLink to="/tax-report" className="nav-item">
-              <FileText size={19} aria-hidden="true" />
-              {t('rp.all')}
-            </NavLink>
-          )}
-          {isUser && (
-            <NavLink to="/tax-settings" className="nav-item">
-              <FileText size={19} aria-hidden="true" />
-              {t('rp.settings')}
-            </NavLink>
-          )}
-          {account && (
-            <NavLink to="/account" className="nav-item">
-              <UserRound size={19} aria-hidden="true" />
-              {t('acct.title')}
-            </NavLink>
-          )}
-          {account?.role === 'SuperAdmin' && (
-            <>
-              <NavLink to="/connection" className="nav-item">
-                <Activity size={19} aria-hidden="true" />
-                {t('nav.system')}
+            <WorkspaceMenu key={pathname}>
+              <p className="nav-caption">{t('nav.workspace')}</p>
+              <NavLink to="/" end className="nav-item">
+                <LayoutDashboard size={19} aria-hidden="true" />
+                {t('nav.overview')}
               </NavLink>
-              <NavLink to="/admin/accounts" className="nav-item">
-                <Users size={19} aria-hidden="true" />
-                {t('accounts.nav')}
+              {isUser && (
+                <NavLink to="/portfolios" className="nav-item">
+                  <Wallet size={19} aria-hidden="true" />
+                  {t('nav.portfolios')}
+                </NavLink>
+              )}
+              <NavLink to="/instruments" className="nav-item">
+                <ChartNoAxesCombined size={19} aria-hidden="true" />
+                {t('hs.splits')}
               </NavLink>
-            </>
+              {isUser && (
+                <NavLink to="/tax-report" className="nav-item">
+                  <FileText size={19} aria-hidden="true" />
+                  {t('rp.all')}
+                </NavLink>
+              )}
+              {isUser && (
+                <NavLink to="/tax-settings" className="nav-item">
+                  <FileText size={19} aria-hidden="true" />
+                  {t('rp.settings')}
+                </NavLink>
+              )}
+              <NavLink to="/account" className="nav-item">
+                <UserRound size={19} aria-hidden="true" />
+                {t('acct.title')}
+              </NavLink>
+              {account.role === 'SuperAdmin' && (
+                <>
+                  <NavLink to="/connection" className="nav-item">
+                    <Activity size={19} aria-hidden="true" />
+                    {t('nav.system')}
+                  </NavLink>
+                  <NavLink to="/admin/accounts" className="nav-item">
+                    <Users size={19} aria-hidden="true" />
+                    {t('accounts.nav')}
+                  </NavLink>
+                </>
+              )}
+            </WorkspaceMenu>
           )}
-        </WorkspaceMenu>
-      </aside>
+        </aside>
+      )}
       <div className="workspace">
         <header className="topbar">
-          <span className="breadcrumb">
-            {t('brand.subtitle')} <span>/</span> <strong>{t(pageKey)}</strong>
-          </span>
+          {signedOut ? (
+            <Brand />
+          ) : (
+            <span className="breadcrumb">
+              {t('brand.subtitle')} <span>/</span> <strong>{t(pageKey)}</strong>
+            </span>
+          )}
           <div className="header-actions">
             <LanguagePicker />
             {account ? (
@@ -321,9 +330,11 @@ function Layout() {
                 {t(busy ? 'auth.signingOut' : 'auth.signOut')}
               </Button>
             ) : (
-              <NavLink to="/login" className="sign-in-link">
-                {t('auth.signIn')}
-              </NavLink>
+              pathname !== '/login' && (
+                <NavLink to="/login" className="sign-in-link">
+                  {t('auth.signIn')}
+                </NavLink>
+              )
             )}
           </div>
         </header>

@@ -26,7 +26,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
-- The ZiApp home link and browser tab now share a dinosaur holding a sprouting coin. The sidebar follows your theme and the tab uses graphite.
+- The ZiApp home link and browser tab now share a dinosaur holding a sprouting coin. The sidebar follows your theme and the tab is green.
+
+- The sign-in page has no menu, because nothing opens before sign-in. The logo moved to the top.
 
 - Long pages have tabs. The [tax report](docs/tax-report-ui.md#read-the-report) has Summary, Sales by asset, Sales, Dividends by asset and Dividends. Dividends, the comparison with the S&P 500 and Tax settings have tabs for their lists.
 
@@ -72,7 +74,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
-- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account. The default is graphite. The sign-in page uses it too and is light or dark like the device. Deploy the matching API first.
+- Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account, and the browser keeps it for the sign-in page. The default is green, light or dark like the device. Deploy the matching API first.
 
 - The [tax report](docs/tax-report-ui.md#read-the-report) and its Excel file have the dividends by asset, for one portfolio and for all portfolios together. Deploy the matching API first.
 

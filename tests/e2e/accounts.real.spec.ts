@@ -120,7 +120,8 @@ test('a user and an administrator keep their own colors on every device', async 
   await choose(user, 'Dark', 'Blue')
   await user.getByRole('button', { name: 'Sign out' }).click()
   await expect(user).toHaveURL('/login')
-  expect(await theme(user)).toEqual({})
+  // The browser keeps the last colors.
+  expect(await theme(user)).toEqual({ mode: 'Dark', theme: 'blue' })
 
   // Another device has both choices after signing in, and another change of the account keeps them.
   const otherContext = await browser.newContext()
