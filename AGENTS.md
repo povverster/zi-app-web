@@ -301,6 +301,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2027-01-02 the import of deposits and dividends began to show through which day the files are complete, and short gaps became a quiet line on the portfolio page and in the tax report (`src/api/coverage.ts`). `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The API needs `knownThroughUtc` in the cash import preview.
+
 On 2027-01-02 the cash statement got the same date, time and time zone fields as the trade form, from `src/pages/moment-fields.tsx`. `npm run check` passed with 375 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.1.0`, because this round is not merged yet.
 
 On 2027-01-02 the trade form began to ask for a date, a time and a time zone, the app version became `1.1.0`, set by hand, and administrators got both versions on the Connection page. `npm run check` passed with 370 unit/component tests. 107 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The image check passed with the right day and failed with a wrong one. The API needs `GET /api/admin/version`.

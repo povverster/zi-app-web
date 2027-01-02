@@ -183,7 +183,11 @@ function Results({
         )}
         {preview.canImport && (
           <>
-            {last && <p>{t('ci.confirmed', { date: date(last, true) })}</p>}
+            {preview.knownThroughUtc && (
+              <p>
+                {t('ci.confirmed', { date: date(preview.knownThroughUtc) })}
+              </p>
+            )}
             <div className="portfolio-actions">
               <Button
                 disabled={write.busy || replacing}

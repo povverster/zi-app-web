@@ -5,7 +5,7 @@ const en = {
     'Upload two Freedom24 files. You see every change before it is saved. Import your trades first, otherwise the calculated cash will be wrong.',
   'ci.file': 'Cash flow file (.xlsx)',
   'ci.fileHelp':
-    'Export both files in English as Excel, for the whole period since you opened the account. The Trades file shows how many dollars you received for deposits in euros. The limit is 2 MB in total.',
+    'Export both files in English as Excel, for the whole period from the day you opened the account to today. The Trades file shows how many dollars you received for deposits in euros. The limit is 2 MB in total.',
   'ci.check': 'Check files',
   'ci.stopped': 'These files cannot be imported yet. Nothing was saved.',
   'ci.unsupported':
@@ -42,7 +42,7 @@ const en = {
   'ci.cancelled': 'Cancelled dividend',
   'ci.refund': 'Tax refund',
   'ci.confirmed':
-    'Deposits and dividends will be marked as complete through {{date}} UTC.',
+    'Deposits and dividends will be marked as complete through {{date}}. If your files cover a shorter period, export them again first.',
   'ci.import': 'Import operations: {{total}}',
   'ci.confirm': 'Mark as complete',
   'ci.replaceTitle': 'Replace everything with these files',
@@ -78,7 +78,7 @@ const uk: Record<keyof typeof en, string> = {
     'Завантажте два файли з Freedom24. Ви побачите кожну зміну до збереження. Спочатку імпортуйте угоди, інакше розрахований залишок коштів буде неправильним.',
   'ci.file': 'Файл руху коштів, cash flow (.xlsx)',
   'ci.fileHelp':
-    'Експортуйте обидва файли англійською у форматі Excel за весь період від відкриття рахунку. Файл Trades показує, скільки доларів ви отримали за поповнення в євро. Загальний обсяг — до 2 МБ.',
+    'Експортуйте обидва файли англійською у форматі Excel за весь період: від дня відкриття рахунку до сьогодні. Файл Trades показує, скільки доларів ви отримали за поповнення в євро. Загальний обсяг — до 2 МБ.',
   'ci.check': 'Перевірити файли',
   'ci.stopped': 'Ці файли поки не можна імпортувати. Нічого не збережено.',
   'ci.unsupported':
@@ -115,7 +115,7 @@ const uk: Record<keyof typeof en, string> = {
   'ci.cancelled': 'Скасовані дивіденди',
   'ci.refund': 'Повернення податку',
   'ci.confirmed':
-    'Поповнення й дивіденди буде позначено як повні до {{date}} UTC.',
+    'Поповнення й дивіденди буде позначено як повні до {{date}} включно. Якщо ваші файли охоплюють коротший період, спочатку експортуйте їх знову.',
   'ci.import': 'Імпортувати операції: {{total}}',
   'ci.confirm': 'Позначити як повні',
   'ci.replaceTitle': 'Замінити все цими файлами',
@@ -152,7 +152,7 @@ const ru: Record<keyof typeof en, string> = {
     'Загрузите два файла из Freedom24. Вы увидите каждое изменение до сохранения. Сначала импортируйте сделки, иначе рассчитанный остаток средств будет неверным.',
   'ci.file': 'Файл движения средств, cash flow (.xlsx)',
   'ci.fileHelp':
-    'Экспортируйте оба файла на английском в формате Excel за весь период с открытия счёта. Файл Trades показывает, сколько долларов вы получили за пополнения в евро. Общий объём — до 2 МБ.',
+    'Экспортируйте оба файла на английском в формате Excel за весь период: со дня открытия счёта до сегодня. Файл Trades показывает, сколько долларов вы получили за пополнения в евро. Общий объём — до 2 МБ.',
   'ci.check': 'Проверить файлы',
   'ci.stopped': 'Эти файлы пока нельзя импортировать. Ничего не сохранено.',
   'ci.unsupported':
@@ -189,7 +189,7 @@ const ru: Record<keyof typeof en, string> = {
   'ci.cancelled': 'Отменённые дивиденды',
   'ci.refund': 'Возврат налога',
   'ci.confirmed':
-    'Пополнения и дивиденды будут отмечены как полные до {{date}} UTC.',
+    'Пополнения и дивиденды будут отмечены как полные по {{date}} включительно. Если ваши файлы охватывают более короткий период, сначала экспортируйте их заново.',
   'ci.import': 'Импортировать операции: {{total}}',
   'ci.confirm': 'Отметить как полные',
   'ci.replaceTitle': 'Заменить всё этими файлами',

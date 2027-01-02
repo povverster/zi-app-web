@@ -41,6 +41,7 @@ const balance = {
 const preview = {
   version: 'ABC',
   lastOperationAtUtc: '2025-12-24T14:30:00Z',
+  knownThroughUtc: '2025-12-31T23:59:59Z' as string | null,
   missingAssets: [] as string[],
   unsupportedTickers: [] as string[],
   unsupportedOperations: [] as string[],
@@ -236,6 +237,9 @@ describe('cash import', () => {
     expect(screen.getByText(/not included: 12\.5 EUR/)).toBeVisible()
     expect(screen.getByText(/already includes them: 3\./)).toBeVisible()
     // Nothing new, but the data is now complete for a longer period.
+    expect(
+      screen.getByText(/marked as complete through Dec 31, 2025\. If your/),
+    ).toBeVisible()
     expect(
       screen.getByRole('button', { name: 'Mark as complete' }),
     ).toBeEnabled()

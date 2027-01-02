@@ -34,11 +34,11 @@ It exists to move records from an old workbook. The comment at the top of `src/p
 
 ## Import deposits and dividends from Freedom24
 
-1. In Freedom24, export **Cash flow** and **Trades** in English as Excel, both for the whole period since the account was opened.
+1. In Freedom24, export **Cash flow** and **Trades** in English as Excel, both for the whole period from the day the account was opened to today.
 2. [Import the trades](trading-ui.md#import-trades-from-freedom24) first. Then open **Portfolios → a portfolio**. Under **Update from Freedom24**, select **Import deposits and dividends**.
 3. Choose both files and select **Check files**. Nothing is saved yet. The page lists new and changed operations and the totals in the files.
 4. Compare **Cash after the import** with the cash in Freedom24. If it is different, some trades or operations are missing.
-5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the last operation in the file.
+5. Select **Import operations**. Your opening balance and the movements you entered by hand stay. Deposits and dividends are marked as complete through the day before the export, and the page shows that day first. If nothing is new except that day, the button says **Mark as complete**.
 6. Select **Get NBU rates for all dividends** to see them in hryvnia on the [Dividends](portfolio-ui.md#dividends) page.
 
 The import stops and names the assets when the catalog does not have them yet. An administrator adds them first. It also stops at operations it does not know, such as a transfer out of the account.

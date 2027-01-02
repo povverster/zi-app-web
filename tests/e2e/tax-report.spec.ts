@@ -60,6 +60,8 @@ const long = {
     {
       ...growth,
       name: portfolio.name,
+      // A few missing days are only a quiet line.
+      dividendsThrough: '2025-12-20',
       saleRows: Array.from({ length: 24 }, (_, i) => ({
         ...sale,
         saleTradeId: sale.saleTradeId.slice(0, -2) + String(10 + i),

@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { gapClass, unknownDays } from '../api/coverage'
 import {
   onlyYear,
   type TaxDividend,
@@ -40,21 +41,29 @@ export function lossNote(report: TaxReport, { t, money }: Texts) {
       })
     : ''
 }
+const startsLate = (report: TaxReport, { dividendsFrom }: TaxPortfolio) =>
+  dividendsFrom !== null && dividendsFrom >= report.from
+const lastDays = (report: TaxReport, { dividendsThrough }: TaxPortfolio) =>
+  dividendsThrough
+    ? unknownDays(dividendsThrough, report.to, today(report))
+    : Infinity
+/** A few missing days at the end are normal. Anything else needs a warning. */
+export const dividendNotesClass = (report: TaxReport, item: TaxPortfolio) =>
+  gapClass(startsLate(report, item) ? Infinity : lastDays(report, item))
 /** Which days of the period can have dividends the app does not know about. */
 export function dividendNotes(
   report: TaxReport,
-  { dividendsFrom, dividendsThrough }: TaxPortfolio,
+  item: TaxPortfolio,
   { t, day }: Texts,
 ) {
-  const end = report.to < today(report) ? report.to : today(report)
   return [
-    ...(dividendsFrom && dividendsFrom >= report.from
-      ? [t('dv.from', { date: day(dividendsFrom) })]
+    ...(startsLate(report, item)
+      ? [t('dv.from', { date: day(item.dividendsFrom!) })]
       : []),
-    ...(!dividendsThrough
+    ...(!item.dividendsThrough
       ? [t('dv.unconfirmed')]
-      : dividendsThrough < end
-        ? [t('dv.through', { date: day(dividendsThrough) })]
+      : lastDays(report, item) > 0
+        ? [t('dv.through', { date: day(item.dividendsThrough) })]
         : []),
   ]
 }

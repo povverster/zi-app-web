@@ -48,7 +48,7 @@ Yellow notes say when the amounts are not final:
 
 - The period covers only a part of a year. The tax is then an estimate without losses from earlier years.
 - The period has not ended yet.
-- The cash statement does not cover the whole period, so dividends may be missing.
+- The cash statement does not cover the whole period, so dividends may be missing. If only the last days are missing, for up to a month, this is a quiet line. To cover a whole year, [import files](performance-ui.md#import-deposits-and-dividends-from-freedom24) that were exported after December 31.
 
 The API calculates everything. The [report guide](../../zi-app-api/docs/reports/period-tax-report.md) has the rules and their limits.
 

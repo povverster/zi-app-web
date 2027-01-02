@@ -290,11 +290,23 @@ describe('balance records', () => {
       }),
     ).toHaveAttribute('href', base + '/cash/import')
   })
+  it.each([
+    ['2025-01-31', 'perf-note'],
+    ['2025-01-01', 'perf-note'],
+    ['2024-12-31', 'perf-warning'],
+  ])('shows deposits known through %s as a %s', async (through, name) => {
+    // The last record is from Feb 1, 2025.
+    start({ ...two, depositsKnownThrough: through })
+    expect(await screen.findByText(/Deposits are known through/)).toHaveClass(
+      name,
+      { exact: true },
+    )
+  })
   it('says when no deposits are known', async () => {
     start({ ...two, depositsKnownThrough: null })
     expect(
       await screen.findByText(/does not know your deposits yet/),
-    ).toBeVisible()
+    ).toHaveClass('perf-warning')
   })
   it.each([
     [409, 'DateTaken', /already has a record/],

@@ -34,6 +34,7 @@ import {
 import {
   countText,
   dividendNotes,
+  dividendNotesClass,
   lossNote,
   periodNotes,
   reportTitle,
@@ -344,7 +345,7 @@ function Report({
       {portfolios.map((item) => {
         const notes = dividendNotes(report, item, texts)
         return notes.length > 0 ? (
-          <p key={item.id} className="perf-warning">
+          <p key={item.id} className={dividendNotesClass(report, item)}>
             {several && item.name + ': '}
             {notes.join(' ')}{' '}
             {!item.isArchived && (

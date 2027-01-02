@@ -183,6 +183,29 @@ it('generates the last finished year for all portfolios with one click', async (
   expect(screen.queryByText(/reduces the profit from sales/)).toBeNull()
 })
 
+it.each([
+  // An export on December 31 does not cover that day yet.
+  ['2025-12-30', 'perf-note'],
+  ['2025-11-30', 'perf-note'],
+  ['2025-11-29', 'perf-warning'],
+])('shows dividends known through %s as a %s', async (through, name) => {
+  start([
+    complete({
+      ...report,
+      portfolios: report.portfolios.map((item, index) => ({
+        ...item,
+        dividendsFrom: null,
+        dividendsThrough: index ? through : '2025-12-31',
+      })),
+    }),
+  ])
+  await generate()
+  expect(await screen.findByText(/Dividends are known through/)).toHaveClass(
+    name,
+    { exact: true },
+  )
+})
+
 it('covers one portfolio, and an exact view shows every decimal', async () => {
   const requests = start(
     [

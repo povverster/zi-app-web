@@ -9,6 +9,7 @@ import {
   type Balances,
   type BalanceSummary,
 } from '../api/balances'
+import { gapClass, unknownDays } from '../api/coverage'
 import type { Portfolio } from '../api/portfolios'
 import { displayDecimal, inputDecimal } from '../api/trading'
 import { ApiRead } from '../components/api-read'
@@ -35,15 +36,16 @@ function DepositWarnings({
   const { depositsKnownFrom: from, depositsKnownThrough: through } = data
   const first = data.records[0]!.date
   const last = data.records.at(-1)!.date
+  const gap = through ? unknownDays(through, last) : Infinity
   const unknown = !through
     ? t('bl.noDeposits')
-    : last > through
+    : gap > 0
       ? t('bl.depositsThrough', { date: day(through) })
       : ''
   return (
     <>
       {unknown && (
-        <p className="perf-warning">
+        <p className={gapClass(gap)}>
           {unknown}{' '}
           {!portfolio.isArchived && (
             <Link to={'/portfolios/' + portfolio.id + '/cash/import'}>
