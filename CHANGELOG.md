@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- Asset names in Holdings stay on one line. The name column is wider, because the symbols and numbers need less room.
+
 - Deposits and dividends count as complete through the day before the Freedom24 files were exported, and the import page shows that day before you confirm. When only the last days are missing, for up to a month, the portfolio and the tax report show a quiet line instead of a warning. Deploy the matching API first.
 
 - Recording or correcting a trade and the cash statement ask for a date, a time and a time zone instead of a timestamp with an offset. The opening balance and the confirmed periods of the cash statement show Kyiv time instead of UTC. The page of a trade shows them in a readable form.

@@ -81,7 +81,12 @@ const ready = {
   realizedMatches: [match],
 }
 const pending = {
-  instrument: { ...instrument, id: uuid(8), symbol: 'PEND' },
+  instrument: {
+    ...instrument,
+    id: uuid(8),
+    symbol: 'PEND',
+    name: 'Invented Artificial Research & Technology ETF',
+  },
   quantity: '100',
   status: 'PendingRates',
   splits: [],
@@ -180,17 +185,18 @@ test('holdings and split forms fit all locales and expose financial tables to as
           return {
             column: Math.round(name!.x - symbol!.x),
             under: name!.y >= symbol!.bottom,
+            oneLine: name!.height < 30,
             roomy: name!.width > 110,
           }
         }),
       )
-    const under = { column: 0, under: true, roomy: true }
+    const under = { column: 0, under: true, oneLine: true, roomy: true }
     if (info.project.name.includes('mobile'))
-      expect(await cells()).toEqual([under, under])
+      expect(await cells()).toEqual([under, { ...under, oneLine: false }])
     else {
       const [first, second] = await cells()
       expect(first).toEqual(second)
-      expect(first).toMatchObject({ under: false, roomy: true })
+      expect(first).toMatchObject({ under: false, oneLine: true, roomy: true })
       const size = page.viewportSize()!
       for (const width of [1024, 790]) {
         await page.setViewportSize({ ...size, width })

@@ -301,6 +301,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2027-01-02 asset names in Holdings got enough room to stay on one line from a window of 1280 pixels. `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change.
+
 On 2027-01-02 the import of deposits and dividends began to show through which day the files are complete, and short gaps became a quiet line on the portfolio page and in the tax report (`src/api/coverage.ts`). `npm run check` passed with 391 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The API needs `knownThroughUtc` in the cash import preview.
 
 On 2027-01-02 the cash statement got the same date, time and time zone fields as the trade form, from `src/pages/moment-fields.tsx`. `npm run check` passed with 375 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. No API change. The version stays `1.1.0`, because this round is not merged yet.
