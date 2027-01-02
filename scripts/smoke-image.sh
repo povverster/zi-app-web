@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 image=${1:?Pass the local image name}
-build=${2:-}
+date=${2:-}
 id=$(docker run -d -p 127.0.0.1::8080 "$image")
 trap 'docker rm -fv "$id" >/dev/null' EXIT
 port=$(docker port "$id" 8080/tcp | cut -d: -f2)
@@ -30,11 +30,11 @@ if [[ "$status" != 404 ]]; then
   exit 1
 fi
 
-# The menu must show the version of this build.
-if [[ -n "$build" ]]; then
-  version=$(sed -nE 's/^  "version": "([0-9]+\.[0-9]+)\.[0-9]+",$/\1/p' package.json).$build
-  if ! docker exec "$id" sh -c "grep -rqF '$version' /srv/assets"; then
-    echo "The app does not contain version $version" >&2
+# The menu must show the version of this build and its day.
+if [[ -n "$date" ]]; then
+  version=$(sed -nE 's/^  "version": "([0-9]+\.[0-9]+\.[0-9]+)",$/\1/p' package.json)
+  if ! docker exec "$id" sh -c "grep -rqE '[^0-9.]${version//./\\.}[^0-9.].{1,12}$date' /srv/assets"; then
+    echo "The app does not contain version $version of $date" >&2
     exit 1
   fi
 fi

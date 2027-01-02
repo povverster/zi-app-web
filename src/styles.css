@@ -679,6 +679,30 @@ h1 {
   color: var(--danger-strong);
   background: var(--danger-soft);
 }
+.app-versions {
+  /* As wide as the card above it. */
+  width: calc(50% - 10px);
+  margin-bottom: 40px;
+}
+.app-versions dl {
+  margin-top: 16px;
+}
+.app-versions dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.app-versions dt {
+  color: var(--muted);
+}
+.app-versions dd {
+  font-weight: 600;
+}
+.app-versions dd p {
+  margin: 0 0 10px;
+}
 .connection-message {
   margin: 23px 0 40px;
   font-size: 13px;
@@ -1005,6 +1029,9 @@ h1 {
   }
   .health-grid {
     grid-template-columns: 1fr;
+  }
+  .app-versions {
+    width: auto;
   }
 }
 .field :is(input, textarea)[aria-invalid='true'] {

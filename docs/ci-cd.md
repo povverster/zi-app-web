@@ -40,13 +40,21 @@ To verify HTTPS, a real login, backup restore and API replacement in the package
 
 ## App version
 
-The menu shows a version such as `1.0.89` and the day of the release. Nobody has to change it for a release:
+The menu shows a version such as `1.2.3` and the day of the release. The version is the `version` field of [package.json](../package.json), and nowhere else. The day is the day of the merge in UTC.
 
-- `1.0` are the first two numbers of `version` in [package.json](../package.json). Raise them by hand for a big step, for example with `npm version 1.1.0 --no-git-tag-version`.
-- `89` is the number of the Web CI run that built the image. It grows with every run, so some numbers are skipped.
-- The day is the day of the merge in UTC.
+Raise the version once for everything that is merged together, by its biggest change:
 
-[The image build script](../scripts/build-ci-image.sh) passes the number and the day to the build as `APP_BUILD` and `APP_DATE`. The smoke check stops a release that does not contain its version. A local build has neither and shows `1.0-dev`. A change of the API alone does not change the version.
+| Change                                                                 | Number     | Example         | Command                                  |
+| ---------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------------- |
+| Very big: the app works in a new way, or people have to learn it again | The first  | `1.2.3 → 2.0.0` | `npm version major --no-git-tag-version` |
+| New: a page, a feature, or a clearly better way to do something        | The second | `1.2.3 → 1.3.0` | `npm version minor --no-git-tag-version` |
+| Small: a fix, a text, a style, or a change nobody sees in the app      | The third  | `1.2.3 → 1.2.4` | `npm version patch --no-git-tag-version` |
+
+The command also updates `package-lock.json`. Before raising it, compare with `git show origin/main:package.json`: a branch that already has a higher version needs another raise only when a bigger change joins it. Changes of documents or tests alone and the PRs of Dependabot keep the version. The API has [its own version](../../zi-app-api/docs/ci-cd.md#version), so the two numbers can differ. When people notice a change that is only in the API, raise the version here too.
+
+Administrators see both versions on the **Connection** page (`src/pages/app-versions.tsx`). After a deployment, check there that both parts arrived.
+
+[The image build script](../scripts/build-ci-image.sh) passes the day to the build as `APP_DATE`. The smoke check stops a release that does not contain its version and day. A local build shows the version without a day.
 
 ## Verify image publication
 

@@ -63,6 +63,11 @@ const en = {
     'The API could not be reached or did not return a healthy response. Start the backend and try again.',
   'system.dbOffline':
     'The API is available, but database readiness failed. Check PostgreSQL and the API connection settings.',
+  'system.versions': 'Versions',
+  'system.web': 'Web app',
+  'system.versionsBody':
+    'The web app and the API are released separately, so the numbers can differ.',
+  'system.versionUnknown': 'Unknown. The API may be older than the web app.',
   'system.before': 'Start a check to see the current connection status.',
   'notFound.title': 'This page is not here yet.',
   'notFound.body':
@@ -125,6 +130,11 @@ const uk: Translation = {
     'API недоступний або не повернув успішну відповідь. Запустіть сервер і повторіть перевірку.',
   'system.dbOffline':
     'API доступний, але база даних не готова. Перевірте PostgreSQL і налаштування з’єднання API.',
+  'system.versions': 'Версії',
+  'system.web': 'Вебзастосунок',
+  'system.versionsBody':
+    'Вебзастосунок і API оновлюються окремо, тому номери можуть відрізнятися.',
+  'system.versionUnknown': 'Невідомо. Можливо, API старіший за вебзастосунок.',
   'system.before': 'Запустіть перевірку, щоб побачити поточний стан з’єднання.',
   'notFound.title': 'Цієї сторінки поки немає.',
   'notFound.body':
@@ -185,6 +195,11 @@ const ru: Translation = {
     'API недоступен или не вернул успешный ответ. Запустите сервер и повторите проверку.',
   'system.dbOffline':
     'API доступен, но база данных не готова. Проверьте PostgreSQL и настройки соединения API.',
+  'system.versions': 'Версии',
+  'system.web': 'Веб-приложение',
+  'system.versionsBody':
+    'Веб-приложение и API обновляются отдельно, поэтому номера могут отличаться.',
+  'system.versionUnknown': 'Неизвестно. Возможно, API старее веб-приложения.',
   'system.before':
     'Запустите проверку, чтобы увидеть текущий статус соединения.',
   'notFound.title': 'Этой страницы пока нет.',

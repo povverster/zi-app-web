@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Activity, Database, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { checkHealth, type HealthResult } from '../api/health'
+import { useAuth } from '../auth/context'
 import { Button } from '../components/ui/button'
+import { AppVersions } from './app-versions'
 export function ConnectionPage() {
   const { t } = useTranslation()
+  const { account } = useAuth()
   const [result, setResult] = useState<HealthResult | null>(null)
   const [checking, setChecking] = useState(false)
   const request = useRef<AbortController | null>(null)
@@ -79,6 +82,7 @@ export function ConnectionPage() {
       <p className="connection-message" role="status" aria-live="polite">
         {t(message)}
       </p>
+      {account?.role === 'SuperAdmin' && <AppVersions />}
     </div>
   )
 }

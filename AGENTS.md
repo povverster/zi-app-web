@@ -192,7 +192,7 @@ Split and holdings APIs are available as of 2026-10-02. Read the
   trade/rate IDs and the calculation version `fifo-uah-v2-remaining-cost`.
   Show two decimals with `useAmounts` and keep the exact value behind `ExactAmounts`.
 - The sidebar and browser tab share `public/favicon.svg`. Keep the `#brand` reference, the small icon and the translated home link in sync.
-- The menu shows the [app version](docs/ci-cd.md#app-version). Its last number comes from CI, so never raise it by hand.
+- **Raise the [app version](docs/ci-cd.md#app-version) in every task that changes the app**, once for everything merged together. You decide which number: the first for a very big change, the second for something new, the third for a fix. Say which version it became and why. The API has its own version and the same rule.
 - Every color is a variable of `src/theme/theme.css`. Never write a fixed one, because people use [light, dark and color themes](docs/themes-ui.md).
 - The user dislikes long pages. Split them with `src/components/tabs.tsx`, which renders only the open tab, and
   show lists as lines with columns that open for details.
@@ -300,6 +300,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the trade form began to ask for a date, a time and a time zone, the app version became `1.1.0`, set by hand, and administrators got both versions on the Connection page. `npm run check` passed with 370 unit/component tests. 107 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. The image check passed with the right day and failed with a wrong one. The API needs `GET /api/admin/version`.
 
 On 2027-01-02 recording a split began to ask only for the day, which the app turns into midnight in New York, and split dates became readable. `npm run check` passed with 355 unit/component tests. 103 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. One development run failed with `ERR_NETWORK_CHANGED`, because Windows changed a network connection during the test. The repeated run passed. No API change.
 

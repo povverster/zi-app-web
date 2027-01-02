@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     define: {
       __APP_RELEASE__: JSON.stringify(
-        appRelease(packageJson.version, env.APP_BUILD, env.APP_DATE),
+        appRelease(packageJson.version, env.APP_DATE),
       ),
     },
     // Cache the React runtime independently from application changes.

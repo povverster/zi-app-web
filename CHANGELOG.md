@@ -90,7 +90,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
-- The menu shows the app version and the day of its release. The last number grows with every merge. [How it works](docs/ci-cd.md#app-version).
+- The menu shows the app version, now 1.1.0, and the day of its release. Administrators also see the version of the API on the **Connection** page. [How it works](docs/ci-cd.md#app-version). Deploy the matching API first.
 
 - Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account, and the browser keeps it for the sign-in page. The default is green, light or dark like the device. Deploy the matching API first.
 
