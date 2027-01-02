@@ -40,8 +40,9 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await expect(
     page.getByRole('button', { name: 'Change instrument' }),
   ).toBeVisible()
-  const time = '2025-12-31T23:50:00.123456-05:00'
-  await page.getByLabel('Broker timestamp', { exact: true }).fill(time)
+  await page.getByLabel('Date', { exact: true }).fill('2025-12-31')
+  await page.getByLabel('Time', { exact: true }).fill('23:50')
+  await page.getByLabel('Time zone').selectOption('New York')
   await page.getByLabel('Quantity', { exact: true }).fill('12.123456789123')
   await page.getByLabel('Unit price (USD)').fill('25.25')
   await page.getByLabel('Fee (USD)', { exact: true }).fill('0.000000000001')
@@ -52,7 +53,9 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   ).toBeVisible()
   const original = page.url()
   await page.reload()
-  await expect(page.getByText(time, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Dec 31, 2025 23:50 (New York)', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByText('12.123456789123', { exact: true })).toBeVisible()
   await expect(page.getByText('Rate pending', { exact: true })).toBeVisible()
   await page.goto(base + '/new')
@@ -60,9 +63,9 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByRole('button', { name: new RegExp(symbol) }).click()
   await page.getByLabel('Trade side').selectOption('Sell')
-  await page
-    .getByLabel('Broker timestamp', { exact: true })
-    .fill('2026-01-02T09:30:00-05:00')
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-02')
+  await page.getByLabel('Time', { exact: true }).fill('09:30')
+  await page.getByLabel('Time zone').selectOption('New York')
   await page.getByLabel('Quantity', { exact: true }).fill('1')
   await page.getByLabel('Unit price (USD)').fill('19')
   await page.getByLabel('Broker transaction ID').fill('FIRST')
@@ -77,9 +80,11 @@ test('trade entry, sell validation, corrections, archive and owner isolation per
   await expect(page.getByText('Sell', { exact: true })).toBeVisible()
   await page.goto(original)
   await page.getByRole('link', { name: 'Correct trade' }).click()
-  await expect(
-    page.getByLabel('Broker timestamp', { exact: true }),
-  ).toHaveValue(time)
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(
+    '2025-12-31',
+  )
+  await expect(page.getByLabel('Time', { exact: true })).toHaveValue('23:50')
+  await expect(page.getByLabel('Time zone')).toHaveValue('America/New_York')
   await page.getByLabel('Unit price (USD)').fill('25.26')
   await page
     .getByLabel('Reason for correction')

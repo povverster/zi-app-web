@@ -125,8 +125,10 @@ Instrument and manual trade APIs are available as of 2026-09-20. Read the
 admin-only instrument creation, owner-scoped trade list/create/get, paginated
 correction audit, and replacement corrections with a required reason.
 Quantity/price/fee values are exact invariant decimal JSON strings, not numbers.
-Execution timestamps require an explicit offset; retain original inputs and use
-locale formatting only for display. New trades have pending rates and are not
+Execution timestamps require an explicit offset. The form asks for a date, a time and
+a time zone and adds the offset with `src/api/zone-time.ts`; never ask people to type one.
+An untouched time keeps its original text in a correction. Show times with `recorded` of
+`useBalanceFormat`. New trades have pending rates and are not
 tax-ready. Duplicate broker IDs return `409`, not a successful retry. Current
 lists exclude superseded originals; corrections keep the original FIFO ordering
 key. Archived portfolios reject both creation and correction until restored.

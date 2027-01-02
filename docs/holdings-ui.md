@@ -22,7 +22,7 @@ To correct a current split, open it, choose **Correct split**, enter a reason, a
 
 ## Implementation and checks
 
-- `src/api/split-day.ts` turns a day into a New York timestamp and back. A record from after the market closed shows the next day.
+- `src/api/split-day.ts` turns a day into a New York timestamp and back, with the time zones of `src/api/zone-time.ts`. A record from after the market closed shows the next day.
 - `src/components/amounts.ts` rounds the API's decimal strings for display without converting them to JavaScript numbers.
 - `src/pages/holdings.tsx` reads `/api/portfolios/{id}/holdings`. `src/pages/holdings-tables.tsx` has the tables of lots and sales. `src/pages/splits.tsx` reads the shared catalog and uses the existing CSRF-protected split endpoints. `src/api/holdings.ts` validates the response, including precision and null financials. The [API contract](../../zi-app-api/docs/holdings/splits-and-holdings.md) documents the calculations and visibility rules.
 - The page needs an API that sends `trades` and `splits` with each position. The response also contains trade, rate and split IDs and the calculation version, which the page does not display.

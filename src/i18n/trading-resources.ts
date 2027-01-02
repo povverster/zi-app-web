@@ -58,12 +58,16 @@ const en = {
   'tr.side': 'Trade side',
   'tr.Buy': 'Buy',
   'tr.Sell': 'Sell',
-  'tr.brokerTime': 'Broker timestamp',
+  'tr.brokerTime': 'Date and time at the broker',
+  'tr.day': 'Date',
+  'tr.time': 'Time',
+  'tr.zone': 'Time zone',
+  'tr.zone.Europe/Kyiv': 'Kyiv',
+  'tr.zone.America/New_York': 'New York',
+  'tr.zone.UTC': 'UTC',
   'tr.brokerHelp':
-    'Copy the broker’s date and time with seconds and its UTC offset or Z. The exchange rate uses that calendar date.',
-  'tr.legacyTime':
-    'Enter the timestamp from your broker record. Stored UTC time for reference:',
-  'tr.storedUtc': 'Stored execution time (UTC)',
+    'Copy the date and time from your broker. The NBU exchange rate of that date is used.',
+  'tr.stored': 'Stored date and time',
   'tr.quantity': 'Quantity',
   'tr.price': 'Unit price (USD)',
   'tr.fee': 'Fee (USD)',
@@ -93,8 +97,7 @@ const en = {
   'tr.sourceLink': 'NBU source record',
   'tr.attribution': 'National Bank of Ukraine open data',
   'tr.choose': 'Select an instrument first.',
-  'tr.timestampError':
-    'Enter the broker timestamp with seconds and an explicit offset, for example 2025-12-31T23:45:00-05:00.',
+  'tr.timeError': 'Enter a date and time that exist and are not in the future.',
   'tr.amountError':
     'Use a decimal point, up to 16 whole digits and 12 decimal places. Quantity and price must be positive. Fees may be zero.',
   'tr.reasonRequired': 'Enter a reason for the correction.',
@@ -178,11 +181,15 @@ const uk: Record<keyof typeof en, string> = {
   'tr.Buy': 'Купівля',
   'tr.Sell': 'Продаж',
   'tr.brokerTime': 'Дата й час у брокера',
+  'tr.day': 'Дата',
+  'tr.time': 'Час',
+  'tr.zone': 'Часовий пояс',
+  'tr.zone.Europe/Kyiv': 'Київ',
+  'tr.zone.America/New_York': 'Нью-Йорк',
+  'tr.zone.UTC': 'UTC',
   'tr.brokerHelp':
-    'Скопіюйте час брокера із секундами та зміщенням від UTC або Z. Курс визначається за цією календарною датою.',
-  'tr.legacyTime':
-    'Введіть час зі звіту брокера. Збережений час UTC для довідки:',
-  'tr.storedUtc': 'Збережений час виконання (UTC)',
+    'Перепишіть дату й час зі звіту брокера. Використовується курс НБУ на цю дату.',
+  'tr.stored': 'Збережені дата й час',
   'tr.quantity': 'Кількість',
   'tr.price': 'Ціна за одиницю (USD)',
   'tr.fee': 'Комісія (USD)',
@@ -212,8 +219,7 @@ const uk: Record<keyof typeof en, string> = {
   'tr.sourceLink': 'Вихідні дані НБУ',
   'tr.attribution': 'Відкриті дані Національного банку України',
   'tr.choose': 'Спочатку виберіть інструмент.',
-  'tr.timestampError':
-    'Введіть час брокера із секундами та зміщенням, наприклад 2025-12-31T23:45:00-05:00.',
+  'tr.timeError': 'Введіть дійсні дату й час, не пізніше за поточні.',
   'tr.amountError':
     'Використовуйте кому або крапку, до 16 цифр перед нею та 12 після. Кількість і ціна мають бути додатними. Комісія може бути нульовою.',
   'tr.reasonRequired': 'Введіть причину виправлення.',
@@ -295,11 +301,15 @@ const ru: Record<keyof typeof en, string> = {
   'tr.Buy': 'Покупка',
   'tr.Sell': 'Продажа',
   'tr.brokerTime': 'Дата и время у брокера',
+  'tr.day': 'Дата',
+  'tr.time': 'Время',
+  'tr.zone': 'Часовой пояс',
+  'tr.zone.Europe/Kyiv': 'Киев',
+  'tr.zone.America/New_York': 'Нью-Йорк',
+  'tr.zone.UTC': 'UTC',
   'tr.brokerHelp':
-    'Скопируйте время брокера с секундами и смещением от UTC или Z. Курс определяется по этой календарной дате.',
-  'tr.legacyTime':
-    'Введите время из отчёта брокера. Сохранённое время UTC для справки:',
-  'tr.storedUtc': 'Сохранённое время исполнения (UTC)',
+    'Перепишите дату и время из отчёта брокера. Используется курс НБУ на эту дату.',
+  'tr.stored': 'Сохранённые дата и время',
   'tr.quantity': 'Количество',
   'tr.price': 'Цена за единицу (USD)',
   'tr.fee': 'Комиссия (USD)',
@@ -329,8 +339,7 @@ const ru: Record<keyof typeof en, string> = {
   'tr.sourceLink': 'Исходные данные НБУ',
   'tr.attribution': 'Открытые данные Национального банка Украины',
   'tr.choose': 'Сначала выберите инструмент.',
-  'tr.timestampError':
-    'Введите время брокера с секундами и смещением, например 2025-12-31T23:45:00-05:00.',
+  'tr.timeError': 'Введите действительные дату и время, не позже текущих.',
   'tr.amountError':
     'Используйте запятую или точку, до 16 цифр перед ней и 12 после. Количество и цена должны быть положительными. Комиссия может быть нулевой.',
   'tr.reasonRequired': 'Введите причину исправления.',

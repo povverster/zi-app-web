@@ -1364,6 +1364,7 @@ h1 {
   margin-block: 16px;
 }
 .ledger-heading,
+.moment-fields,
 .ratio-fields {
   display: flex;
   align-items: baseline;
@@ -1375,6 +1376,9 @@ h1 {
 }
 .ratio-fields .field {
   flex: 1 1 12rem;
+}
+.moment-fields .field {
+  flex: 1 1 10rem;
 }
 .ledger-scroll {
   overflow-x: auto;

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { displayDecimal } from '../api/trading'
+import { readMoment, zones } from '../api/zone-time'
 
 export function useBalanceFormat() {
   const { t, i18n } = useTranslation()
@@ -24,10 +25,22 @@ export function useBalanceFormat() {
   // two full stops at the end of a sentence.
   const day = (value: string) =>
     date.format(new Date(value)).replace(/\s[рг]\.$/, '')
+  const zone = (value: string) =>
+    zones.some((known) => known === value)
+      ? t('tr.zone.' + value)
+      : 'UTC' + value
   return {
     t,
     language,
     day,
+    zone,
+    // With the seconds and the time zone, for one trade.
+    recorded: (value: string) => {
+      const moment = readMoment(value)
+      return moment
+        ? `${day(moment.day)} ${moment.time} (${zone(moment.zone)})`
+        : value
+    },
     // The date and time stay as they were recorded, in any time zone.
     moment: (value: string) =>
       day(value.slice(0, 10)) + ' ' + value.slice(11, 16),
