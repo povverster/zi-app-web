@@ -298,6 +298,8 @@ their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
 
+On 2027-01-02 every list and table got [alternating row colors](docs/themes-ui.md). `npm run check` passed with 322 unit/component tests. 99 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. No API change.
+
 On 2027-01-02 the lists of accounts and portfolios became compact, and the preferred language can be changed after an account is created. A style can have several users: search all of `src` for a class before removing its rule. `npm run check` passed with 322 unit/component tests. 99 stub browser cases passed on development and on the built preview, and all 22 real API cases passed on development. It needs the matching API and no migration.
 
 On 2027-01-02 the browser began to keep the last [colors](docs/themes-ui.md) after sign-out, small texts on dark pages became brighter and the menu left the sign-in page. Green stays the default theme. `npm run check` passed with 318 unit/component tests. 99 stub browser cases passed on development and on the built preview, and all 21 real API cases passed on development. It needs no API change.

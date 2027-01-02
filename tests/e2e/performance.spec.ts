@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
+import { expectAlternatingRows } from './rows'
 
 const pid = '01900000-0000-7000-8000-000000000002'
 const base = '/portfolios/' + pid
@@ -87,6 +88,9 @@ test('localized charts, keyboard selection, tables and cash form', async ({
       lang === 'en' ? '10.00%' : '10,00%',
     )
     await slider.press('End')
+    await expectAlternatingRows(
+      page.locator('.perf-scroll tbody tr:not([aria-current])'),
+    )
     for (const screen of ['chart', 'editor']) {
       if (screen === 'editor') {
         await page

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { testAccount } from '../../src/test/accounts'
 import { resources } from '../../src/i18n/resources'
+import { expectAlternatingRows } from './rows'
 
 const portfolio = {
   id: '00000000-0000-4000-8000-000000000011',
@@ -166,6 +167,9 @@ test('the cash import fits every language and screen and stays accessible', asyn
     await page
       .getByText(t['ci.added'].replace('{{total}}', '3'), { exact: true })
       .click()
+    await expectAlternatingRows(
+      page.locator('.trade-list').first().getByRole('listitem'),
+    )
     const zone = page.getByRole('region', { name: t['acct.danger'] })
     await zone.getByRole('button', { name: t['ci.replace'] }).click()
     const submit = zone.getByRole('button', { name: t['ci.replace'] })

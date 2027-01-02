@@ -160,8 +160,7 @@
   padding: 8px 0;
 }
 .perf-scroll :is(th, td) {
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px;
   min-width: 100px;
 }
 .perf-scroll thead {
@@ -196,7 +195,7 @@
 .dividend-table th:first-child {
   position: sticky;
   left: 0;
-  background: var(--surface);
+  background: inherit;
 }
 .dividend-table thead th:first-child {
   background: var(--soft);
@@ -209,6 +208,9 @@
 }
 .perf-scroll tr[aria-current='true'] {
   background: var(--tint);
+}
+.perf-scroll tr[aria-current='true'] th {
+  box-shadow: inset 3px 0 var(--accent);
 }
 .perf-editor,
 .perf-row {
