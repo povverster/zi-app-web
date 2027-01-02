@@ -70,7 +70,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - The web image accepts a `TRUSTED_PROXY` address and keeps the HTTPS header from that proxy. This lets nginx handle HTTPS on a server shared with other sites. Without the setting, the image ignores forwarded headers as before.
 
-- Super administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and tax report pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
+- Administrators now have their own start page and see only Overview, Stock and ETF splits, Connection and Create account. Portfolio, tax settings and tax report pages show **Access restricted** to them. They add stocks and ETFs under **Stock and ETF splits**. This needs the matching API change.
 
 - The real API browser tests create their administrator with the API's `create-user` command. They need an API checkout that includes it.
 
@@ -114,17 +114,17 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Creating an account and resetting someone's password now ask for the password twice. A typing mistake no longer leaves the person unable to sign in.
 
-- Super administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
+- Administrators can add missing stocks and ETFs from Freedom24 Excel files. Open **Stock and ETF splits**, then **Add assets from broker files**. Check the files, fill in the type, and add the selected assets together. Trades and payments in the files are not saved. Deploy the matching API first.
 
 - Added **My account** in English, Ukrainian and Russian. Select your name at the top to change your name, email address or password. Changing the email or password signs out your other devices. This needs the matching API change.
 
-- Super administrators have an **Accounts** page. It lists the other accounts and lets them change a person's name, email or role, reset a password, and disable, enable or permanently delete the account. Disabling and deleting are in a red **Danger zone** and need the person's name typed by hand; pasting is blocked. It replaces **Create account** in the menu, which is now a button on that page. Deploy the matching API first.
+- Administrators have an **Accounts** page. It lists the other accounts and lets them change a person's name, email or role, reset a password, and disable, enable or permanently delete the account. Disabling and deleting are in a red **Danger zone** and need the person's name typed by hand; pasting is blocked. It replaces **Create account** in the menu, which is now a button on that page. Deploy the matching API first.
 
 - Added a pull request template for review steps, test results and related changes across repositories.
 
 - Added the non-root Caddy web image with deep links, same-origin API routing and HTTPS support. Pull requests test the image. Reviewed merges publish a digest to GitHub Container Registry and can request a verified [staging deployment](docs/ci-cd.md) once enabled.
 
-- Added desktop and narrow mobile browser journeys from super-admin provisioning through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
+- Added desktop and narrow mobile browser journeys from creating accounts as an administrator through manual trade entry, exchange rates, FIFO drafts, tax reports and annual summary downloads. The disposable API suite can also exercise a production build with `PLAYWRIGHT_PREVIEW=1`.
 
 - Added the English, Ukrainian and Russian portfolio cash editor, interactive daily valuation and return charts, and S&P 500 comparison and cash tables. Missing data breaks the lines. Concurrent edits can be reviewed before discarding a draft.
 
@@ -142,9 +142,9 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 - Added annual portfolio report screens in English, Ukrainian and Russian. Owners can save a yearly FIFO draft, inspect signed USD/UAH results and source records, compare later changes and download the original CSV and JSON, including for archived portfolios.
 
-- Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Super admins can review and record splits and corrections for an instrument across portfolios.
+- Current and historical portfolio holdings with open lots, realized FIFO matches, USD/UAH results, and links to missing exchange rates. All users can browse shared split history. Administrators can review and record splits and corrections for an instrument across portfolios.
 
-- Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Super admins can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
+- Portfolio trade history and manual USD stock/ETF buys and sells in three languages. Administrators can add catalog instruments. Users can inspect corrections, preserve the original broker timestamp and exact decimals, and resolve an NBU rate for the broker date.
 
 - Private USD portfolio management in English, Ukrainian and Russian. Users can
   create multiple portfolios, page through their list, rename a portfolio and
@@ -154,7 +154,7 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
   The shared write helper now supports CSRF-protected PUT for renames.
 
 - English/Ukrainian/Russian login, cookie-session restoration, logout, protected
-  routes and super-admin account creation with explicit elevated-role confirmation.
+  routes and administrator account creation with explicit elevated-role confirmation.
 - Loading/retry, failed-login, session-expiry and forbidden states; language mapping,
   password clearing, duplicate-submit protection and focus/cross-tab revalidation.
 - Same-origin CSRF-protected writes with fresh tokens and no automatic replay.
