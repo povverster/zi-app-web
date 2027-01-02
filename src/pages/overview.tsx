@@ -97,11 +97,10 @@ function UserOverview() {
               [ArrowLeftRight, 'trades'],
               [FileText, 'reports'],
             ] as const
-          ).map(([Icon, key], index) => (
+          ).map(([Icon, key]) => (
             <article className="feature-card" key={key}>
               <div className="feature-heading">
                 <Icon size={22} aria-hidden="true" />
-                <span>0{index + 1}</span>
               </div>
               <h3>{t('home.' + key + 'Title')}</h3>
               <p>{t('home.' + key + 'Body')}</p>

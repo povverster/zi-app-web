@@ -4,14 +4,14 @@ The app shows every sale, every dividend and the tax on them for the dates you c
 whenever you need it, and download the Excel file if you want to keep it.
 
 - **Portfolios → your portfolio → Tax report** covers one portfolio.
-- **Tax report for all portfolios** in the menu covers all of them together, also archived ones, with the totals of each portfolio.
+- **Tax report** in the menu covers all of them together, also archived ones, with the totals of each portfolio.
   A tax return needs this one, because a loss in one portfolio reduces the profit of another.
 
 ## Generate a report
 
 1. Open **Tax settings**, select the year and enter the three percentages: investment income, military levy and dividends. A new year
    starts with empty fields. An explicit zero is valid.
-2. Open a tax report and choose the period: a full year, a quarter or your own dates. It starts with last year.
+2. Open a tax report and choose the period: a full year, a quarter or your own dates. It starts with last year. The years go back to the first one with a trade, a dividend or saved tax rates.
 3. Press **Generate tax report**.
 4. Press **Download Excel file** to keep the report.
 

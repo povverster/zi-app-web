@@ -110,6 +110,9 @@ test('the tax report fits every language and screen and stays accessible', async
   await page.route('**/exchange-rates/pending', (r) =>
     r.fulfill({ json: { pending: 12 } }),
   )
+  await page.route('**/api/tax-report/years', (r) =>
+    r.fulfill({ json: [2026, 2025, 2024] }),
+  )
   await page.route('**/api/tax-report?*', (r) => {
     requests.push(new URL(r.request().url()).search)
     return r.fulfill({ json: answer })

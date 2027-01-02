@@ -28,6 +28,14 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- The lists of years in the tax report and the tax settings start with the first year that has a trade, a dividend or saved tax rates, instead of 2000. Deploy the matching API first.
+
+- Menu items take one line in every language. The menu now says **Tax report**, and its page still says that it covers all portfolios.
+
+- The role of the signed-in account is a badge in the strip at the top. It has a soft shade of the theme's color for a user and the full color for an administrator.
+
+- The cards on the overview no longer have the numbers 01 to 03.
+
 - The **Year** filter of the trade history became **Period**: the last 7 days, today, yesterday, a month, a quarter, a year or your own dates. Deploy the matching API first.
 
 - Asset names in Holdings stay on one line. The name column is wider, because the symbols and numbers need less room.

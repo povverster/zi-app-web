@@ -15,6 +15,7 @@ const pairs = [
   ]),
   ['on-accent', 'accent', 4.5],
   ['on-accent', 'accent-strong', 4.5],
+  ['ink', 'accent-soft', 4.5],
   ['on-accent', 'danger', 4.5],
   ['on-accent', 'danger-strong', 4.5],
   ['danger', 'surface', 4.5],

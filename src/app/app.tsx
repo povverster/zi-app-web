@@ -269,9 +269,15 @@ function Layout() {
                 {t('hs.splits')}
               </NavLink>
               {isUser && (
-                <NavLink to="/tax-report" className="nav-item">
+                // The full name takes two lines. A portfolio has its own tax report.
+                <NavLink
+                  to="/tax-report"
+                  className="nav-item"
+                  title={t('rp.all')}
+                  aria-label={t('rp.all')}
+                >
                   <FileText size={19} aria-hidden="true" />
-                  {t('rp.all')}
+                  {t('rp.title')}
                 </NavLink>
               )}
               {isUser && (
@@ -348,12 +354,8 @@ function Layout() {
                 {account.displayName}
               </Link>
             </span>
-            <span>
-              {t(
-                account.role === 'SuperAdmin'
-                  ? 'accounts.admin'
-                  : 'accounts.user',
-              )}
+            <span className={isUser ? 'role-badge' : 'role-badge admin'}>
+              {t(isUser ? 'accounts.user' : 'accounts.admin')}
             </span>
           </div>
         )}

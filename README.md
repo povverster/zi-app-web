@@ -34,7 +34,7 @@ Open **Trade history** on a portfolio to record a buy or sell, correct a trade, 
 
 Open **Holdings** on a portfolio to see positions, open lots and realized FIFO matches. Open **Stock and ETF splits** in navigation for the shared catalog and correction history. See the [holdings and splits guide](docs/holdings-ui.md).
 
-Open **Tax report** on a portfolio, or **Tax report for all portfolios** in the menu, to see the sales, dividends and tax of a year, a quarter or your own dates and to download them as an Excel file. Enter the rates of each year under **Tax settings**. [Tax report guide](docs/tax-report-ui.md)
+Open **Tax report** on a portfolio, or **Tax report** in the menu for all of them, to see the sales, dividends and tax of a year, a quarter or your own dates and to download them as an Excel file. Enter the rates of each year under **Tax settings**. [Tax report guide](docs/tax-report-ui.md)
 
 ## Start locally
 

@@ -13,9 +13,10 @@
   padding: 12px;
 }
 .session-strip {
-  padding: 12px 46px;
+  padding: 8px 46px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   background: var(--tint);
@@ -27,6 +28,18 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.role-badge {
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  padding: 3px 12px;
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+/* An administrator changes things for everybody, so this role stands out. */
+.role-badge.admin {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .auth-page {
   display: grid;
@@ -362,14 +375,15 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.3px;
-  padding: 0 13px;
+  padding: 0 10px;
   margin-bottom: 14px;
 }
+/* The longest text in every language just fits on one line. */
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 13px 14px;
+  gap: 9px;
+  padding: 13px 10px;
   border-radius: 10px;
   margin-bottom: 6px;
   font-size: 14px;
@@ -402,7 +416,7 @@
   .app-version p {
     position: sticky;
     bottom: 20px;
-    padding: 0 14px;
+    padding: 0 10px;
   }
   .app-version time {
     display: block;
@@ -596,14 +610,8 @@ h1 {
   padding: 23px;
 }
 .feature-heading {
-  display: flex;
-  justify-content: space-between;
   color: var(--muted);
   margin-bottom: 21px;
-}
-.feature-heading span {
-  font-size: 10px;
-  color: var(--muted);
 }
 .feature-card h2,
 .feature-card h3 {
