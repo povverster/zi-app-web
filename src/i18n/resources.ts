@@ -3,6 +3,7 @@ import { balanceResources } from './balance-resources'
 import { cashResources } from './cash-resources'
 import { importResources } from './import-resources'
 import { performanceResources } from './performance-resources'
+import { valueResources } from './value-resources'
 import { periodResources } from './period-resources'
 import { holdingsResources } from './holdings-resources'
 import { reportResources } from './report-resources'
@@ -30,20 +31,6 @@ const en = {
     'Scroll sideways or use the arrow keys to see all columns.',
 
   'common.back': 'Back to overview',
-  'home.eyebrow': 'YOUR INVESTMENT WORKSPACE',
-  'home.title': 'Clarity for every investment.',
-  'home.subtitle':
-    'Your portfolios, trades and tax reports — together in one private workspace.',
-  'home.details': 'DESIGNED AROUND YOUR RECORDS',
-  'home.portfoliosTitle': 'Your portfolios, organized',
-  'home.portfoliosBody':
-    'Separate portfolios for different investment goals, with private access to your records.',
-  'home.tradesTitle': 'Every trade accounted for',
-  'home.tradesBody':
-    'Keep purchases, sales and fees together, with FIFO matching and recorded broker dates.',
-  'home.reportsTitle': 'Tax reports with every detail',
-  'home.reportsBody':
-    'Every sale and dividend in UAH and the tax on them, for a year, a quarter or your own dates.',
   'system.eyebrow': 'WORKSPACE CONNECTION',
   'system.title': 'Check what is connected.',
   'system.subtitle':
@@ -97,20 +84,6 @@ const uk: Translation = {
     'Прокрутіть таблицю вбік або скористайтеся клавішами зі стрілками, щоб побачити всі стовпці.',
 
   'common.back': 'Повернутися до огляду',
-  'home.eyebrow': 'ВАШ ІНВЕСТИЦІЙНИЙ ПРОСТІР',
-  'home.title': 'Ясність у кожній інвестиції.',
-  'home.subtitle':
-    'Портфелі, угоди та податкові звіти — разом в одному приватному просторі.',
-  'home.details': 'НА ОСНОВІ ВАШИХ ЗАПИСІВ',
-  'home.portfoliosTitle': 'Портфелі під контролем',
-  'home.portfoliosBody':
-    'Окремі портфелі для різних інвестиційних цілей із приватним доступом до записів.',
-  'home.tradesTitle': 'Кожну угоду враховано',
-  'home.tradesBody':
-    'Купівлі, продажі та комісії разом, із розрахунком FIFO та збереженням дат брокера.',
-  'home.reportsTitle': 'Податкові звіти з усіма деталями',
-  'home.reportsBody':
-    'Кожен продаж і дивіденд у гривні та податки з них — за рік, квартал або власні дати.',
   'system.eyebrow': 'З’ЄДНАННЯ РОБОЧОГО ПРОСТОРУ',
   'system.title': 'Перевірте підключення.',
   'system.subtitle':
@@ -162,20 +135,6 @@ const ru: Translation = {
     'Прокрутите таблицу в сторону или используйте клавиши со стрелками, чтобы увидеть все столбцы.',
 
   'common.back': 'Вернуться к обзору',
-  'home.eyebrow': 'ВАШЕ ИНВЕСТИЦИОННОЕ ПРОСТРАНСТВО',
-  'home.title': 'Ясность в каждой инвестиции.',
-  'home.subtitle':
-    'Портфели, сделки и налоговые отчёты — вместе в одном личном пространстве.',
-  'home.details': 'НА ОСНОВЕ ВАШИХ ЗАПИСЕЙ',
-  'home.portfoliosTitle': 'Портфели под контролем',
-  'home.portfoliosBody':
-    'Отдельные портфели для разных инвестиционных целей с личным доступом к записям.',
-  'home.tradesTitle': 'Каждая сделка учтена',
-  'home.tradesBody':
-    'Покупки, продажи и комиссии вместе, с расчётом FIFO и сохранением дат брокера.',
-  'home.reportsTitle': 'Налоговые отчёты со всеми деталями',
-  'home.reportsBody':
-    'Каждая продажа и дивиденд в гривнах и налоги с них — за год, квартал или свои даты.',
   'system.eyebrow': 'СОЕДИНЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА',
   'system.title': 'Проверьте подключение.',
   'system.subtitle':
@@ -225,6 +184,7 @@ export const resources = {
       ...reportResources.en,
       ...taxResources.en,
       ...performanceResources.en,
+      ...valueResources.en,
       ...importResources.en,
       ...balanceResources.en,
       ...balanceImportResources.en,
@@ -245,6 +205,7 @@ export const resources = {
       ...reportResources.uk,
       ...taxResources.uk,
       ...performanceResources.uk,
+      ...valueResources.uk,
       ...importResources.uk,
       ...balanceResources.uk,
       ...balanceImportResources.uk,
@@ -265,6 +226,7 @@ export const resources = {
       ...reportResources.ru,
       ...taxResources.ru,
       ...performanceResources.ru,
+      ...valueResources.ru,
       ...importResources.ru,
       ...balanceResources.ru,
       ...balanceImportResources.ru,

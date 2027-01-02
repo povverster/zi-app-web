@@ -50,6 +50,10 @@ const full = {
     },
     { symbol: null, name: null, ...money('1', '0', '1', '42.5') },
   ],
+  bars: [
+    { from: '2024-01-01', to: '2024-12-31', receivedUsd: '17' },
+    { from: '2025-01-01', to: '2025-12-31', receivedUsd: '8.5' },
+  ],
   payments: [
     {
       date: '2025-06-04',
@@ -109,6 +113,7 @@ const none = {
   total: money('0', '0', '0', '0'),
   years: [],
   assets: [],
+  bars: [],
   payments: [],
 }
 

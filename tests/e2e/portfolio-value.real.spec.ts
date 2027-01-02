@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { signIn, createAccount, expectRestricted } from '../real-api/accounts'
 import { post, switchTo } from '../real-api/portfolio-fixture'
 
-test('cash editor and synthetic daily comparison reconcile with the ledger and enforce portfolio access', async ({
+test('the value, the profit and the shares agree with the trades, the split and the cash statement', async ({
   page,
 }) => {
   page.setDefaultTimeout(10000)
@@ -34,15 +34,11 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
     })
     expect(trade.status).toBe(201)
   }
-  await page.goto(base + '/performance')
-  await page.getByLabel('From', { exact: true }).fill('2025-02-03')
-  await page.getByLabel('To', { exact: true }).fill('2025-02-06')
-  await page.getByRole('button', { name: 'Apply dates' }).click()
-  await expect(page.locator('.portfolio-panel .perf-warning')).toContainText(
-    'Opening cash unavailable',
-  )
-  const statement = page.getByRole('button', { name: 'Cash statement' })
-  await statement.click()
+  await page.goto(base)
+  await expect(
+    page.getByText(/import your deposits and dividends/),
+  ).toBeVisible()
+  await page.goto(base + '/cash')
   const time = async (name: string, date: string) => {
     const field = page.getByRole('group', { name, exact: true })
     await field.getByLabel('Date', { exact: true }).fill('2025-02-' + date)
@@ -67,13 +63,32 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
     await row.getByLabel('Time zone').selectOption('New York')
   }
   await page.getByRole('button', { name: 'Save statement' }).click()
+  await expect(page.getByText('Cash statement saved.')).toBeVisible()
+  await page.getByRole('link', { name: 'Comparison fixture' }).click()
   const metrics = page.locator('.perf-metrics dd')
-  await expect(metrics).toHaveText(['11.10%', '7.10%', '4.00 pp'])
-  await page.reload()
-  await expect(metrics).toHaveText(['11.10%', '7.10%', '4.00 pp'])
-  await page.getByRole('button', { name: 'Value (USD)', exact: true }).click()
-  await expect(metrics).toHaveText(['1,122.10', '123.10', '999.00'])
-  await statement.click()
+  // 18 units at 55.50 and 123.10 in cash. At the first close it was 8 units at 100 and 200 in cash.
+  // The same money in the index: 1000 * 1.05 + 100 = 1150, then 1150 * 1.02 - 100 = 1073.
+  const result = ['1,122.10 USD', '+122.10 USD +12.21%', '49.10 USD']
+  await expect(metrics).toHaveText(result)
+  await expect(page.getByText('Feb 3, 2025 – Feb 6, 2025')).toBeVisible()
+  const row = (name: string) => page.getByRole('row', { name })
+  // First in, first out: 14 units at 50, then 4 at 49.50 with the fee of 2.
+  await expect(row('ZPERF')).toHaveText(
+    /89\.0%\s*999\.00\s*\+99\.00\s*\+11\.00%$/,
+  )
+  await expect(row('Cash')).toHaveText(/11\.0%\s*123\.10$/)
+  await expect(
+    page.getByText(/Last known prices: ZPERF, S&P 500 – Feb 6, 2025/),
+  ).toBeVisible()
+  const plot = page.getByRole('slider')
+  await plot.press('ArrowLeft')
+  await expect(plot).toHaveAttribute(
+    'aria-valuetext',
+    'Feb 5, 2025. Your portfolio: 1,210.00 USD. Same money in the S&P 500: 1,150.00 USD. Money you put in: 1,100.00 USD',
+  )
+  await page.getByRole('link', { name: 'Overview' }).click()
+  await expect(metrics).toHaveText(result)
+  await page.goto(base + '/cash')
   await expect(page.locator('.perf-row')).toHaveCount(3)
   const first = page.locator('.perf-row').first()
   await expect(first.getByLabel('Time', { exact: true })).toHaveValue('16:00')
@@ -84,12 +99,11 @@ test('cash editor and synthetic daily comparison reconcile with the ledger and e
   await expect(opening.getByLabel('Time zone')).toHaveValue('Europe/Kyiv')
   expect((await post(page, base + '/archive')).status).toBe(200)
   await page.reload()
-  await statement.click()
   await expect(page.getByLabel('Opening cash (USD)')).toBeDisabled()
   await expect(
     page.getByRole('button', { name: 'Save statement' }),
   ).toHaveCount(0)
   await switchTo(page)
-  await page.goto(base + '/performance')
+  await page.goto(base)
   await expectRestricted(page)
 })

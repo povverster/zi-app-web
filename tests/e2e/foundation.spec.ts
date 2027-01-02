@@ -19,13 +19,13 @@ test('language choice persists; all locales fit and pass automated accessibility
     const text = resources[language.code].translation
     await page.getByRole('combobox').selectOption(language.code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      text['home.title'],
+      text['nav.overview'],
     )
     await expect(page.locator('html')).toHaveAttribute('lang', language.code)
     await page.reload()
     await expect(page.getByRole('combobox')).toHaveValue(language.code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      text['home.title'],
+      text['nav.overview'],
     )
     expect(
       await page.evaluate(

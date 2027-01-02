@@ -16,6 +16,7 @@ import {
 import { today } from '../api/periods'
 import { yearPeriod } from '../api/tax-report'
 import { ApiRead } from '../components/api-read'
+import { PeriodBars } from '../components/period-bars'
 import { PeriodMenu } from '../components/period-menu'
 import { Tabs } from '../components/tabs'
 import { usePeriodName } from '../components/use-period-name'
@@ -243,6 +244,14 @@ function Overview({
                 </div>
               ))}
             </dl>
+            {data.bars.length > 1 && (
+              <PeriodBars
+                key={data.bars[0]!.from + data.bars.at(-1)!.to}
+                label={t('dv.bars')}
+                amount={t('dv.received')}
+                bars={data.bars}
+              />
+            )}
             <p className="perf-note">
               {t('dv.note')}{' '}
               <a href="https://bank.gov.ua/ua/open-data">

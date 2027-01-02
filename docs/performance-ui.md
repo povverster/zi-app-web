@@ -1,14 +1,39 @@
-# Portfolio performance
+# Value, profit and the S&P 500
 
-The daily results on the **Performance** page need market prices, which ZiApp does not have yet. [Balance records](#compare-with-the-sp-500-by-hand) work without them.
+**Overview** shows all portfolios together, and the page of a portfolio shows that one. Both begin with the same two blocks.
+
+## Value and shares
+
+1. Import the trades and then the [deposits and dividends](#import-deposits-and-dividends-from-freedom24). The closing prices come from Freedom24 by themselves, which takes a few minutes the first time.
+2. **Value** has the value now, the profit and the difference from the S&P 500. The chart opens with all time. Choose a month, a quarter, a year or your own dates in the list above it.
+3. Move the mouse over the chart, touch it, or select it and use the arrow keys to see the amounts of another day. The solid line is your portfolio, the dashed one is the same money in the S&P 500 and the dotted one is what you put in.
+4. **What you own** lists every asset with its share, value and profit, the largest first, and the cash.
+5. With more than one portfolio, **Overview** also has the share of each.
+
+Profit in the first block includes sales, dividends and fees. Profit of an asset in the second block is only its value less the cost of the units that are still there.
+
+### Notices about prices
+
+| Notice                                   | Meaning                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| Prices are being loaded                  | Wait. The page updates itself                                           |
+| Newer prices could not be loaded         | The values use the last known prices, with their day. They can be wrong |
+| Prices could not be loaded for …         | Values that need these prices are not shown, and the chart has gaps     |
+| The prices of … do not match your trades | Most often a split is missing in the catalog                            |
+
+Administrators see on their **Overview** which prices could not be loaded and why. The [price source guide](../../zi-app-api/docs/market-prices/freedom24-prices.md#when-it-does-not-work) explains what to do.
+
+### Where it is
+
+`src/pages/portfolio-value.tsx` has the blocks for both pages, `src/pages/price-problems.tsx` the notice for administrators, and `src/components/value-chart.tsx`, `period-bars.tsx` and `share-table.tsx` the charts. The charts are plain SVG and HTML without a library. The line colors are `--series-0` and `--series-1` in `src/theme/theme.css`. The API calculates every amount. See the [value contract](../../zi-app-api/docs/performance/portfolio-performance.md).
 
 ## Compare with the S&P 500 by hand
 
 1. Open **Portfolios** and then your portfolio.
-2. Under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
-3. Add another record later, for example once a month. From the second record, **Your result** shows your balance, the same money in the S&P 500 and the difference.
+2. Near the end of the page, under **Record your balance**, enter the date, the value of the whole account and the S&P 500 level. Use the index level, such as 6845.50, not the price of an ETF. Select **Save record**.
+3. Add another record later, for example once a month. From the second record, **All records and details** shows your balance, the same money in the S&P 500 and the difference. While the portfolio has no chart, its page shows them too.
 4. Choose a period above the result: all time, a month, a quarter, a year or **Own dates**. See [one period](#one-period).
-5. **All records and details** has the full calculation and, in the tab **Records**, every record.
+5. The same page has the full calculation and, in the tab **Records**, every record.
 
 Deposits come from the cash statement, so [import them](#import-deposits-and-dividends-from-freedom24) first. The page says when deposits may be missing, because a missing deposit looks like a gain. It also asks you to check a level that is very different from the nearest record.
 
@@ -26,16 +51,16 @@ The list is `src/components/period-menu.tsx`, which Trade history and Dividends 
 
 The form and the result are in `src/pages/balance-card.tsx`, and `/portfolios/:id/balances` is in `src/pages/balances.tsx`. The API calculates everything. See the [balance record contract](../../zi-app-api/docs/portfolios/balance-records.md).
 
-The portfolio page has no link to this screen until real market prices exist, so open its address. The route `/portfolios/:id/performance?from=2025-02-03&to=2025-02-06` selects the worked example dates. The default is year to date in UTC. Dates follow the [API trading calendar](../../zi-app-api/docs/performance/portfolio-performance.md#calendar-and-maintenance) for 2022–2028. Only completed sessions appear.
-
 ## Enter cash
 
-1. On the portfolio page, select **See or correct deposits and dividends**, or select **Cash statement** on the Performance page. Enter the opening cash in USD, including zero, and its date, time and time zone: Kyiv, New York or UTC. The app adds the offset of summer or winter time.
-2. Add positive deposits, withdrawals or net dividend credits after opening. Optionally link a security to a dividend. The ledger already supplies purchases, sales and trading fees. Net credits affect performance only. Dividend tax reporting remains separate.
+1. On the portfolio page, select **See or correct deposits and dividends**. Enter the opening cash in USD, including zero, and its date, time and time zone: Kyiv, New York or UTC. The app adds the offset of summer or winter time.
+2. Add positive deposits, withdrawals or net dividend credits after opening. Optionally link a security to a dividend. The ledger already supplies purchases, sales and trading fees. Dividends also appear on the Dividends page and in the tax report.
 3. Confirm deposits and withdrawals through the last verified instant, even if there were none. Confirm dividends independently. Leave unknown coverage blank. The API keeps only the moment of the opening and the coverage, so they return in Kyiv time. Movements keep their own time zone, and a time that nobody changes goes back exactly as it came.
-4. Save to replace the whole statement and refresh the selected range. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
+4. Save to replace the whole statement. The editor sends decimal strings and the revision it read. A stale save retains the draft for comparison with the latest version. Copy any needed edits before explicitly discarding and reloading. Closing the editor loses unsaved edits. Archived portfolios are read-only.
 
 Movements imported from Freedom24 are in their own list at the top. They cannot be edited, only removed one by one or all together. A removed movement returns with the next import.
+
+The page is `/portfolios/:id/cash`, in `src/pages/cash.tsx` and `src/pages/performance-cash.tsx`.
 
 ### Import old records from Excel (temporary)
 
@@ -58,18 +83,8 @@ The import stops and names the assets when the catalog does not have them yet. A
 
 The route is `/portfolios/:id/cash/import`, in `src/pages/cash-import.tsx` and `src/api/cash-import.ts`. The [cash import contract](../../zi-app-api/docs/imports/cash-import.md) explains how fees, euros and dividends are read and matched.
 
-## Explore the results
+## Checks
 
-Move the pointer across the chart, drag the slider, use its arrow keys or select a date in the table. Switch between the common comparison, portfolio return and USD value. Toggle the table for balances and cash movements.
+Run `npm run check`, then `npm run test:e2e`, and again with `PLAYWRIGHT_PREVIEW=1` for the build. `portfolio-value.spec.ts` covers the charts, the shares and every notice in three languages, in light and dark colors and on a phone. All prices there are invented.
 
-- The common comparison uses both percentages from `comparison` and their shared `since`. The spread is in percentage points. The S&P 500 gross total-return series assumes reinvestment. Portfolio performance includes cash, fees and net dividends.
-- Independent portfolio return can start earlier than the common comparison. Missing observations and changes of return baseline interrupt the corresponding line. Read the gap column for the reasons. A dash means unavailable. Zero remains a value.
-- The only supported price source is synthetic. A normal development database may have no security or benchmark observations. Cash entry alone cannot supply prices. Keep the fixture warning until a separate approved feed and its usage terms are implemented.
-
-## Verification and handoff
-
-Run `npm run check`, then `npm run test:e2e` on development and again with `PLAYWRIGHT_PREVIEW=1` for the build. The performance spec covers all locales, keyboard selection, accessibility scans, gaps, retries and stale edits on desktop and mobile.
-
-With Docker and the sibling API checkout, run `npm run test:api:real`. The harness seeds synthetic closes in disposable PostgreSQL. The real spec creates trades, a split and cash movements. After reload, February 6 shows USD 1,122.10 (123.10 cash plus 999 securities), 11.1% portfolio return, 7.1% index return and a 4 percentage point difference. It checks archive and owner isolation. See the [worked calculation](../../zi-app-api/docs/performance/portfolio-performance.md).
-
-The [release checks](release-checks.md) cover navigation, keyboard access, reflow and account-to-report testing. Production packaging is the next stage. The price feed remains synthetic.
+With Docker and the API next to this repository, run `npm run test:api:real`. To run only one file, add its name: `npm run test:api:real -- portfolio-value.real`. This test makes trades, a split and a cash statement, and compares the value, the profit, the index and the shares with amounts calculated by hand.

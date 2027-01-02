@@ -55,6 +55,8 @@ UI tests, the web Dockerfile and Caddy configuration.
   map them explicitly. Use translation keys and locale-aware display formatting.
 - Treat API UUIDs as opaque strings. The backend generates entity UUIDv7 IDs;
   the UI must not infer ownership or trade execution order from them.
+- Data from an outside source needs its own guide with all details, see the rule in the [API guide](../zi-app-api/AGENTS.md). The browser never
+  calls such a service itself.
 - Display authoritative financial results from the API. Avoid JavaScript floating
   point recalculation of tax values; preserve decimal input precision and define
   the serialization contract with the API before submitting financial forms.
@@ -223,8 +225,8 @@ their endpoints and tables.
 
 Use [synthetic examples](../zi-app-api/docs/domain/synthetic-examples.md) for report checks. Never transcribe personal records into UI fixtures.
 
-The [portfolio performance screen](docs/performance-ui.md) uses the owner-scoped
-cash and valuation APIs. Retain the synthetic price warning until a live source is approved.
+The [value, chart and shares](docs/performance-ui.md) use `/api/portfolios/{id}/value`. Never fill a missing price in the browser:
+the API returns null, and the chart shows a gap. People must always see a notice when prices are old or missing.
 
 ## Development progress
 
@@ -233,7 +235,7 @@ cash and valuation APIs. Retain the synthetic price warning until a live source 
 Private `GET/POST /api/tax-settings/{year}` and `/{year}/history` save and read immutable revisions. Percentages are decimal strings in
 [0, 100] with up to four places. Each year keeps its own rates. Never use the rates of another year and never fill in a default.
 
-**Current performance stage.** Read the [screen and test guide](docs/performance-ui.md) and [API methodology](../zi-app-api/docs/performance/portfolio-performance.md). Preserve exact strings, revision conflicts, both coverage fields, original movement offsets, independent return anchors and synthetic labels. See src/pages/performance.tsx and performance-cash.tsx. The disposable real-API test seeds prices only in its own database.
+The cash statement is in `src/pages/cash.tsx` and `performance-cash.tsx`. Keep exact decimal strings, revision conflicts, both confirmed days and the original time zones of movements.
 
 Current/historical holdings, exact FIFO results, rate blockers, shared splits and
 administrator correction history are available through portfolio detail and the catalog.
@@ -266,7 +268,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 - [x] Manual trades, instrument catalog, correction history and rate resolution.
 - [x] Current/historical holdings, FIFO matches, shared split history and administrator corrections.
 - [x] Year-specific tax settings, and a tax report for one or all portfolios and any dates with an Excel file.
-- [x] Portfolio performance and synthetic S&P 500 comparison.
+- [x] Portfolio value, profit, shares and comparison with the S&P 500.
 - [x] Responsive navigation, accessible amount tables, validation focus and account-to-report acceptance.
 - [x] Web Dockerfile and local same-origin HTTPS rehearsal. Public staging and production verification remain open.
 
@@ -287,10 +289,7 @@ and cleared across account switches; a query cache must not leak prior-user data
 5. [x] Holdings and splits: show positions and realized results, add the permitted
    split-management workflow, and verify results against the backend FIFO cases.
 6. [x] Tax settings for each year and the [tax report](docs/tax-report-ui.md), which replaced the saved annual reports.
-7. [x] Portfolio statistics and synthetic S&P 500 comparison.
-   - [x] Shared [worked example and data-source assessment](../zi-app-api/docs/performance/portfolio-performance.md).
-   - [x] API handoff for daily cash-inclusive USD valuations, separate portfolio and common-period returns, and nulls on missing inputs.
-   - [x] Localized cash editor, charts and tables. The real browser example returns 11.1% versus 7.1%. Live market data remains pending source selection and rights.
+7. [x] [Portfolio value, profit, shares and comparison with the S&P 500](docs/performance-ui.md), with closing prices from Freedom24.
 8. [ ] Release preparation.
    - [x] [Accessibility, responsive layouts and full account-to-report browser checks](docs/release-checks.md). Keep the isolated real suite alongside stub coverage. Automated checks still need manual screen reader and device review.
    - [x] Build the Caddy image and test it independently and with the API on disposable PostgreSQL.
@@ -301,6 +300,8 @@ Transfers and account recovery screens follow
 their backend contracts and the product priorities agreed for those stages.
 
 ## Verification
+
+On 2027-01-02 the portfolio page and Overview got the [value, chart and shares](docs/performance-ui.md), Dividends got bars, and people and administrators get notices when prices are old, missing or wrong. They replaced the hidden Performance page. `npm run check` passed with 416 unit/component tests. 119 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API and its migration first. The version became `1.2.0`.
 
 On 2027-01-02 Dividends got the period menu of the trade history instead of a year list. `npm run check` passed with 412 unit/component tests. 109 stub browser cases passed on development and on the built preview, and all 23 real API cases passed on development. Needs the matching API first.
 

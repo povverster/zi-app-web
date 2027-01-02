@@ -28,6 +28,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Changed
 
+- **Overview** shows the value of all portfolios instead of a welcome text. The portfolio page begins with the value and the shares, and **Record your balance** moved to its end. The cash statement is at `/portfolios/:id/cash`, and the old Performance page is gone.
+
 - The **Year** list of Dividends became **Period**, with the same choices as in the trade history. The page still opens with the current year. Deploy the matching API first.
 
 - The lists of years in the tax report and the tax settings start with the first year that has a trade, a dividend or saved tax rates, instead of 2000. Deploy the matching API first.
@@ -106,9 +108,13 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Added
 
+- A [chart of the value](docs/performance-ui.md#value-and-shares) for each portfolio and for all of them together, with the profit, the same money in the S&P 500 and a choice of periods. **What you own** shows the share, the value and the profit of each asset. Deploy the matching API first.
+- Notices when prices are still loading, old, missing or do not match the trades. Administrators see on their overview which prices could not be loaded and why.
+- **Dividends** has a bar for each month, quarter or year.
+
 - **Your result** can show one month, quarter or year or your own dates instead of all time. The comparison with the S&P 500 then starts again with the balance at the beginning of the period. Deploy the matching API first.
 
-- The menu shows the app version, now 1.1.0, and the day of its release. Administrators also see the version of the API on the **Connection** page. [How it works](docs/ci-cd.md#app-version). Deploy the matching API first.
+- The menu shows the app version, now 1.2.0, and the day of its release. Administrators also see the version of the API on the **Connection** page. [How it works](docs/ci-cd.md#app-version). Deploy the matching API first.
 
 - Everyone can choose [light, dark and color themes](docs/themes-ui.md) under **My account**: 13 ready themes or an own color. The choice is saved with the account, and the browser keeps it for the sign-in page. The default is green, light or dark like the device. Deploy the matching API first.
 

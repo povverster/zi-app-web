@@ -67,7 +67,6 @@ const en = {
   'admin.catalogTitle': 'Stock and ETF catalog',
   'admin.catalogBody':
     'Add the stocks and ETFs that users can trade, and record their splits.',
-  'home.sessionTitle': 'Your account is connected',
 }
 type AuthTranslation = Record<keyof typeof en, string>
 const uk: AuthTranslation = {
@@ -140,7 +139,6 @@ const uk: AuthTranslation = {
   'admin.catalogTitle': 'Каталог акцій та ETF',
   'admin.catalogBody':
     'Додавайте акції та ETF, доступні користувачам для угод, і записуйте їхні спліти.',
-  'home.sessionTitle': 'Ваш обліковий запис підключено',
 }
 const ru: AuthTranslation = {
   'auth.eyebrow': 'ЛИЧНЫЙ ДОСТУП',
@@ -213,6 +211,5 @@ const ru: AuthTranslation = {
   'admin.catalogTitle': 'Каталог акций и ETF',
   'admin.catalogBody':
     'Добавляйте акции и ETF, доступные пользователям для сделок, и записывайте их сплиты.',
-  'home.sessionTitle': 'Ваша учётная запись подключена',
 }
 export const authResources = { en, uk, ru }

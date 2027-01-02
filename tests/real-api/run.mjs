@@ -193,12 +193,13 @@ try {
       SELECT uuidv7(), 'USD', day, rate, 'NBU-ExchangeSite-v1', now(), day, 'https://bank.gov.ua/test', encode(sha256(convert_to(payload, 'UTF8')), 'hex'), payload FROM inputs;
       INSERT INTO instruments (id,symbol,name,type,currency_code)
       VALUES ('01900000-0000-7000-8000-000000000001','ZPERF','Synthetic comparison','Stock','USD');
+      -- The price source divides the prices before a split, here 2 for 1 on the third day.
       WITH sessions(day,price,level) AS (VALUES
-        ('2025-02-03'::date,100,1000),('2025-02-04',111,1050),('2025-02-05',55.50,1050),('2025-02-06',55.50,1071))
-      INSERT INTO daily_closes (id,series,instrument_id,currency,source,source_symbol,session_date,closed_at_utc,revision,level)
-      SELECT uuidv7(),'RawSecurity','01900000-0000-7000-8000-000000000001'::uuid,'USD','fixture','ZPERF',day,day+TIME WITH TIME ZONE '21:00:00+00',1,price FROM sessions
+        ('2025-02-03'::date,50,1000),('2025-02-04',55.50,1050),('2025-02-05',55.50,1050),('2025-02-06',55.50,1071))
+      INSERT INTO market_closes (symbol,day,close_usd)
+      SELECT 'ZPERF.US',day,price FROM sessions
       UNION ALL
-      SELECT uuidv7(),'Sp500GrossTotalReturn',NULL,'USD','fixture','INDEX',day,day+TIME WITH TIME ZONE '21:00:00+00',1,level FROM sessions;`,
+      SELECT 'SP500.IDX',day,level FROM sessions;`,
     },
   )
   apiProcess = spawn(
@@ -236,6 +237,8 @@ try {
       'test',
       '--config',
       'playwright.real.config.ts',
+      // For example the name of one test file.
+      ...process.argv.slice(2),
     ],
     {
       cwd: web,

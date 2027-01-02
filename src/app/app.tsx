@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import {
   Link,
+  Navigate,
   NavLink,
   Outlet,
   Route,
@@ -31,7 +32,7 @@ import { useTranslation } from 'react-i18next'
 import { AppVersion } from '../components/app-version'
 import { LanguagePicker } from '../components/language-picker'
 import { AmountsProvider } from '../components/exact-amounts'
-import { PerformancePage } from '../pages/performance'
+import { CashPage } from '../pages/cash'
 import { HoldingsPage } from '../pages/holdings'
 
 import { AssetEditPage } from '../pages/asset-edit'
@@ -194,8 +195,8 @@ function Layout() {
                       ? /\/import\/?$/.test(pathname)
                         ? 'ti.title'
                         : 'nav.trades'
-                      : /^\/portfolios\/[^/]+\/performance\/?$/.test(pathname)
-                        ? 'perf.title'
+                      : /^\/portfolios\/[^/]+\/cash\/?$/.test(pathname)
+                        ? 'perf.statement'
                         : /^\/portfolios\/[^/]+\/balances(?:\/import)?\/?$/.test(
                               pathname,
                             )
@@ -393,9 +394,11 @@ export function App() {
             <Route path="portfolios/new" element={<PortfolioCreatePage />} />
             <Route path="portfolios/:id" element={<PortfolioDetailPage />} />
             <Route path="portfolios/:id/trades/*" element={<TradesPage />} />
+            <Route path="portfolios/:id/cash" element={<CashPage />} />
+            {/* The chart is on the portfolio page now. */}
             <Route
               path="portfolios/:id/performance"
-              element={<PerformancePage />}
+              element={<Navigate to=".." relative="path" replace />}
             />
             <Route
               path="portfolios/:id/cash/import"

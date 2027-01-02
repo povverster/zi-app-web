@@ -235,8 +235,14 @@ export function RecordForm({
   )
 }
 
-/** The result and the form on the portfolio page. */
-export function BalanceCard({ portfolio }: { portfolio: Portfolio }) {
+/** The form on the portfolio page, and the result while there is no chart. */
+export function BalanceCard({
+  portfolio,
+  result,
+}: {
+  portfolio: Portfolio
+  result: boolean
+}) {
   const { t, day, usd } = useBalanceFormat()
   const { query, ...choice } = usePeriodChoice()
   const [saved, setSaved] = useState(0)
@@ -259,7 +265,7 @@ export function BalanceCard({ portfolio }: { portfolio: Portfolio }) {
       >
         {(data) => (
           <>
-            {data.records.length > 0 && (
+            {result && data.records.length > 0 && (
               <section
                 className="portfolio-panel"
                 aria-labelledby="balance-result"
@@ -288,9 +294,16 @@ export function BalanceCard({ portfolio }: { portfolio: Portfolio }) {
                 intro={intro(data.records.at(-1))}
                 onSaved={() => setSaved(saved + 1)}
                 actions={
-                  <Button variant="secondary" asChild>
-                    <Link to={page + '/import'}>{t('bi.title')}</Link>
-                  </Button>
+                  <>
+                    <Button variant="secondary" asChild>
+                      <Link to={page + '/import'}>{t('bi.title')}</Link>
+                    </Button>
+                    {!result && data.records.length > 0 && (
+                      <span className="perf-note">
+                        <Link to={page}>{t('bl.all')}</Link>
+                      </span>
+                    )}
+                  </>
                 }
               />
             )}

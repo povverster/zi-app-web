@@ -54,7 +54,7 @@ test('navigation reflows at the tablet breakpoint and is operable by keyboard in
     await page.goto('/')
     await page.locator('#language').selectOption(code)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      t['home.title'],
+      t['nav.overview'],
     )
     for (const width of [761, 980, 320]) {
       await page.setViewportSize({ width, height: 640 })

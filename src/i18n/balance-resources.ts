@@ -53,8 +53,6 @@ const en = {
     'This day already has a record. To change it, open “All records and details” and select its date.',
   'bl.indexChange': 'The index itself changed by {{percent}}.',
   'bl.recordsHelp': 'Select a date to change or delete its record.',
-  'bl.fromPerformance':
-    'There are no real market prices yet. To see your result now, use the portfolio page:',
 }
 type Texts = Record<keyof typeof en, string>
 const uk: Texts = {
@@ -112,8 +110,6 @@ const uk: Texts = {
     'За цей день уже є запис. Щоб змінити його, відкрийте «Усі записи й подробиці» та виберіть дату.',
   'bl.indexChange': 'Сам індекс змінився на {{percent}}.',
   'bl.recordsHelp': 'Виберіть дату, щоб змінити або видалити запис.',
-  'bl.fromPerformance':
-    'Справжніх ринкових цін ще немає. Щоб побачити результат зараз, скористайтеся сторінкою портфеля:',
 }
 const ru: Texts = {
   'bl.title': 'Сравнение с S&P 500',
@@ -170,7 +166,5 @@ const ru: Texts = {
     'За этот день уже есть запись. Чтобы изменить её, откройте «Все записи и подробности» и выберите дату.',
   'bl.indexChange': 'Сам индекс изменился на {{percent}}.',
   'bl.recordsHelp': 'Выберите дату, чтобы изменить или удалить запись.',
-  'bl.fromPerformance':
-    'Настоящих рыночных цен ещё нет. Чтобы увидеть результат сейчас, используйте страницу портфеля:',
 }
 export const balanceResources = { en, uk, ru }

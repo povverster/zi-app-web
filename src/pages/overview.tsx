@@ -1,17 +1,11 @@
-import {
-  ArrowRight,
-  FileText,
-  FolderOpen,
-  Layers,
-  Wallet,
-  ArrowLeftRight,
-  ChartNoAxesCombined,
-  Users,
-} from 'lucide-react'
+import { ArrowRight, ChartNoAxesCombined, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/context'
 import { Button } from '../components/ui/button'
+import { PortfolioValueView } from './portfolio-value'
+import { PriceProblems } from './price-problems'
+
 function AdminOverview() {
   const { t } = useTranslation()
   return (
@@ -21,6 +15,7 @@ function AdminOverview() {
         <h1>{t('admin.title')}</h1>
         <p className="intro-copy">{t('admin.subtitle')}</p>
       </div>
+      <PriceProblems />
       <div className="feature-grid">
         {(
           [
@@ -52,62 +47,28 @@ export function OverviewPage() {
   return account?.role === 'SuperAdmin' ? <AdminOverview /> : <UserOverview />
 }
 
+function Start() {
+  const { t } = useTranslation()
+  return (
+    <section className="portfolio-panel" aria-labelledby="start">
+      <h2 id="start">{t('vl.start')}</h2>
+      <p>{t('vl.startHelp')}</p>
+      <Button asChild>
+        <Link to="/portfolios">
+          {t('pf.open')}
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </Button>
+    </section>
+  )
+}
+
 function UserOverview() {
   const { t } = useTranslation()
   return (
-    <div className="page">
-      <div className="page-intro">
-        <p className="eyebrow">{t('home.eyebrow')}</p>
-        <h1>{t('home.title')}</h1>
-        <p className="intro-copy">{t('home.subtitle')}</p>
-      </div>
-      <section className="welcome-card" aria-labelledby="welcome-title">
-        <div className="welcome-copy">
-          <h2 id="welcome-title">{t('home.sessionTitle')}</h2>
-          <p>{t('pf.intro')}</p>
-          <Button asChild>
-            <Link to="/portfolios">
-              {t('pf.open')}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
-        <div className="empty-preview">
-          <div className="portfolio-art" aria-hidden="true">
-            <div className="art-card back">
-              <Layers size={21} />
-            </div>
-            <div className="art-card front">
-              <FolderOpen size={31} />
-              <span />
-              <span />
-            </div>
-          </div>
-          <strong>{t('nav.portfolios')}</strong>
-        </div>
-      </section>
-      <section className="feature-section" aria-labelledby="features-title">
-        <h2 className="eyebrow" id="features-title">
-          {t('home.details')}
-        </h2>
-        <div className="feature-grid">
-          {(
-            [
-              [Wallet, 'portfolios'],
-              [ArrowLeftRight, 'trades'],
-              [FileText, 'reports'],
-            ] as const
-          ).map(([Icon, key]) => (
-            <article className="feature-card" key={key}>
-              <div className="feature-heading">
-                <Icon size={22} aria-hidden="true" />
-              </div>
-              <h3>{t('home.' + key + 'Title')}</h3>
-              <p>{t('home.' + key + 'Body')}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+    <section className="page portfolio-page performance">
+      <h1>{t('nav.overview')}</h1>
+      <PortfolioValueView empty={<Start />} />
+    </section>
   )
 }

@@ -18,6 +18,7 @@ export function useBalanceFormat() {
   const money = number(2)
   const signed = number(2, { signDisplay: 'exceptZero' })
   const level = number(4)
+  const tenth = number(1, { minimumFractionDigits: 1 })
   const price = number(8)
   const quantity = number(12, { minimumFractionDigits: 0 })
   const rate = number(10, { minimumFractionDigits: 4 })
@@ -50,6 +51,9 @@ export function useBalanceFormat() {
     price: (value: string) => price.format(Number(value)),
     quantity: (value: string) => quantity.format(Number(value)),
     rate: (value: string) => rate.format(Number(value)),
+    // A part of the whole.
+    share: (value: string | null) =>
+      value === null ? '—' : tenth.format(Number(value)) + '%',
     percent: (value: string | null) =>
       value === null ? '—' : displayDecimal(value, language) + '%',
   }

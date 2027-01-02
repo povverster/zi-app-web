@@ -349,10 +349,7 @@ describe('imported movements in the cash statement', () => {
   async function open() {
     const writes = start(
       { [cashPath]: () => Response.json(statement) },
-      base + '/performance',
-    )
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Cash statement' }),
+      base + '/cash',
     )
     const summary = await screen.findByText('Imported from Freedom24: 2')
     await userEvent.click(summary)

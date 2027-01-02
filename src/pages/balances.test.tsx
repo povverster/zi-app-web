@@ -8,6 +8,7 @@ import { AuthProvider } from '../auth/provider'
 import { readBalances, validBalance, validLevel } from '../api/balances'
 import { createAppI18n } from '../i18n'
 import { testAccount } from '../test/accounts'
+import { noValue } from '../test/value'
 
 const portfolio = {
   id: '019a0000-0000-7000-8000-000000000011',
@@ -83,6 +84,7 @@ function start(
       if (url.endsWith('/me')) return Response.json(testAccount)
       if (url.endsWith('/csrf')) return Response.json({ token: 'fresh' })
       if (url === '/api' + base) return Response.json(data)
+      if (url === '/api' + base + '/value') return Response.json(noValue)
       if (!url.startsWith(path)) return new Response(null, { status: 404 })
       if (!init?.method)
         return Response.json(typeof read === 'function' ? read(url) : read)
@@ -434,7 +436,7 @@ describe('balance records', () => {
         '/tax-report',
         '/trades/import',
         '/cash/import',
-        '/performance#cash',
+        '/cash',
       ].map((page) => base + page),
     )
   })

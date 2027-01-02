@@ -9,18 +9,18 @@ browser history preserve the view.
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `/portfolios`               | Browse portfolios, include archived records, move between pages                                        |
 | `/portfolios/new`           | Create a USD portfolio and open its saved details                                                      |
-| `/portfolios/:id`           | Your result and the balance form, links to the other pages, broker imports, rename, archive or restore |
+| `/portfolios/:id`           | The value and the shares, links to the other pages, broker imports, rename, archive or restore         |
 | `/portfolios/:id/balances`  | [Record balances](performance-ui.md#compare-with-the-sp-500-by-hand) and compare them with the S&P 500 |
+| `/portfolios/:id/cash`      | See or correct [deposits and dividends](performance-ui.md#enter-cash)                                  |
 | `/portfolios/:id/dividends` | See [dividends](#dividends) in USD and UAH by year, asset and payment                                  |
 
-The portfolio page has four parts, from top to bottom:
+The portfolio page has five parts, from top to bottom:
 
-1. **Your result** compares the last recorded balance with the same money in the S&P 500, for all time or [one period](performance-ui.md#one-period). It appears after the first record.
-2. **Record your balance** is the form for a new record. It holds the page's only filled button.
-3. **Holdings**, **Trade history**, **Tax report** and **Dividends**.
-4. **Update from Freedom24** has both imports and a link to the cash statement.
-
-The Performance page stays at `/portfolios/:id/performance` but has no link here until real market prices exist.
+1. **Value** and **What you own** are the [chart and the shares](performance-ui.md#value-and-shares).
+2. **Holdings**, **Trade history**, **Tax report** and **Dividends**.
+3. **Update from Freedom24** has both imports and a link to the cash statement.
+4. **Record your balance** is for people who want to [compare by hand](performance-ui.md#compare-with-the-sp-500-by-hand). Its result is above the form while the portfolio has no chart.
+5. The buttons to rename or archive the portfolio.
 
 ## Dividends
 
@@ -28,7 +28,7 @@ Open **Portfolios → a portfolio → Dividends**. The page shows the dividends 
 
 1. If rates are missing, select **Get NBU rates for all dividends** and keep the page open until it shows **Rates added**. Until then, hryvnia amounts that need a missing rate show "—".
 2. The page opens with the current year, or with the newest year that has dividends while the current one has none. Choose another **Period**: all time, the last 7 days, today, yesterday, a month, a quarter, a year or your own dates. The lists have only months, quarters and years with dividends. The choice stays in the address, as `?from=2025-01-01&to=2025-12-31` or `?period=all`.
-3. The first block has the totals and the last day that is covered. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
+3. The first block has the totals, a bar for the received amount of each month, and the last day that is covered. Long periods have a bar for each quarter or year. To add later dividends, [import newer files](performance-ui.md#import-deposits-and-dividends-from-freedom24).
 4. The second block has tabs. **By asset** splits the same amounts. When the period has dividends of several years, **By year** does too.
 5. The tab **Payments** lists every dividend with its NBU rate, the newest first. A cancelled dividend is negative, and a tax refund is marked.
 

@@ -14,6 +14,8 @@ export default defineConfig({
     locale: 'en-US',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // A missing button fails soon and not at the end of a long test.
+    actionTimeout: 15_000,
   },
   projects: [
     {

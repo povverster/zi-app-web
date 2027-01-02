@@ -24,8 +24,7 @@ test('balance records use the imported deposits and follow every change', async 
     await page.getByRole('button', { name: 'Save record' }).click()
   }
 
-  await page.goto(base + '/performance')
-  await page.getByRole('link', { name: 'Record your balance' }).click()
+  await page.goto(base)
   await add('2025-06-01', '1000', '5000')
   await expect(page.getByText('Record saved.')).toBeVisible()
   await expect(page.getByText(/^Add one more record/)).toBeVisible()

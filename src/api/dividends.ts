@@ -40,6 +40,10 @@ export function readDividends(v: unknown) {
       name: optional(record(item).name),
     })),
     payments: list(r.payments, payment),
+    bars: list(r.bars, (item) => ({
+      ...readPeriod(item),
+      usd: amount(record(item).receivedUsd),
+    })),
   }
 }
 export type Dividends = ReturnType<typeof readDividends>
