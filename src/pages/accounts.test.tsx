@@ -69,7 +69,7 @@ describe('my account', () => {
         await screen.findByRole('link', { name: account.displayName }),
       )
       const form = within(
-        await screen.findByRole('form', { name: 'Name and email' }),
+        await screen.findByRole('form', { name: 'Your details' }),
       )
       expect(form.queryByLabelText('Current password')).not.toBeInTheDocument()
       await retype(form.getByLabelText('Display name'), ' New Name ')
@@ -81,7 +81,11 @@ describe('my account', () => {
       expect(writes).toEqual([
         {
           key: 'PUT /api/account',
-          body: { displayName: 'New Name', email: account.email },
+          body: {
+            displayName: 'New Name',
+            email: account.email,
+            preferredLanguage: 'English',
+          },
         },
       ])
     },
@@ -97,7 +101,7 @@ describe('my account', () => {
         'PUT /api/account': refuse(status, code),
       })
       const form = within(
-        await screen.findByRole('form', { name: 'Name and email' }),
+        await screen.findByRole('form', { name: 'Your details' }),
       )
       await retype(form.getByLabelText('Email address'), 'new@example.test')
       await userEvent.type(form.getByLabelText('Current password'), strong)
@@ -110,6 +114,7 @@ describe('my account', () => {
       expect(writes[0]?.body).toEqual({
         displayName: testAccount.displayName,
         email: 'new@example.test',
+        preferredLanguage: 'English',
         currentPassword: strong,
       })
       // Still signed in: a wrong typed password is not an ended session.
@@ -118,6 +123,48 @@ describe('my account', () => {
       ).toBeVisible()
     },
   )
+  it.each([testAccount, testAdmin])(
+    'changes the language of $role and shows the page in it at once',
+    async (account) => {
+      const writes = start('/account', account, {
+        'PUT /api/account': (body) => Response.json({ ...account, ...body }),
+      })
+      const form = within(
+        await screen.findByRole('form', { name: 'Your details' }),
+      )
+      const language = form.getByLabelText('Preferred language')
+      expect(language).toHaveValue('en')
+      await userEvent.selectOptions(language, 'Українська')
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'My account' }),
+      ).toBeVisible()
+      await userEvent.click(form.getByRole('button', { name: 'Save changes' }))
+      const t = accountResources.uk
+      expect(
+        await screen.findByRole('heading', { level: 1, name: t['acct.title'] }),
+      ).toBeVisible()
+      expect(form.getByRole('status')).toHaveTextContent(t['acct.saved'])
+      expect(language).toHaveValue('uk')
+      expect(writes[0]?.body).toMatchObject({ preferredLanguage: 'Ukrainian' })
+    },
+  )
+  it('keeps the language of this browser when something else changes', async () => {
+    start(
+      '/account',
+      testAccount,
+      {
+        'PUT /api/account': (body) =>
+          Response.json({ ...testAccount, ...body }),
+      },
+      'ru',
+    )
+    const t = accountResources.ru
+    const form = within(
+      await screen.findByRole('form', { name: t['acct.details'] }),
+    )
+    await userEvent.click(form.getByRole('button', { name: t['acct.save'] }))
+    expect(await form.findByRole('status')).toHaveTextContent(t['acct.saved'])
+  })
   it('checks the new password twice before changing it and then clears the fields', async () => {
     const writes = start('/account', testAccount, {
       'POST /api/account/password': () => Response.json(testAccount),
@@ -181,6 +228,29 @@ describe('account management', () => {
       )
     },
   )
+  it('changes the language of another person, not of this page', async () => {
+    const person = { ...other, preferredLanguage: 'Russian' }
+    const writes = start('/admin/accounts/' + other.id, testAdmin, {
+      ['GET ' + otherPath]: () => Response.json(person),
+      ['PUT ' + otherPath]: (body) => Response.json({ ...person, ...body }),
+    })
+    const form = within(
+      await screen.findByRole('form', { name: 'Details and role' }),
+    )
+    expect(screen.getByText('Account created on Jan 2, 2026')).toBeVisible()
+    const language = form.getByLabelText('Preferred language')
+    expect(language).toHaveValue('ru')
+    await userEvent.selectOptions(language, 'Українська')
+    await userEvent.click(form.getByRole('button', { name: 'Save changes' }))
+    expect(await form.findByRole('status')).toHaveTextContent('Changes saved.')
+    expect(language).toHaveValue('uk')
+    expect(writes[0]?.body).toEqual({
+      displayName: other.displayName,
+      email: other.email,
+      role: 'User',
+      preferredLanguage: 'Ukrainian',
+    })
+  })
   it('requires confirmation to make someone an administrator', async () => {
     const writes = start('/admin/accounts/' + other.id, testAdmin, {
       ['GET ' + otherPath]: () => Response.json(other),
@@ -201,6 +271,7 @@ describe('account management', () => {
       displayName: other.displayName,
       email: other.email,
       role: 'SuperAdmin',
+      preferredLanguage: 'English',
     })
     expect(form.queryByRole('checkbox')).not.toBeInTheDocument()
   })

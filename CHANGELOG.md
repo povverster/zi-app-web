@@ -16,6 +16,8 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 
 ### Fixed
 
+- The lists of accounts and portfolios had rows that were far too high, and the page of a person lost the layout of its first lines. Both came from styles removed with the simpler portfolio page.
+
 - A page now opens at its top. Long pages opened scrolled down to the title, which hid the header.
 
 - **Request staging** no longer turns red when GitHub is slow to show the deployment it has just started. It waits 10 seconds before the first check and tries again if a check fails. A failed deployment is still reported.
@@ -25,6 +27,10 @@ Planned work and development instructions are in [AGENTS.md](AGENTS.md).
 - Dropdown arrows no longer sit against the border. All dropdowns now use the same arrow with space around it.
 
 ### Changed
+
+- Everyone can change their preferred language in **My account**, and administrators can change it for other people. The app opens in it after sign-in. Deploy the matching API first.
+
+- **Accounts** and **Portfolios** are compact lists with named columns and alternating row colors. The page of a person shows the status and the creation date in one line.
 
 - The ZiApp home link and browser tab now share a dinosaur holding a sprouting coin. The sidebar follows your theme and the tab is green.
 

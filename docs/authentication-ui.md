@@ -53,16 +53,15 @@ workbooks were not accessed or changed.
 - **My account** opens from the signed-in name or the menu. The current password is
   asked only when the email changes, and always for a new password. A wrong one is an
   error in the form and does not end the session. This browser stays signed in; other
-  sessions end. The same page has the [light, dark and color themes](themes-ui.md).
+  sessions end. The same page has the preferred language and the [light, dark and color themes](themes-ui.md).
 - **Accounts** lists everyone except the signed-in administrator. A person's page changes
-  the name, email and role, resets the password, and disables, enables or deletes the account.
+  the name, email, role and language, resets the password, and disables, enables or deletes the account.
   Making someone an administrator needs a confirmation. Disabling and deleting need the
   person's name typed by hand: the red button stays off until it matches, and pasting or
   dropping text is blocked. The API checks the name again before deleting. Deleting also
   removes the person's portfolios and records and cannot be undone.
   Portfolio data is not shown.
-- There is no public signup, invitation delivery, password recovery by email,
-  or profile language update. On an
+- There is no public signup, invitation delivery or password recovery by email. On an
   ambiguous create response, verify through authorized administration before
   retrying; the UI does not invent a success or an account lookup endpoint.
 
@@ -72,8 +71,10 @@ All screens/errors are available in English, Ukrainian and Russian. Creation map
 `en/uk/ru` to `English/Ukrainian/Russian` explicitly. A successful explicit login
 applies the account's preferred language. Subsequent selector changes are local
 and persist across reloads; session restoration does not override that choice.
-There is no endpoint to save a changed profile language. This is intentional,
-not background profile synchronization.
+
+The preferred language is saved with the account. Everyone changes their own in **My account**, which also
+shows the page in it at once. Administrators change it for other people on the person's page, and the person sees it
+after the next sign-in. The selector at the top never changes it.
 
 ## Verification and isolated test environment
 

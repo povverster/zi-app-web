@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { accountResources } from '../../src/i18n/account-resources'
 import {
   adminEmail,
   createAccount,
@@ -45,7 +46,7 @@ test('a user changes their own name, email and password; other devices are signe
   await signIn(other, email)
 
   await user.getByRole('link', { name: 'Acceptance Investor' }).click()
-  const details = form(user, 'Name and email')
+  const details = form(user, 'Your details')
   await details.getByLabel('Display name').fill('Renamed Investor')
   await details.getByRole('button', { name: 'Save changes' }).click()
   await expect(details.getByRole('status')).toHaveText('Changes saved.')
@@ -91,6 +92,42 @@ test('a user changes their own name, email and password; other devices are signe
   await otherContext.close()
 })
 
+test('the app opens in the saved language after sign-in, whoever changed it', async ({
+  page,
+  browser,
+}) => {
+  await signIn(page)
+  const email = await createAccount(page)
+  await openAccount(page, email)
+  const details = form(page, 'Details and role')
+  await expect(details.getByLabel('Preferred language')).toHaveValue('en')
+  await details.getByLabel('Preferred language').selectOption('uk')
+  await details.getByRole('button', { name: 'Save changes' }).click()
+  await expect(details.getByRole('status')).toHaveText('Changes saved.')
+
+  // A new browser shows the sign-in page in its own language.
+  const context = await browser.newContext()
+  const user = await context.newPage()
+  await signIn(user, email)
+  const { uk, ru } = accountResources
+  await followNavigation(user, uk['acct.title'], 'Меню')
+  const own = form(user, uk['acct.details'])
+  await user.locator('#my-language').selectOption('ru')
+  await own.getByRole('button', { name: uk['acct.save'] }).click()
+  await expect(form(user, ru['acct.details']).getByRole('status')).toHaveText(
+    ru['acct.saved'],
+  )
+  await context.close()
+
+  const otherContext = await browser.newContext()
+  const other = await otherContext.newPage()
+  await signIn(other, email)
+  await expect(
+    other.getByRole('link', { name: ru['acct.title'], exact: true }),
+  ).toBeVisible()
+  await otherContext.close()
+})
+
 test('a user and an administrator keep their own colors on every device', async ({
   page,
   browser,
@@ -129,7 +166,7 @@ test('a user and an administrator keep their own colors on every device', async 
   await signIn(other, email)
   expect(await theme(other)).toEqual({ mode: 'Dark', theme: 'blue' })
   await followNavigation(other, 'My account')
-  const details = form(other, 'Name and email')
+  const details = form(other, 'Your details')
   await details.getByLabel('Display name').fill('Colorful Investor')
   await details.getByRole('button', { name: 'Save changes' }).click()
   await expect(details.getByRole('status')).toHaveText('Changes saved.')

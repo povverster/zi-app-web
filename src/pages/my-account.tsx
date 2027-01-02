@@ -3,13 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/context'
 import { isStrongPassword, readAccount, type Account } from '../auth/contracts'
 import { useAccountWrite } from '../auth/use-account-write'
-import { AccountField, AccountForm } from '../components/account-form'
+import {
+  AccountField,
+  AccountForm,
+  LanguageField,
+} from '../components/account-form'
+import { fromApiLanguage, toApiLanguage } from '../i18n/languages'
 import { LookForm } from '../theme/look-form'
 
 function DetailsForm({ account }: { account: Account }) {
+  const { i18n } = useTranslation()
   const { store } = useAuth()
   const [name, setName] = useState(account.displayName)
   const [email, setEmail] = useState(account.email)
+  const [language, setLanguage] = useState(
+    fromApiLanguage(account.preferredLanguage)!,
+  )
   const [password, setPassword] = useState('')
   const [saved, setSaved] = useState('')
   const write = useAccountWrite()
@@ -27,11 +36,14 @@ function DetailsForm({ account }: { account: Account }) {
         {
           displayName: name.trim(),
           email: email.trim(),
+          preferredLanguage: toApiLanguage(language),
           ...(emailChanges ? { currentPassword: password } : {}),
         },
         (response) => {
           const result = readAccount(response)
           store.accountSaved(result)
+          if (result.preferredLanguage !== account.preferredLanguage)
+            void i18n.changeLanguage(language)
           setName(result.displayName)
           setEmail(result.email)
           setSaved('acct.saved')
@@ -79,6 +91,7 @@ function DetailsForm({ account }: { account: Account }) {
           onValue={setPassword}
         />
       )}
+      <LanguageField id="my-language" value={language} onValue={setLanguage} />
     </AccountForm>
   )
 }

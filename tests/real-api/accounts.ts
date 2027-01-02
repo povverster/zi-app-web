@@ -19,8 +19,12 @@ export async function expectRestricted(page: Page) {
     page.getByRole('heading', { name: 'Access restricted' }),
   ).toBeVisible()
 }
-export async function followNavigation(page: Page, name: string) {
-  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+export async function followNavigation(
+  page: Page,
+  name: string,
+  button = 'Menu',
+) {
+  const menu = page.getByRole('button', { name: button, exact: true })
   if (await menu.isVisible()) await menu.click()
   await page
     .getByRole('navigation')

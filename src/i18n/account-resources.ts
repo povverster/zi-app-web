@@ -1,8 +1,8 @@
 const en = {
   'acct.title': 'My account',
   'acct.subtitle':
-    'Change your name, the email address you sign in with, your colors or your password.',
-  'acct.details': 'Name and email',
+    'Change your name, the email address you sign in with, your language, your colors or your password.',
+  'acct.details': 'Your details',
   'acct.save': 'Save changes',
   'acct.saving': 'Saving…',
   'acct.saved': 'Changes saved.',
@@ -34,7 +34,7 @@ const en = {
   'acct.status': 'Status',
   'acct.active': 'Active',
   'acct.disabled': 'Disabled',
-  'acct.created': 'Created',
+  'acct.createdOn': 'Account created on {{date}}',
   'acct.editTitle': 'Details and role',
   'acct.signOutHelp':
     'Changing the email address or role signs this person out.',
@@ -70,8 +70,8 @@ type AccountTranslation = Record<keyof typeof en, string>
 const uk: AccountTranslation = {
   'acct.title': 'Мій обліковий запис',
   'acct.subtitle':
-    'Змініть ім’я, електронну пошту для входу, кольори або пароль.',
-  'acct.details': 'Ім’я та пошта',
+    'Змініть ім’я, електронну пошту для входу, мову, кольори або пароль.',
+  'acct.details': 'Ваші дані',
   'acct.save': 'Зберегти зміни',
   'acct.saving': 'Збереження…',
   'acct.saved': 'Зміни збережено.',
@@ -104,7 +104,7 @@ const uk: AccountTranslation = {
   'acct.status': 'Стан',
   'acct.active': 'Активний',
   'acct.disabled': 'Вимкнений',
-  'acct.created': 'Створено',
+  'acct.createdOn': 'Обліковий запис створено {{date}}',
   'acct.editTitle': 'Дані та роль',
   'acct.signOutHelp':
     'Після зміни електронної пошти або ролі сеанси цієї людини буде завершено.',
@@ -139,8 +139,8 @@ const uk: AccountTranslation = {
 const ru: AccountTranslation = {
   'acct.title': 'Моя учётная запись',
   'acct.subtitle':
-    'Измените имя, электронную почту для входа, цвета или пароль.',
-  'acct.details': 'Имя и почта',
+    'Измените имя, электронную почту для входа, язык, цвета или пароль.',
+  'acct.details': 'Ваши данные',
   'acct.save': 'Сохранить изменения',
   'acct.saving': 'Сохранение…',
   'acct.saved': 'Изменения сохранены.',
@@ -174,7 +174,7 @@ const ru: AccountTranslation = {
   'acct.status': 'Состояние',
   'acct.active': 'Активна',
   'acct.disabled': 'Отключена',
-  'acct.created': 'Создана',
+  'acct.createdOn': 'Учётная запись создана {{date}}',
   'acct.editTitle': 'Данные и роль',
   'acct.signOutHelp':
     'После изменения электронной почты или роли сеансы этого человека будут завершены.',
